@@ -8,8 +8,7 @@ use magnetite_engine::{
 use serde_json::{Value, json};
 
 use super::{LinkVariant, MagnetiteApp, PaletteMode};
-use crate::state::typed_site;
-
+use crate::state::{MenuPlace, typed_site};
 impl MagnetiteApp {
     /// Hand the engine the keys the shortcuts have now and who gets them
     /// first, by shortcut and by site (Settings → Shortcuts, the site
@@ -172,6 +171,24 @@ impl MagnetiteApp {
         }
     }
 
+    /// Open the command menu for a new tab: in the page input while Settings
+    /// → Assistant chose it and the top bar shows the address (the new-tab
+    /// key and the tab strip's button alike), else centred over the pages.
+    pub(super) fn open_new_tab_menu(&self, engine: &Engine) {
+        let (opens, top_bar) = self.with_state(|s| {
+            (s.settings.assistant.opens, s.settings.appearance.top_bar)
+        });
+        if opens == MenuPlace::PageInput
+            && top_bar
+            && engine.top_bar_visible()
+            && !engine.top_bar_hides()
+        {
+            engine.open_top_bar_command_menu();
+        } else {
+            Self::open_palette(engine, PaletteMode::New, None, None);
+        }
+    }
+
     pub(super) fn handle_shortcut(&self, engine: &Engine, shortcut: Shortcut) {
         match shortcut {
             Shortcut::ToggleDevTools => self.toggle_devtools(engine, None),
@@ -223,7 +240,7 @@ impl MagnetiteApp {
                 engine.focus_sidebar();
                 Self::ui_call(engine, "openSitePanel", &json!({}));
             }
-            Shortcut::NewTab => Self::open_palette(engine, PaletteMode::New, None, None),
+            Shortcut::NewTab => self.open_new_tab_menu(engine),
             // Without several windows (Settings) the key keeps what it did
             // before: a new tab.
             Shortcut::NewWindow => {

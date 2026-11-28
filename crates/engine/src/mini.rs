@@ -226,12 +226,10 @@ impl MiniChrome {
 /// The work area (CEF screen coordinates, DIP) of the screen with the
 /// pointer, where the quick search and new mini windows appear.
 pub(crate) fn pointer_screen_area() -> Rect {
-    #[cfg(target_os = "macos")]
-    let display = display_get_nearest_point(Some(&crate::mac::mouse_point()), 0);
     // Windows tells the pointer's place in pixels, CEF's screens are in points.
     #[cfg(target_os = "windows")]
     let display = crate::win::mouse_point().and_then(|at| display_get_nearest_point(Some(&at), 1));
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    #[cfg(not(target_os = "windows"))]
     let display: Option<Display> = None;
     display.or_else(display_get_primary).map_or_else(
         || Rect {
@@ -289,23 +287,6 @@ impl Engine {
             .contents
             .get(&id)
             .is_some_and(|c| c.mini.is_some())
-    }
-
-    /// The mini window that has the keyboard, if one has: the menu bar's
-    /// commands act on its page.
-    #[cfg(target_os = "macos")] // used by the menu bar
-    pub(crate) fn key_mini(&self) -> Option<ContentId> {
-        let minis: Vec<(ContentId, Window)> = self
-            .lock()
-            .contents
-            .iter()
-            .filter(|(_, c)| c.mini.is_some())
-            .filter_map(|(id, c)| Some((*id, c.window.clone()?)))
-            .collect();
-        minis
-            .into_iter()
-            .find(|(_, w)| w.is_active() != 0)
-            .map(|(id, _)| id)
     }
 
     /// The spaces "Open in" offers, `(id, title)`, the one its button names
@@ -436,12 +417,6 @@ impl Engine {
         window.set_title(Some(&CefString::from("")));
         window.layout();
         window.hide();
-        #[cfg(target_os = "macos")]
-        {
-            let handle = window.window_handle();
-            crate::mac::round_window_corners(handle, 10.0, false);
-            crate::mac::pin_window(handle);
-        }
         #[cfg(target_os = "windows")]
         crate::win::round_window_corners(window.window_handle(), false);
     }
@@ -452,15 +427,11 @@ impl Engine {
     pub(crate) fn keep_attached(&self, id: ContentId, window: &Window) {
         let adopted = self.lock().contents.get(&id).is_some_and(|c| c.adopted);
         let frame = self.frame_window();
-        #[cfg(target_os = "macos")]
-        if let (true, Some(frame)) = (adopted, frame) {
-            crate::mac::attach_child(frame.window_handle(), window.window_handle());
-        }
         #[cfg(target_os = "windows")]
         if let (true, Some(frame)) = (adopted, frame) {
             crate::win::attach_child(frame.window_handle(), window.window_handle());
         }
-        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+        #[cfg(not(target_os = "windows"))]
         let _ = (adopted, frame, window);
     }
 
@@ -469,11 +440,9 @@ impl Engine {
     /// unregistered (traced).
     #[allow(clippy::unused_self)] // an Engine method like its siblings
     pub fn set_quick_search_key(&self, on: bool) {
-        #[cfg(target_os = "macos")]
-        crate::mac::set_quick_search_hotkey(on);
         #[cfg(target_os = "windows")]
         crate::win::set_quick_search_hotkey(on);
-        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+        #[cfg(not(target_os = "windows"))]
         let _ = on;
     }
 

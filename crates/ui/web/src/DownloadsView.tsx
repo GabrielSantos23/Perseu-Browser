@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { ContextMenu, SEPARATOR, type MenuItem } from "./ContextMenu";
 import { Back, DownloadIcon, FileIcon, Reload, Reveal } from "./Icons";
-import { IS_MAC, IS_WINDOWS, onDownloads, send, type DownloadEntry } from "./bridge";
+import { IS_WINDOWS, onDownloads, send, type DownloadEntry } from "./bridge";
 import { dragProps } from "./downloadDrag";
 import { groupByDay } from "./groupByDay";
 import { language, t } from "./i18n";
 
 /** The file manager's "show the file" action. */
-export const REVEAL = IS_MAC ? t("library.downloads.reveal_finder") : t("library.downloads.reveal_folder");
+export const REVEAL = t("library.downloads.reveal_folder");
 
 /** The system's "move to the trash" action. */
 const TRASH = IS_WINDOWS ? t("library.downloads.recycle_bin") : t("library.downloads.trash");
@@ -90,7 +90,7 @@ function menuOf(d: DownloadEntry): MenuItem[] {
       ...(there && !d.risky ? [{ label: t("common.open"), onClick: () => void send({ cmd: "open_download", id }) }] : []),
       { label: REVEAL, onClick: () => void send({ cmd: "open_download", id, reveal: true }) },
     ],
-    [...(IS_MAC && there ? [{ label: t("library.downloads.copy_file"), onClick: copy("file") }] : []), ...(there ? [{ label: t("library.downloads.copy_path"), onClick: copy("path") }] : []), ...link],
+    [...(there ? [{ label: t("library.downloads.copy_path"), onClick: copy("path") }] : []), ...link],
     [remove, ...(there ? [{ label: TRASH, danger: true, onClick: () => void send({ cmd: "trash_download", id }) }] : [])],
   );
 }

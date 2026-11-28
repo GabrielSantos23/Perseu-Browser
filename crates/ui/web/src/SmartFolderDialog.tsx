@@ -147,11 +147,14 @@ function Form({ state, id }: { state: UiState; id?: string }) {
   }, [id, title, service, sources, account, limit, refresh]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === "Escape" && (e.preventDefault(), cancel());
+    // Only the blur the app sends, as in `SpaceDialog`: Chromium's own also
+    // fires while the pointer is over a page.
+    const blur = (e: Event) => !e.isTrusted && close();
     window.addEventListener("keydown", key);
-    window.addEventListener("blur", close);
+    window.addEventListener("blur", blur);
     return () => {
       window.removeEventListener("keydown", key);
-      window.removeEventListener("blur", close);
+      window.removeEventListener("blur", blur);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

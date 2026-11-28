@@ -1,126 +1,141 @@
-// The UI's icons: Lucide (ISC licence, bundled with the app), 16 px with a
-// slightly lighter stroke than Lucide's default. Call sites use these names;
-// to change an icon, change the mapping here.
+// The UI's icons: Solar (solar-icons.dev; MIT package, icons CC BY 4.0 by
+// 480 Design), bundled with the app. Line icons are Solar's Linear style at
+// its own 1.5 stroke; media controls are its Bold style, filled as before.
+// Call sites use these names; to change an icon, change the mapping here.
 import type { ComponentType } from "react";
-import * as L from "lucide-react";
-import type { LucideIcon, LucideProps } from "lucide-react";
+import type { IconProps } from "@solar-icons/react";
+import * as S from "@solar-icons/react/linear";
+import * as B from "@solar-icons/react/bold";
 
+/** Props of every icon of this file. */
+export type { IconProps };
 /** Any icon of this file, for props and tables that take one. */
-export type IconComponent = ComponentType<LucideProps>;
+export type IconComponent = ComponentType<IconProps>;
 
-/** `Lucide` with our defaults; props given at the call site win. */
-function icon(Lucide: LucideIcon, defaults: LucideProps = {}) {
-  return (p: LucideProps) => <Lucide size={16} strokeWidth={1.75} {...defaults} {...p} />;
+/**
+ * `Solar` at 16 px. Solar sizes an icon by `size` alone and drops `width`
+ * and `height`, so those, as call sites pass them, become its size.
+ */
+function icon(Solar: ComponentType<IconProps>) {
+  return ({ width, height, size, ...p }: IconProps) => <Solar size={size ?? width ?? height ?? 16} {...p} />;
 }
 
-// Media controls read better filled at this size.
-const filled: LucideProps = { fill: "currentColor" };
-
-export const Back = icon(L.ChevronLeft);
-export const Forward = icon(L.ChevronRight);
+export const Back = icon(S.AltArrowLeftIcon);
+export const Forward = icon(S.AltArrowRightIcon);
 /** The arrow on a pinned tab that has left its page (Rows.tsx). */
-export const HomeArrow = icon(L.ArrowLeft);
-export const Reload = icon(L.RotateCw);
-export const Reset = icon(L.RotateCcw);
-export const SidebarIcon = icon(L.PanelLeft);
-export const Close = icon(L.X);
-/** The bar before a docked web panel (Empty.tsx): put the panel away. */
+export const HomeArrow = icon(S.ArrowLeftIcon);
+export const Reload = icon(S.RestartIcon);
+export const Reset = icon(S.UndoLeftRoundIcon);
+export const SidebarIcon = icon(S.SidebarMinimalisticIcon);
+export const Close = icon(S.CloseIcon);
 /** The private space. */
-export const MaskIcon = icon(L.VenetianMask);
-/** The top bar's maximize button (Linux, Windows). */
-export const Maximize = icon(L.Square, { size: 13 });
-export const ChevronDown = icon(L.ChevronDown);
-export const Plus = icon(L.Plus);
-export const BookmarkIcon = icon(L.Bookmark);
-export const KeepActiveIcon = icon(L.Zap);
-export const Minus = icon(L.Minus);
-export const Check = icon(L.Check);
-export const Archive = icon(L.Archive);
-export const HistoryIcon = icon(L.History);
-export const DownloadIcon = icon(L.Download);
-export const FileIcon = icon(L.File);
-export const Reveal = icon(L.FolderSearch);
-export const Search = icon(L.Search);
-export const Arrow = icon(L.ArrowUpRight);
-export const Command = icon(L.Command);
-export const Dots = icon(L.Ellipsis);
-export const Pin = icon(L.Pin);
-export const Play = icon(L.Play, filled);
-export const Pause = icon(L.Pause, filled);
-export const SkipBack = icon(L.SkipBack, filled);
-export const SkipForward = icon(L.SkipForward, filled);
-export const Speaker = icon(L.Volume2);
-export const ScreenShareIcon = icon(L.ScreenShare);
-export const SpeakerOff = icon(L.VolumeX);
-export const PictureInPicture = icon(L.PictureInPicture2);
+export const MaskIcon = icon(S.IncognitoIcon);
+/** The top bar's maximize button (Linux). */
+export const Maximize = icon(S.MaximizeSquareMinimalisticIcon);
+export const ChevronDown = icon(S.AltArrowDownIcon);
+export const Plus = icon(S.AddIcon);
+export const BookmarkIcon = icon(S.BookmarkIcon);
+/** A page that is in the space's bookmarks (the top bar's bookmark button). */
+export const BookmarkSaved = icon(B.BookmarkIcon);
+export const KeepActiveIcon = icon(S.BoltIcon);
+export const Minus = icon(S.MinusIcon);
+export const Check = icon(S.CheckIcon);
+export const Archive = icon(S.ArchiveIcon);
+export const HistoryIcon = icon(S.HistoryIcon);
+export const DownloadIcon = icon(S.DownloadMinimalisticIcon);
+export const FileIcon = icon(S.FileIcon);
+export const Reveal = icon(S.FolderSearchIcon);
+export const Search = icon(S.MagnifierIcon);
+export const Arrow = icon(S.ArrowRightUpIcon);
+export const Command = icon(S.CommandIcon);
+export const Dots = icon(S.MenuDotsIcon);
+export const Pin = icon(S.PinIcon);
+// Media controls read better filled at this size.
+export const Play = icon(B.PlayIcon);
+export const Pause = icon(B.PauseIcon);
+export const SkipBack = icon(B.SkipPreviousIcon);
+export const SkipForward = icon(B.SkipNextIcon);
+export const Speaker = icon(S.VolumeLoudIcon);
+export const ScreenShareIcon = icon(S.ScreenShareIcon);
+export const SpeakerOff = icon(S.VolumeCrossIcon);
+export const PictureInPicture = icon(S.PipIcon);
 // Isolation levels: shared, separate, private.
-export const SharedIcon = icon(L.Blend);
-export const SeparateIcon = icon(L.SquareSplitHorizontal);
-export const PrivateIcon = icon(L.EyeOff);
+export const SharedIcon = icon(S.BlendIcon);
+export const SeparateIcon = icon(S.CopyIcon);
+export const PrivateIcon = icon(S.EyeClosedIcon);
 // Address row: site controls, link, connection problem.
-export const SiteIcon = icon(L.SlidersHorizontal);
-export const LinkIcon = icon(L.Link);
-export const LockAlert = icon(L.ShieldAlert);
+export const SiteIcon = icon(S.Tuning2Icon);
+export const LinkIcon = icon(S.LinkIcon);
+export const LockAlert = icon(S.ShieldWarningIcon);
 // "+" menu: new space, split, capture, new tab, smart folder.
-export const SpacePlus = icon(L.CopyPlus);
-export const SplitIcon = icon(L.Columns2);
-export const ShareIcon = icon(L.Share);
-export const SettingsIcon = icon(L.Settings2);
-export const PaletteIcon = icon(L.Palette);
-export const CookieIcon = icon(L.Cookie);
-export const PuzzleIcon = icon(L.Puzzle);
-export const DevicesIcon = icon(L.MonitorSmartphone);
-export const PhoneIcon = icon(L.Smartphone);
-export const PrivacyIcon = icon(L.ShieldCheck);
-export const AdblockIcon = icon(L.ShieldBan);
-export const VideoIcon = icon(L.MonitorPlay);
-export const InfoIcon = icon(L.Info);
-export const GlobeIcon = icon(L.Globe);
-export const NotesIcon = icon(L.ScrollText);
-export const BugIcon = icon(L.Bug);
-export const CodeIcon = icon(L.SquareCode);
-export const BracesIcon = icon(L.Braces);
+export const SpacePlus = icon(S.WidgetAddIcon);
+export const SplitIcon = icon(S.Columns2Icon);
+export const ShareIcon = icon(S.ShareIcon);
+export const SettingsIcon = icon(S.SettingsIcon);
+export const PaletteIcon = icon(S.PaletteIcon);
+export const CookieIcon = icon(S.CookieIcon);
+export const PuzzleIcon = icon(S.PuzzleIcon);
+export const DevicesIcon = icon(S.DevicesIcon);
+export const PhoneIcon = icon(S.SmartphoneIcon);
+export const PrivacyIcon = icon(S.ShieldCheckIcon);
+export const AdblockIcon = icon(S.ShieldCrossIcon);
+export const VideoIcon = icon(S.VideoFramePlayHorizontalIcon);
+export const InfoIcon = icon(S.InfoCircleIcon);
+export const GlobeIcon = icon(S.GlobeIcon);
+export const NotesIcon = icon(S.NotesIcon);
+export const BugIcon = icon(S.BugIcon);
+export const CodeIcon = icon(S.CodeSquareIcon);
+export const BracesIcon = icon(S.Code2Icon);
 // The developer bar (DevBar.tsx).
-export const PickerIcon = icon(L.SquareMousePointer);
-export const ConsoleIcon = icon(L.SquareTerminal);
-export const RequestsIcon = icon(L.ArrowDownUp);
-export const EmulateIcon = icon(L.Contrast);
+export const PickerIcon = icon(S.CursorSquareIcon);
+export const ConsoleIcon = icon(S.ProgrammingIcon);
+export const RequestsIcon = icon(S.SortVerticalIcon);
+export const EmulateIcon = icon(S.ContrastIcon);
 /** Clear a local page's site data and load it again. */
-export const ClearDataIcon = icon(L.Eraser);
-export const TimezoneIcon = icon(L.Globe);
-export const ResponsiveIcon = icon(L.TabletSmartphone);
-export const CaptureSetIcon = icon(L.Images);
-export const RecordIcon = icon(L.Video);
-export const StopIcon = icon(L.Square);
-export const CaptureIcon = icon(L.Focus);
-export const TabPlus = icon(L.SquarePlus);
-export const SmartFolderIcon = icon(L.FolderSync);
+export const ClearDataIcon = icon(S.EraserIcon);
+export const TimezoneIcon = icon(S.GlobeIcon);
+export const ResponsiveIcon = icon(S.MonitorSmartphoneIcon);
+export const CaptureSetIcon = icon(S.GalleryIcon);
+export const RecordIcon = icon(S.VideocameraIcon);
+export const StopIcon = icon(B.StopIcon);
+export const CaptureIcon = icon(S.ScannerIcon);
+export const TabPlus = icon(S.AddSquareIcon);
+export const SmartFolderIcon = icon(S.FolderSyncIcon);
 // Smart folders: refresh, problem, open elsewhere, account key.
-export const RefreshIcon = icon(L.RefreshCw);
-export const WarningIcon = icon(L.TriangleAlert);
-export const ExternalIcon = icon(L.ExternalLink);
-export const KeyIcon = icon(L.KeyRound);
+export const RefreshIcon = icon(S.RefreshIcon);
+export const WarningIcon = icon(S.DangerTriangleIcon);
+export const ExternalIcon = icon(S.SquareArrowRightUpIcon);
+export const KeyIcon = icon(S.KeyIcon);
 // Smart folder items: put away until later, and bring back.
-export const SnoozeIcon = icon(L.AlarmClock);
-export const WakeIcon = icon(L.AlarmClockOff);
+export const SnoozeIcon = icon(S.AlarmSleepIcon);
+export const WakeIcon = icon(S.AlarmTurnOffIcon);
 // What a site asks for in a permission prompt (Notifications.tsx).
-export const BellIcon = icon(L.Bell);
-export const CameraIcon = icon(L.Camera);
-export const CameraMoveIcon = icon(L.Move3d);
-export const MicIcon = icon(L.Mic);
-export const LocationIcon = icon(L.MapPin);
-export const ClipboardIcon = icon(L.Clipboard);
-export const MidiIcon = icon(L.Piano);
-export const FontIcon = icon(L.Type);
-export const IdleIcon = icon(L.Hourglass);
-export const WindowsIcon = icon(L.AppWindow);
-export const NetworkIcon = icon(L.Network);
-export const SensorIcon = icon(L.Compass);
-export const KeyboardIcon = icon(L.Keyboard);
-export const PointerIcon = icon(L.MousePointer2);
-export const QuestionIcon = icon(L.ShieldQuestionMark);
+export const BellIcon = icon(S.BellIcon);
+export const CameraIcon = icon(S.CameraIcon);
+export const CameraMoveIcon = icon(S.Move3dIcon);
+export const MicIcon = icon(S.MicrophoneIcon);
+export const LocationIcon = icon(S.MapPointIcon);
+export const ClipboardIcon = icon(S.ClipboardIcon);
+export const MidiIcon = icon(S.MusicNotesIcon);
+export const FontIcon = icon(S.TextSquareIcon);
+export const IdleIcon = icon(S.HourglassIcon);
+export const WindowsIcon = icon(S.WindowFrameIcon);
+export const NetworkIcon = icon(S.ServerIcon);
+export const SensorIcon = icon(S.CompassIcon);
+export const KeyboardIcon = icon(S.KeyboardIcon);
+export const PointerIcon = icon(S.CursorIcon);
+export const QuestionIcon = icon(S.QuestionCircleIcon);
 
-export const FolderIcon = ({ open, ...p }: LucideProps & { open?: boolean }) => {
-  const Folder = open ? L.FolderOpen : L.Folder;
-  return <Folder size={16} strokeWidth={1.75} {...p} />;
-};
+const FolderClosed = icon(S.FolderIcon);
+const FolderOpen = icon(S.FolderOpenIcon);
+export const FolderIcon = ({ open, ...p }: IconProps & { open?: boolean }) => (open ? <FolderOpen {...p} /> : <FolderClosed {...p} />);
+/** The space menu and the sidebar's menu (App.tsx). */
+export const PenIcon = icon(S.PenIcon);
+export const WindowIcon = icon(S.WindowFrameIcon);
+export const PowerIcon = icon(S.PowerIcon);
+export const ChatIcon = icon(S.ChatLineIcon);
+export const TrashIcon = icon(S.TrashBinMinimalisticIcon);
+export const FoldIcon = icon(S.DoubleAltArrowUpIcon);
+export const ChevronUp = icon(S.AltArrowUpIcon);
+export const NewFolderIcon = icon(S.AddFolderIcon);
+export const LockIcon = icon(S.LockKeyholeMinimalisticIcon);

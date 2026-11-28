@@ -1,0 +1,50 @@
+{
+  "devices": {
+    "cameras": {
+      "title": "Câmeras",
+      "hint": "Um site que não pede uma câmera específica recebe a primeira desta lista que estiver conectada. Arraste uma câmera para mudar a ordem.",
+      "none": "Nenhuma câmera conectada."
+    },
+    "microphones": {
+      "title": "Microfones",
+      "hint": "Um site que não pede um microfone específico recebe o primeiro desta lista que estiver conectado. O padrão do sistema é o microfone que o seu sistema escolheu: um abaixo dele só é usado quando o sistema o escolhe ou um site o pede.",
+      "none": "Nenhum microfone conectado."
+    },
+    "system_default": "Padrão do sistema",
+    "not_connected": "Não conectado",
+    "remove_title": "Tirar da lista",
+    "sort": "Ordenar {name}: {position} de {total}. As setas para cima e para baixo o movem."
+  },
+  "kind": {
+    "camera": "Câmera",
+    "microphone": "Microfone",
+    "location": "Localização",
+    "notifications": "Notificações",
+    "popups": "Pop-ups e redirecionamentos",
+    "clipboard": "Área de transferência"
+  },
+  "profile": {
+    "label": "Perfil",
+    "hint": "Cada perfil guarda suas próprias escolhas."
+  },
+  "unread": {
+    "label": "Não foi possível ler as permissões",
+    "hint": "O que aparece abaixo pode estar desatualizado."
+  },
+  "unchanged": {
+    "label": "Não foi possível alterar {permission} para {site}",
+    "hint": "Nada foi alterado."
+  },
+  "empty": {
+    "label": "Nenhum site tem uma escolha própria",
+    "hint": "Um site que quer a câmera, o microfone, sua localização ou notificações pergunta antes. O que você responder aparece aqui, para mudar ou desfazer."
+  },
+  "for_site": "{permission} para {site}",
+  "allow": "Permitir",
+  "block": "Bloquear",
+  "reset": {
+    "popups": "Voltar a bloquear, como em todos os sites",
+    "ask": "O site pergunta de novo",
+    "label": "Redefinir {permission} para {site}"
+  }
+}

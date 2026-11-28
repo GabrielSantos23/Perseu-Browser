@@ -54,10 +54,11 @@
     },
     "tools": {
       "capture": "Bildschirmfoto",
-      "share": "Teilen",
       "user_code": "Eigene Skripte und Stile",
       "user_code_hint": "Eigenes CSS und JavaScript für {host}",
-      "devtools": "Entwicklerwerkzeuge"
+      "devtools": "Entwicklerwerkzeuge",
+      "copy_link": "Link kopieren",
+      "bookmark": "Lesezeichen für diese Seite"
     },
     "system_engine": {
       "note": "Diese Seite wird von der Web-Engine des Systems angezeigt. Erweiterungen können sie weder lesen noch ausfüllen. Werbeblocker, Global Privacy Control und Entwicklerwerkzeuge funktionieren hier nicht, und bei der Website meldest du dich getrennt von deinen anderen Seiten an.",
@@ -121,6 +122,21 @@
       "storage_one": "Speicher: {done} von {count} Ursprung",
       "storage_other": "Speicher: {done} von {count} Ursprüngen",
       "retry": "Erneut versuchen"
+    },
+    "extensions": {
+      "title": "Erweiterungen",
+      "manage": "Verwalten",
+      "add": "Erweiterungen hinzufügen"
+    },
+    "show_all": "Alle zeigen",
+    "show_less": "Weniger zeigen",
+    "more": {
+      "label": "Mehr für diese Website",
+      "copy_address": "Adresse kopieren",
+      "clear_cookies": "Cookies löschen",
+      "clear_cookies_hint": "Meldet dich bei {host} ab",
+      "reset_permissions": "Berechtigungen zurücksetzen",
+      "all_settings": "Alle Website-Einstellungen …"
     }
   },
   "capture": {

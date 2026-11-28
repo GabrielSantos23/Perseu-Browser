@@ -4,12 +4,6 @@
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# macOS bundle id of Magnetite.app (project domain magnetitebrowser.org); the
-# helpers get "<id>.helper…". Never change it after a release: keychain
-# access, macOS preferences and Homebrew's zap list depend on it.
-# shellcheck disable=SC2034 # read by the scripts that source this file
-BUNDLE_ID="org.magnetitebrowser.magnetite"
-
 log() { printf '==> %s\n' "$*" >&2; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 
@@ -38,10 +32,9 @@ repo_slug() {
   printf '%s\n' "${url%.git}"
 }
 
-# macos | linux | windows (Git Bash), as in the release asset names.
+# linux | windows (Git Bash), as in the release asset names.
 host_os() {
   case "$(uname -s)" in
-    Darwin) echo macos ;;
     Linux) echo linux ;;
     MINGW* | MSYS* | CYGWIN*) echo windows ;;
     *) die "unsupported OS: $(uname -s)" ;;
@@ -105,26 +98,6 @@ retry() {
   done
 }
 
-# Make the macOS disk image $2 of the app $1 (Magnetite.app): the app and a
-# link to /Applications to drag it onto, shown as packaging/macos/dmg.DS_Store
-# says (tools/dmg-layout.py). A Developer ID in MACOS_SIGN_IDENTITY signs the
-# image: Gatekeeper checks the image itself, apart from the app in it.
-make_dmg() {
-  local app="$1" dmg="$2" identity="${MACOS_SIGN_IDENTITY:--}" stage
-  stage="$(dirname "$dmg")/dmg-stage"
-  rm -rf "$stage" "$dmg"
-  mkdir -p "$stage"
-  # ditto keeps symbolic links and signatures intact.
-  ditto "$app" "$stage/Magnetite.app"
-  ln -s /Applications "$stage/Applications"
-  cp "$ROOT/packaging/macos/dmg.DS_Store" "$stage/.DS_Store"
-  # LZMA (macOS 10.15 and newer): a quarter smaller than the zip. hdiutil
-  # fails now and then with "Resource busy" on CI runners.
-  retry 3 hdiutil create -quiet -volname Magnetite -srcfolder "$stage" -fs HFS+ -format ULMO -ov "$dmg"
-  rm -rf "$stage"
-  if [[ $identity != - ]]; then codesign --force --sign "$identity" --timestamp "$dmg"; fi
-}
-
 # Lowercase hex SHA-256 of a file.
 sha256_of() {
   if command -v sha256sum >/dev/null; then
@@ -146,62 +119,15 @@ sha1_of() {
 # Size of a file in bytes.
 size_of() { wc -c <"$1" | tr -d ' '; }
 
-# An OpenSSL 3 binary: Ed25519 with -rawin needs it, and macOS's own
-# /usr/bin/openssl is LibreSSL. OPENSSL overrides the choice.
+# An OpenSSL 3 binary: Ed25519 with -rawin needs it. OPENSSL overrides the
+# choice.
 openssl3() {
   local bin
-  for bin in "${OPENSSL:-openssl}" openssl /opt/homebrew/opt/openssl@3/bin/openssl /usr/local/opt/openssl@3/bin/openssl; do
+  for bin in "${OPENSSL:-openssl}" openssl; do
     if command -v "$bin" >/dev/null && [[ $("$bin" version) == "OpenSSL "[3-9]* ]]; then
       "$bin" "$@"
       return
     fi
   done
-  die "OpenSSL 3 not found (macOS: brew install openssl@3, or set OPENSSL)"
-}
-
-# Load the package repository's signing key (MAGNETITE_REPO_KEY, an armored
-# GPG secret key) into $GNUPGHOME, which the caller points at a fresh
-# folder, and print its fingerprint.
-# It must be the key whose public half the packages carry
-# (packaging/linux/repo-key.asc): anything else would sign packages that
-# installed systems reject.
-repo_signing_key() {
-  [[ -n ${MAGNETITE_REPO_KEY:-} ]] || die "MAGNETITE_REPO_KEY is not set: refusing to publish unsigned packages"
-  [[ -n ${GNUPGHOME:-} ]] || die "repo_signing_key: GNUPGHOME is not set"
-  printf '%s\n' "$MAGNETITE_REPO_KEY" | gpg --batch --quiet --import 2>/dev/null
-  local fpr shipped
-  fpr="$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "fpr" { print $10; exit }')"
-  shipped="$(gpg --batch --with-colons --show-keys "$ROOT/packaging/linux/repo-key.asc" | awk -F: '$1 == "fpr" { print $10; exit }')"
-  [[ -n $fpr && $fpr == "$shipped" ]] || die "signing key ${fpr:-none} is not the packages' key $shipped"
-  printf '%s\n' "$fpr"
-}
-
-# Fail unless every rpm given is signed by the packages' key. Checks against
-# a throwaway rpm database under $1 that knows only that key.
-# _pkgverify_level: by itself, rpm 4 accepts a package without a signature
-# ("digests OK", exit code 0).
-check_rpm_signatures() {
-  local db="$1/rpmdb" rpm
-  shift
-  mkdir -p "$db"
-  rpm --dbpath "$db" --initdb
-  rpm --dbpath "$db" --import "$ROOT/packaging/linux/repo-key.asc"
-  for rpm in "$@"; do
-    rpm --dbpath "$db" --define '_pkgverify_level signature' --checksig "$rpm" >/dev/null ||
-      die "$rpm is not signed with the repository key"
-  done
-}
-
-# Fail unless every deb given has a signature by the packages' key next to
-# it (<deb>.asc, from scripts/release/sign-packages.sh). Checks against a
-# throwaway keyring under $1 that knows only that key.
-check_deb_signatures() {
-  local keyring="$1/deb-keyring.gpg" deb
-  shift
-  gpg --batch --yes --dearmor --output "$keyring" "$ROOT/packaging/linux/repo-key.asc"
-  for deb in "$@"; do
-    [[ -f $deb.asc ]] || die "$deb has no signature ($deb.asc)"
-    gpg --batch --no-default-keyring --keyring "$keyring" --verify "$deb.asc" "$deb" 2>/dev/null ||
-      die "$deb is not signed with the repository key"
-  done
+  die "OpenSSL 3 not found (install it, or set OPENSSL)"
 }

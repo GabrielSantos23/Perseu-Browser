@@ -87,6 +87,8 @@ pub(crate) struct WindowState {
     pub chrome_color: u32,
     /// The sidebar floating over the pages while the docked one is hidden.
     pub float_bar: Option<crate::floatbar::FloatBar>,
+    /// The top bar floating over the pages while it hides itself.
+    pub float_top: Option<crate::floatbar::FloatBar>,
     /// Space colour (ARGB): the outline of the focused page in a split.
     pub accent_color: u32,
     /// The page of the split on screen that has the keyboard.
@@ -119,6 +121,7 @@ impl WindowState {
             split_dividers: Vec::new(),
             focused_pane: None,
             float_bar: None,
+            float_top: None,
             accent_color: 0xFF78_82FF,
             chrome_color: 0xFF1B_1B1E,
         }
@@ -192,6 +195,18 @@ pub(crate) struct Inner {
     pub chrome_toolbar: bool,
     /// The top bar is on (`set_top_bar_visible`).
     pub top_bar_visible: bool,
+    /// The top bar hides until the pointer reaches the window's top
+    /// (`set_top_bar_auto_hide`); `top_bar_revealed` while it is out.
+    pub top_bar_auto_hide: bool,
+    pub top_bar_revealed: bool,
+    /// The top bar's height in points (`set_top_bar_height`): the classic
+    /// bar, the tabs layout's two rows, or the compact bar while the row
+    /// with the title and the actions is out.
+    pub top_bar_height: i32,
+    /// The sidebar is no part of the layout at all (the tabs and compact
+    /// top bar styles), not merely hidden: its floating copy never shows
+    /// then (`floatbar.rs`).
+    pub sidebar_absent: bool,
     /// When the frame around the pages shows (`set_page_frame`).
     pub page_frame: crate::PageFrame,
     /// Where DevTools open, and the docked ones per page.
@@ -207,6 +222,12 @@ pub(crate) struct Inner {
     pub overlay: Option<Window>,
     /// The overlay is the quick search: a window of its own, not the frame's.
     pub overlay_detached: bool,
+    /// The open overlay is a palette at its full height, cut to its shape
+    /// (`palette_at_full_height`): it does not resize.
+    pub overlay_shaped: bool,
+    /// The palette about to open is cut to this height (points) as its
+    /// window is made: a palette opens at its full height.
+    pub palette_cut: Option<i32>,
     /// The quick search opened while another app was in front: closing it
     /// without a pick gives that app the keyboard back (`close_overlay`).
     pub quick_from_outside: bool,
@@ -328,6 +349,10 @@ impl Engine {
                 queued: Vec::new(),
                 chrome_toolbar: config.chrome_toolbar,
                 top_bar_visible: false,
+                top_bar_auto_hide: false,
+                top_bar_revealed: false,
+                top_bar_height: crate::Engine::TOP_BAR_HEIGHT,
+                sidebar_absent: false,
                 page_frame: crate::PageFrame::default(),
                 devtools_dock: crate::DevToolsDock::default(),
                 docked: HashMap::new(),
@@ -336,6 +361,8 @@ impl Engine {
                 last_device: None,
                 overlay: None,
                 overlay_detached: false,
+                overlay_shaped: false,
+                palette_cut: None,
                 quick_from_outside: false,
                 mini_spaces: Vec::new(),
                 notifications: None,
@@ -462,8 +489,9 @@ impl Engine {
             .top_bar_visible()
             .then(|| self.top_bar_browser())
             .flatten();
+        let float_top = self.float_top_bar_browser();
         let dev_bar = self.dev_bar_browser();
-        for frame in [browser, top_bar, dev_bar]
+        for frame in [browser, top_bar, float_top, dev_bar]
             .into_iter()
             .flatten()
             .filter_map(|b| b.main_frame())
@@ -486,6 +514,7 @@ impl Engine {
             self.docked_sidebar_browser(),
             self.float_sidebar_browser(),
             self.top_bar_browser(),
+            self.float_top_bar_browser(),
             self.dev_bar_browser(),
             self.empty_browser(),
             overlay,
@@ -799,8 +828,6 @@ fn tick() {
         engine.emit(EngineEvent::QuitRequested);
         return;
     }
-    #[cfg(target_os = "macos")]
-    engine.uncover_shown_pages();
     static POLLS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
     if POLLS
         .fetch_add(1, std::sync::atomic::Ordering::Relaxed)

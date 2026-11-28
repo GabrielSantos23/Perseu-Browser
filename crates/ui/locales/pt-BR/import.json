@@ -1,0 +1,49 @@
+{
+  "browsers": {
+    "label": "Importar de outro navegador",
+    "hint": "Adiciona um espaço para cada espaço ou área de trabalho desse navegador, ou para cada perfil que não tenha nenhum dos dois, com suas abas, grupos de abas e favoritos. Sua barra lateral continua como está. Senhas, cookies e extensões não são copiados, e nada sai deste computador.",
+    "none_found": "Nenhum outro navegador encontrado neste computador.",
+    "importing": "Importando {browser}…",
+    "added": "{browser}: adicionados {spaces} com {tabs}.",
+    "added_bookmarks": "{browser}: adicionados {spaces} com {tabs} e {bookmarks}.",
+    "spaces_one": "{count} espaço",
+    "spaces_other": "{count} espaços",
+    "spaces_many": "{count} espaços",
+    "tabs_one": "{count} aba",
+    "tabs_other": "{count} abas",
+    "tabs_many": "{count} abas",
+    "bookmarks_one": "{count} favorito",
+    "bookmarks_other": "{count} favoritos",
+    "bookmarks_many": "{count} favoritos",
+    "failed": "{browser}: {error}"
+  },
+  "file": {
+    "label": "Importar um arquivo de favoritos",
+    "hint": "O arquivo que um navegador gera com “Exportar favoritos”, ou um arquivo JSON ou CSV exportado abaixo. Os favoritos se juntam aos do espaço escolhido; endereços que já estão lá são ignorados.",
+    "into": "Para",
+    "space_label": "Espaço para onde vão os favoritos",
+    "importing": "Importando…",
+    "choose": "Escolher arquivo…",
+    "added_one": "{count} favorito adicionado a {space}.",
+    "added_other": "{count} favoritos adicionados a {space}.",
+    "added_many": "{count} favoritos adicionados a {space}.",
+    "added_current_one": "{count} favorito adicionado ao espaço atual.",
+    "added_current_other": "{count} favoritos adicionados ao espaço atual.",
+    "added_current_many": "{count} favoritos adicionados ao espaço atual.",
+    "none_added": "Todos os favoritos desse arquivo já estão em {space}.",
+    "none_added_current": "Todos os favoritos desse arquivo já estão no espaço atual."
+  },
+  "export": {
+    "label": "Exportar favoritos",
+    "hint": "Os favoritos de todos os seus espaços, ou dos que você marcar, como um arquivo: HTML é o que todo navegador importa, JSON e CSV são para uso próprio. Abas e favoritos fixos da barra não são favoritos e não entram nele.",
+    "all_spaces": "Todos os espaços",
+    "spaces_label": "Espaços a exportar",
+    "format": "Formato",
+    "html": "HTML, para outro navegador",
+    "csv": "CSV, para uma planilha",
+    "button": "Exportar…",
+    "done_one": "{count} favorito gravado em {file}, onde ficam seus downloads.",
+    "done_other": "{count} favoritos gravados em {file}, onde ficam seus downloads.",
+    "done_many": "{count} favoritos gravados em {file}, onde ficam seus downloads."
+  }
+}

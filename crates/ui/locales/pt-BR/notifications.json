@@ -1,0 +1,52 @@
+{
+  "title": "Notificações",
+  "prompt": {
+    "wants_to": "{site} quer",
+    "block": "Bloquear",
+    "allow": "Permitir",
+    "ask_later": "Perguntar depois",
+    "kinds": {
+      "camera": "Usar sua câmera",
+      "camera_control": "Mover sua câmera",
+      "microphone": "Usar seu microfone",
+      "location": "Saber sua localização",
+      "notifications": "Mostrar notificações",
+      "clipboard": "Ver textos e imagens que você copia",
+      "downloads": "Baixar vários arquivos",
+      "midi": "Controlar seus dispositivos MIDI",
+      "fonts": "Usar as fontes do seu computador",
+      "idle": "Saber quando você está usando este computador",
+      "windows": "Posicionar janelas em todas as suas telas",
+      "local_network": "Conectar-se a dispositivos da sua rede",
+      "sensors": "Usar seus sensores de movimento",
+      "storage_access": "Usar os cookies dele neste site",
+      "links": "Abrir um tipo de link",
+      "keyboard_lock": "Assumir o controle do seu teclado",
+      "pointer_lock": "Assumir o controle do ponteiro do mouse",
+      "other": "Usar outro recurso"
+    }
+  },
+  "download": {
+    "canceled": "Download cancelado",
+    "failed": "O download falhou",
+    "progress": "{received} de {total}",
+    "so_far": "{received} até agora",
+    "paused": "Pausado · {progress}",
+    "missing": "Movido ou excluído",
+    "done": "Baixado · {size}",
+    "dismiss": "Dispensar {name}"
+  },
+  "update": {
+    "not_installed": "A atualização não foi instalada",
+    "download": "Baixar",
+    "dismiss": "Dispensar",
+    "installing": "Instalando o Magnetite {version}…",
+    "installing_detail": "O Magnetite reinicia quando estiver pronto. Suas abas continuam.",
+    "available": "O Magnetite {version} está disponível",
+    "restart_detail": "Reinicie para usá-lo. Suas abas continuam.",
+    "download_detail": "Baixe-o na página de lançamentos.",
+    "restart": "Reiniciar para atualizar",
+    "whats_new": "Novidades",
+    "later": "Depois"
+  }
+}

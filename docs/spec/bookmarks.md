@@ -6,9 +6,8 @@ all spaces at once.
 
 ## The view
 
-The footer button at the bottom left of the sidebar opens it: rest on the
-button and choose "Bookmarks", or make bookmarks what a click opens (Settings
-→ Tabs and archive). The command "Open bookmarks" does the same. The view
+Bookmarks in the footer's space menu opens it, and so does the command
+"Open bookmarks". The view
 takes the sidebar's place; the arrow at its top goes back.
 
 - **One section per space**, in the order of the spaces, whatever space is

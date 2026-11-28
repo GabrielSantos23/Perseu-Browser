@@ -30,14 +30,12 @@ use crate::engine::{ContextProfile, Engine};
 use crate::events::{ContentId, EngineEvent};
 use crate::site::SiteState;
 
-#[cfg(target_os = "macos")]
-pub(crate) use crate::mac::webkit as backend;
 #[cfg(target_os = "windows")]
 pub(crate) use crate::win::webview2 as backend;
 
 /// No system engine is hosted here: `available` says so, and nothing else
 /// is ever asked.
-#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+#[cfg(not(target_os = "windows"))]
 pub(crate) mod backend {
     use crate::events::ContentId;
     use std::path::Path;
@@ -115,9 +113,7 @@ impl Engine {
     /// The system's engine as the user reads of it: its name, and what it
     /// is. Empty where there is none.
     pub fn system_engine_name() -> (&'static str, &'static str) {
-        if cfg!(target_os = "macos") {
-            ("WebKit", magnetite_ui::t!("app.system_engine.webkit_about"))
-        } else if cfg!(target_os = "windows") {
+        if cfg!(target_os = "windows") {
             (
                 "WebView2",
                 magnetite_ui::t!("app.system_engine.webview2_about"),
@@ -284,7 +280,7 @@ impl Engine {
 /// What a system page reports, each as the event a Chromium page's handlers
 /// (`client.rs`) send for the same thing. Compiled where a backend exists
 /// to report.
-#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[cfg(target_os = "windows")]
 impl Engine {
     /// The view of page `id` got the keyboard.
     pub(crate) fn system_focused(&self, id: ContentId) {

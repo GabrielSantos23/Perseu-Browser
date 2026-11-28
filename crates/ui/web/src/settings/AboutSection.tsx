@@ -3,20 +3,17 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 // `?url`: the file's address as a string in every bundler (the website's
 // live demo runs a copy of this code and builds it with Astro).
 import appIcon from "../assets/icon.png?url";
-import { BugIcon, CodeIcon, ExternalIcon, GlobeIcon, NotesIcon, PrivacyIcon, type IconComponent } from "../Icons";
+import { BugIcon, CodeIcon, ExternalIcon, NotesIcon, PrivacyIcon, type IconComponent } from "../Icons";
 import { onUpdate, send, type SystemPackage, type UpdateInfo } from "../bridge";
 import { language, t } from "../i18n";
 import { Field, Group, Toggle } from "./fields";
 import type { Info, SettingsPatch } from "./types";
-
-const WEBSITE = "https://magnetitebrowser.org";
 
 /** Version and updates, project links, licences. */
 export function About({ info, update }: { info: Info; update: (patch: SettingsPatch) => void }) {
   const repo = info.repository.replace(/\/$/, "") || null;
   const open = (url: string) => send({ cmd: "new_tab", url });
   const links: { label: string; url: string | null; Icon: IconComponent }[] = [
-    { label: t("about.links.website"), url: WEBSITE, Icon: GlobeIcon },
     { label: t("about.links.source"), url: repo, Icon: CodeIcon },
     { label: t("about.links.release_notes"), url: repo && `${repo}/releases`, Icon: NotesIcon },
     { label: t("about.links.report"), url: repo && `${repo}/issues/new/choose`, Icon: BugIcon },

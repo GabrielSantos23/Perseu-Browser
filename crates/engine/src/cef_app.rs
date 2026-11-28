@@ -9,25 +9,11 @@ use crate::engine::Engine;
 use crate::events::EngineEvent;
 use crate::{router, scheme};
 
-/// Our picture-in-picture controls (pip.rs) cover Chromium's video window,
-/// which shows the page's address until the user clicks into it; under our
-/// controls that click never arrives. Treating every video as trusted keeps
-/// the address off, as Safari's and Firefox's players do. Chromium marks the
-/// feature as one for debugging, so a future version may drop it.
-#[cfg(target_os = "macos")]
-const PIP_WITHOUT_ADDRESS: &str = "VideoPipForceTrustedForMediaPlaybackForTesting";
-
 /// The switch with which Chromium keeps unpacked extensions on while
 /// Developer mode is off. Only Magnetite's CEF knows it: the name must stay
 /// the one `extension-manifest-v2.patch` in magnetite-cef checks, or the
 /// setting silently does nothing.
 pub(crate) const KEEP_UNPACKED_EXTENSIONS: &str = "magnetite-keep-unpacked-extensions";
-
-/// Add `feature` to `--enable-features`, keeping features already listed.
-#[cfg(target_os = "macos")]
-fn enable_feature(cmd: &mut CommandLine, feature: &str) {
-    add_to_list(cmd, "enable-features", feature);
-}
 
 /// Chromium features that contact Google by themselves and that Magnetite
 /// has no use for, switched off. Seen in the engine's network log of a
@@ -180,12 +166,6 @@ fn default_platform(
 /// The text of `CEF_PATCHES_FILE`, if the CEF in use has one.
 fn cef_patches() -> Option<String> {
     let exe = std::env::current_exe().ok()?;
-    #[cfg(target_os = "macos")]
-    let file = exe
-        .parent()?
-        .with_file_name("Resources")
-        .join(CEF_PATCHES_FILE);
-    #[cfg(not(target_os = "macos"))]
     let file = exe.with_file_name(CEF_PATCHES_FILE);
     std::fs::read_to_string(file).ok()
 }
@@ -226,14 +206,12 @@ pub(crate) fn can_reparent() -> bool {
     // TODO(macos): untested, written without a Mac (not even compiled):
     // check that a page moves between windows (`mac::attach_child`), and the
     // New Window / Close Window menu items.
-    #[cfg(target_os = "macos")]
-    return true;
     #[cfg(target_os = "linux")]
     return cef_patches().is_some_and(|patches| lists_patch(&patches, REPARENT_PATCH));
     // TODO(windows): untested, no Windows machine yet. `window-reparent.patch`
     // reparents on every platform; once Windows builds, check that a page
     // moves between windows there and return true.
-    #[cfg(not(any(target_os = "macos", target_os = "linux")))]
+    #[cfg(not(target_os = "linux"))]
     false
 }
 
@@ -269,8 +247,6 @@ wrap_app! {
             if config.keep_unpacked_extensions {
                 cmd.append_switch(Some(&CefString::from(KEEP_UNPACKED_EXTENSIONS)));
             }
-            #[cfg(target_os = "macos")]
-            enable_feature(cmd, PIP_WITHOUT_ADDRESS);
             #[cfg(target_os = "linux")]
             choose_platform(cmd);
             // Our private DevTools session (`devpipe.rs`): fds 3 and 4, on
@@ -321,14 +297,6 @@ wrap_browser_process_handler! {
             scheme::install_factory(&engine.config().data_dir, engine.config().ui_dir.clone());
             engine.lock().router = Some(router::create_browser_router());
             engine.start_tick();
-            #[cfg(target_os = "macos")]
-            crate::mac::install_swipe_monitor();
-            #[cfg(target_os = "macos")]
-            crate::mac::clear_tooltips_without_keyboard();
-            #[cfg(target_os = "macos")]
-            crate::mac::watch_covered_pages();
-            #[cfg(target_os = "macos")]
-            crate::mac::watch_memory_pressure();
             engine.emit(EngineEvent::Ready);
         }
         // A second start hands its command line to the running Magnetite.

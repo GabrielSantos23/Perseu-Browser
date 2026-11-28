@@ -87,7 +87,7 @@
       "same_name": "Another space coming in is called \"{name}\": this one stays a space of its own, as \"{final}\"."
     },
     "passwords": "<b>Passwords and extensions</b> are not read. Magnetite offers to save a password the next time you sign in somewhere, and Chrome extensions, a password manager among them, install from the Chrome Web Store (Settings → Extensions).",
-    "safari": "<b>Coming from Safari?</b> macOS keeps its tabs from other apps. Export its bookmarks there (File → Export → Bookmarks…) and import the file later under Settings → Bookmarks."
+    "safari": "<b>Coming from another browser?</b> Export its bookmarks to a file and import the file later under Settings → Bookmarks."
   },
   "privacy": {
     "title": "Search and ads",
@@ -199,6 +199,8 @@
       "sidebar": "Everything in the sidebar",
       "top_bar": "A bar on top",
       "top_bar_right": "A bar on top, the sidebar on the right",
+      "tabs_top": "Tabs on top",
+      "compact": "A compact bar",
       "small": "small text",
       "normal": "normal text",
       "large": "large text",
@@ -213,7 +215,7 @@
     "more_keys": "More in Settings → Shortcuts.",
     "default_browser": {
       "label": "Make Magnetite the default browser",
-      "hint": "Links from Mail, Slack and other apps then open here. macOS asks you to confirm right after you start browsing."
+      "hint": "Links from Mail, Slack and other apps then open here. Your system asks you to confirm right after you start browsing."
     },
     "import_failed_one": "{failures} Nothing was imported. Start again to go on without it.",
     "import_failed_other": "{failures} Nothing was imported. Start again to go on without them."

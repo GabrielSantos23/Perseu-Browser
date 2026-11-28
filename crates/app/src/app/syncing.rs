@@ -69,8 +69,8 @@ impl MagnetiteApp {
             let me = Me {
                 id: s.settings.sync.device_id.clone(),
                 // The kind of device is all the others need to tell them apart.
-                name: if cfg!(target_os = "macos") {
-                    "Mac"
+                name: if cfg!(windows) {
+                    "Windows PC"
                 } else {
                     "Linux PC"
                 }

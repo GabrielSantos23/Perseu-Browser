@@ -1,7 +1,6 @@
 // The shortcuts whose keys can be changed (Settings → Shortcuts): their
 // names, how keys are written, and how a key press becomes saved keys.
 // The app's side is `crates/engine/src/keymap.rs`.
-import { IS_MAC } from "../bridge";
 import { t } from "../i18n";
 
 /** The shortcuts by group, each named by its texts (`settings.shortcuts.groups.<id>`, `settings.shortcuts.actions.<action>`). */
@@ -46,40 +45,30 @@ function keyName(code: number): string | null {
 export function pressedKeys(e: KeyboardEvent): string | null {
   const key = keyName(e.keyCode);
   if (!key) return null;
-  // Outside macOS Ctrl is the shortcut modifier, and the only Control key.
+  // Ctrl is the shortcut modifier, and the only Control key.
   const mods = [
-    (IS_MAC ? e.metaKey : e.ctrlKey) && "primary",
-    IS_MAC && e.ctrlKey && "ctrl",
+    e.ctrlKey && "primary",
     e.altKey && "alt",
     e.shiftKey && "shift",
   ].filter((m) => m !== false);
   return [...mods, key].join("+");
 }
 
-const MAC_KEYS: Record<string, string> = {
-  primary: "⌘", ctrl: "⌃", alt: "⌥", shift: "⇧",
-  Left: "←", Right: "→", Up: "↑", Down: "↓", Enter: "↵", Backspace: "⌫", Delete: "⌦",
-};
 const OTHER_KEYS: Record<string, string> = { primary: t("settings.keys.ctrl"), ctrl: t("settings.keys.ctrl"), alt: t("settings.keys.alt"), shift: t("settings.keys.shift") };
-/** The keys written as words, by the name the app saves them under; on a Mac some are signs (`MAC_KEYS`). */
+/** The keys written as words, by the name the app saves them under. */
 const KEY_WORDS: Record<string, string> = {
   Space: t("settings.keys.space"), Tab: t("settings.keys.tab"), Enter: t("settings.keys.enter"), Backspace: t("settings.keys.backspace"), Delete: t("settings.keys.delete"),
   Left: t("settings.keys.left"), Right: t("settings.keys.right"), Up: t("settings.keys.up"), Down: t("settings.keys.down"),
   PageUp: t("settings.keys.page_up"), PageDown: t("settings.keys.page_down"), Home: t("settings.keys.home"), End: t("settings.keys.end"),
 };
-/** The order modifiers are written in on a Mac. */
-const MAC_ORDER = ["ctrl", "alt", "shift", "primary"];
-
-/** Saved keys as this system writes them, its key names in the page's language: `⇧⌘T` on a Mac, `Ctrl+Shift+T` elsewhere. Empty without keys. */
+/** Saved keys as this system writes them, its key names in the page's language: `Ctrl+Shift+T`. Empty without keys. */
 export function keysLabel(keys: string | null | undefined): string {
   if (!keys) return "";
   // The key comes last and may be any sign but "+".
   const cut = keys.lastIndexOf("+");
   const mods = cut < 0 ? [] : keys.slice(0, cut).split("+");
   const key = keys.slice(cut + 1);
-  if (!IS_MAC) return [...mods.map((m) => OTHER_KEYS[m] ?? m), KEY_WORDS[key] ?? key].join("+");
-  const sorted = MAC_ORDER.filter((m) => mods.includes(m));
-  return sorted.map((m) => MAC_KEYS[m]).join("") + (MAC_KEYS[key] ?? KEY_WORDS[key] ?? key);
+  return [...mods.map((m) => OTHER_KEYS[m] ?? m), KEY_WORDS[key] ?? key].join("+");
 }
 
 /** ` (⌘S)` for a tooltip, or nothing when the shortcut has no keys. */

@@ -1,0 +1,195 @@
+{
+  "top_bar": {
+    "hide_sidebar": "Ocultar barra lateral",
+    "show_sidebar": "Mostrar barra lateral",
+    "back": "Voltar ({keys})",
+    "forward": "Avançar ({keys})",
+    "reload": "Recarregar ({keys})",
+    "peek": "<muted>Espiada · </muted>{title}",
+    "keep": "Manter",
+    "keep_title": "Manter como aba ({keys})",
+    "open_split": "Abrir em tela dividida",
+    "close_peek": "Fechar (Esc)",
+    "minimize": "Minimizar",
+    "maximize": "Maximizar"
+  },
+  "site_state": {
+    "camera_and_microphone": "Usando câmera e microfone",
+    "camera": "Usando a câmera",
+    "microphone": "Usando o microfone",
+    "shared": "Esta aba está sendo compartilhada",
+    "cert_problem": "Problema no certificado",
+    "not_encrypted": "Sem criptografia",
+    "zoom": "Zoom {percent}%",
+    "muted": "Sem som"
+  },
+  "address": {
+    "empty": "Pesquise ou digite um endereço",
+    "site_controls": "Controles do site",
+    "site_controls_with": "Controles do site: {states}",
+    "label": "Endereço: {url}. Editar{keys}",
+    "copy_link_label": "Copiar link{keys}. Clique com o botão direito para mais.",
+    "copy_original_short": "Copiar original"
+  },
+  "copy_menu": {
+    "link": "Copiar link",
+    "original": "Copiar link original",
+    "markdown": "Copiar como Markdown"
+  },
+  "copy_status": {
+    "failed": "Não foi possível copiar",
+    "original": "Link original copiado",
+    "markdown": "Copiado como Markdown",
+    "removed_one": "Copiado · {count} rastreador removido",
+    "removed_other": "Copiado · {count} rastreadores removidos",
+    "removed_many": "Copiado · {count} rastreadores removidos"
+  },
+  "site_panel": {
+    "label": "Controles do site para {host}",
+    "profile": "Perfil: {name}",
+    "connection": {
+      "magnetite_page": "Página do Magnetite",
+      "local_file": "Arquivo local",
+      "encrypted": "Conexão criptografada",
+      "unavailable": "Indisponível"
+    },
+    "tools": {
+      "capture": "Capturar",
+      "user_code": "Scripts e estilos do usuário",
+      "user_code_hint": "Seu próprio CSS e JavaScript para {host}",
+      "devtools": "Ferramentas de desenvolvedor",
+      "copy_link": "Copiar link",
+      "bookmark": "Adicionar aos favoritos"
+    },
+    "system_engine": {
+      "note": "O mecanismo web do próprio sistema mostra esta página. Extensões não conseguem lê-la nem preenchê-la; bloqueio de anúncios, Global Privacy Control e ferramentas de desenvolvedor não funcionam aqui, e o site faz login separado das suas outras páginas.",
+      "note_named": "O {engine}, {about}, mostra esta página. Extensões não conseguem lê-la nem preenchê-la; bloqueio de anúncios, Global Privacy Control e ferramentas de desenvolvedor não funcionam aqui, e o site faz login separado das suas outras páginas.",
+      "open_in": "Abrir no {engine}",
+      "open_switch": "Abrir este site no {engine}",
+      "open_hint": "Para todo o {site}: suas páginas abrem no {engine}, {about}, que reproduz vídeo protegido. Extensões não conseguem ler nem preencher as páginas, não há bloqueio de anúncios e o site pede que você entre de novo. A página carrega de novo.",
+      "always": "Sempre, pelo vídeo"
+    },
+    "permissions": {
+      "title": "Permissões",
+      "none": "Este site não pediu nenhuma permissão.",
+      "via": "via {host}",
+      "allow": "Permitir",
+      "ask": "Perguntar",
+      "block": "Bloquear",
+      "kinds": {
+        "camera": "Câmera",
+        "microphone": "Microfone",
+        "location": "Localização",
+        "notifications": "Notificações",
+        "popups": "Pop-ups e redirecionamentos",
+        "clipboard": "Área de transferência"
+      }
+    },
+    "this_site": "Este site",
+    "zoom": "Zoom",
+    "zoom_out": "Diminuir zoom",
+    "zoom_in": "Aumentar zoom",
+    "zoom_reset_label": "Redefinir o zoom para {percent}%",
+    "zoom_reset_title": "Redefinir para {percent}%",
+    "mute": "Silenciar aba",
+    "unmute": "Reativar som da aba",
+    "block_ads": {
+      "label": "Bloquear anúncios",
+      "switch": "Bloquear anúncios neste site",
+      "hint": "Para todo o {site}. A página carrega de novo."
+    },
+    "site_shortcuts": {
+      "label": "Atalhos do site primeiro",
+      "switch": "Este site recebe primeiro as teclas dos atalhos",
+      "hint": "Para todo o {site}: o site pode usar ele mesmo as teclas dos atalhos do Magnetite, e um atalho só roda se o site não usar as teclas. Os números que escolhem uma aba ou um espaço continuam sendo do Magnetite."
+    },
+    "dev_mode": {
+      "label": "Modo desenvolvedor",
+      "hint": "A barra de desenvolvedor, uma borda de alerta na aba e a contagem de erros do console para este site",
+      "always_local": "Sempre, neste computador",
+      "on_for_domain": "Ativado para o domínio"
+    },
+    "clear_data": {
+      "button": "Limpar cookies e armazenamento do site…",
+      "working": "Limpando…",
+      "confirm": "Remover os cookies de <b>{domain}</b> e seus subdomínios, e o armazenamento de:",
+      "confirm_profile": "Remover os cookies de <b>{domain}</b> e seus subdomínios no perfil <b>{profile}</b>, e o armazenamento de:",
+      "signed_out": "Você vai sair da sua conta. O armazenamento de partes do site que você não abriu nesta sessão pode continuar.",
+      "clear": "Limpar",
+      "nothing": "Nada para limpar aqui: isto só funciona para sites.",
+      "moved": "Nada foi removido: a página não está mais em {domain}.",
+      "cookies": "Cookies: {removed} removidos",
+      "cookies_failed": "Não foi possível remover os cookies",
+      "storage_one": "Armazenamento: {done} de {count} origem",
+      "storage_other": "Armazenamento: {done} de {count} origens",
+      "storage_many": "Armazenamento: {done} de {count} origens",
+      "retry": "Tentar de novo"
+    },
+    "extensions": {
+      "title": "Extensões",
+      "manage": "Gerenciar",
+      "add": "Adicionar extensões"
+    },
+    "show_all": "Mostrar tudo",
+    "show_less": "Mostrar menos",
+    "more": {
+      "label": "Mais para este site",
+      "copy_address": "Copiar endereço",
+      "clear_cookies": "Limpar cookies",
+      "clear_cookies_hint": "Sai da sua conta em {host}",
+      "reset_permissions": "Redefinir permissões",
+      "all_settings": "Todas as configurações do site…"
+    }
+  },
+  "capture": {
+    "window_title": "Captura",
+    "click_element": "Clique em um elemento",
+    "element_off": "Seleção de elementos indisponível",
+    "element_off_hint": "A página se moveu ao congelar; a seleção de elementos está desativada nesta captura",
+    "drag_region": "Arraste uma região",
+    "visible": "Visível",
+    "full_page": "Página inteira",
+    "padding_on": "Margem ativada",
+    "padding_off": "Margem desativada",
+    "context_on": "Contexto ativado",
+    "context_off": "Contexto desativado",
+    "context_hint": "Copiar também o seletor, a marcação e os estilos do elemento como texto, com o arquivo da imagem: para uma issue ou um agente de programação"
+  },
+  "capture_toast": {
+    "busy": "Capturando {what}…",
+    "failed": "A captura falhou: {error}",
+    "dismiss": "Dispensar",
+    "dismiss_capture": "Dispensar captura",
+    "label": "Captura, {width} por {height} pixels",
+    "cut_at": "Página cortada em {px} px (limite de tamanho)",
+    "save": "Salvar…",
+    "share": "Compartilhar…",
+    "retake": "Capturar de novo",
+    "context_copied": "Elemento copiado como texto, com o arquivo da imagem",
+    "copy_failed": "Não foi possível copiar",
+    "saved_as": "Salvo como {name}",
+    "recording_saved": "Gravação salva em Downloads",
+    "copy_file": "Copiar arquivo"
+  },
+  "empty": {
+    "hint": "Pressione {keys} para abrir uma aba",
+    "close_panel": "Fechar o painel",
+    "panel_width": "Largura do painel web",
+    "panel_resize_hint": "Arraste para redimensionar o painel · clique duas vezes para redefinir"
+  },
+  "shared": {
+    "title": "Pasta compartilhada",
+    "add": "Adicionar à barra lateral",
+    "added": "Adicionada",
+    "summary_one": "{count} aba. Nada é aberto até você abrir.",
+    "summary_other": "{count} abas. Nada é aberto até você abrir.",
+    "summary_many": "{count} abas. Nada é aberto até você abrir.",
+    "unreadable": "Não foi possível ler este link",
+    "unreadable_hint": "Ele pode ter sido cortado no caminho. Peça-o de novo."
+  },
+  "licenses": {
+    "title": "Licenças",
+    "notices": "Licenças de código aberto",
+    "chromium": "Licenças do Chromium"
+  }
+}

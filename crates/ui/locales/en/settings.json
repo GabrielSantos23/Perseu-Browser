@@ -22,6 +22,7 @@
   "groups": {
     "browsing": "Browsing",
     "organization": "Organization",
+    "assistant": "Assistant",
     "services": "Services",
     "advanced": "Advanced"
   },
@@ -29,6 +30,14 @@
     "general": {
       "label": "General",
       "intro": "Windows, the command bar and the first start. No account is needed."
+    },
+    "assistant": {
+      "label": "Assistant",
+      "intro": "Ask goes to the chat of the AI provider you choose: the browser opens its page with your question typed in. It talks to no model itself."
+    },
+    "providers": {
+      "label": "Providers",
+      "intro": "The AI providers Ask can open, and which one it uses. Each opens its own chat page with your question in it."
     },
     "appearance": {
       "label": "Appearance",
@@ -92,11 +101,11 @@
     },
     "sync": {
       "label": "Sync",
-      "intro": "Optional, zero-knowledge sync between your devices, through Magnetite's free server or one you host yourself. No account: a 24-word sync code is the only key."
+      "intro": "Optional, zero-knowledge sync between your devices, through a server you host yourself. No account: a 24-word sync code is the only key."
     },
     "extensions": {
       "label": "Extensions",
-      "intro": "Chrome extensions install from the Chrome Web Store, right here in Magnetite. Choose which ones sit in the sidebar; all of them are in the menu bar under Extensions."
+      "intro": "Chrome extensions install from the Chrome Web Store, right here in Magnetite. Choose which ones sit in the sidebar."
     },
     "developer": {
       "label": "Developer tools",
@@ -118,7 +127,7 @@
       "title": "Windows",
       "several": {
         "label": "Several windows",
-        "hint": "New Window opens another window on the same sidebar; choosing a tab in one window moves it there. Windows open again after a restart. New, and untested on macOS and Windows."
+        "hint": "New Window opens another window on the same sidebar; choosing a tab in one window moves it there. Windows open again after a restart. New."
       },
       "private_window": {
         "label": "Private space in its own window",
@@ -270,14 +279,6 @@
         "hint": "By last use: one press goes to the tab used before this one; hold {ctrl} and press Tab again to go further back. In sidebar order: down the sidebar, row by row.",
         "recent": "By last use",
         "sidebar": "In sidebar order"
-      },
-      "library": {
-        "label": "Clicking the archive button opens",
-        "hint": "The button at the bottom left of the sidebar; resting on it shows bookmarks, history, downloads and the archive. While a download runs, a click opens downloads.",
-        "archive": "the archive",
-        "downloads": "downloads",
-        "bookmarks": "bookmarks",
-        "history": "history"
       }
     }
   },
@@ -297,6 +298,42 @@
     "days": "Days",
     "days_unit": "days",
     "invalid": "Not saved: enter 1 to {max} days."
+  },
+  "assistant": {
+    "channel": {
+      "label": "The command menu starts with",
+      "hint": "Search the web and open addresses, or ask the provider chosen below.",
+      "search": "Search",
+      "ask": "Ask"
+    },
+    "place": {
+      "label": "Where the new-tab key opens it",
+      "hint": "Centred over the pages, or in the page input.",
+      "centered": "Centred",
+      "page_input": "In the page input",
+      "page_input_hint": "The page input is the address row of the top bar. Without the top bar, the menu opens centred."
+    },
+    "preferred": {
+      "label": "Ask goes to",
+      "hint": "The provider the command menu's Ask opens, and the one its menu names."
+    },
+    "open_providers": "Choose the providers…"
+  },
+  "providers": {
+    "preferred": "Preferred",
+    "preferred_hint": "Ask opens this provider's chat, and the command menu's menu names it.",
+    "make_preferred": "Make preferred",
+    "is_preferred": "Preferred",
+    "model": "Model shown beside the name",
+    "model_hint": "A label only: the provider's page decides what model answers.",
+    "template": "Chat address",
+    "template_hint": "Opens with the question typed in; needs an https address with %s where the question goes.",
+    "template_invalid": "Not saved: needs an https address with %s where the question goes.",
+    "name": "Name",
+    "add": "New provider",
+    "max": "No more than {max} providers.",
+    "remove": "Remove {name}",
+    "remove_hint": "The providers that ship with the browser come back on their own."
   },
   "search": {
     "engine": {
@@ -433,7 +470,7 @@
       },
       "mock_keychain": {
         "label": "Development mode: cookies use a fixed key",
-        "hint": "This data folder runs with --mock-keychain: Chromium encrypts cookies and saved passwords with its built-in test key instead of one in your macOS Keychain, so any program that can read the folder can read them. Fine while developing; a signed release build uses the Keychain."
+        "hint": "This data folder runs with --mock-keychain: Chromium encrypts cookies and saved passwords with its built-in test key, so any program that can read the folder can read them. Fine while developing."
       }
     }
   },
@@ -495,10 +532,16 @@
     },
     "layout": {
       "label": "Layout",
-      "hint": "Where back, forward, the address and the extensions sit: at the top of the sidebar, or in a bar across the window. With the bar, the sidebar can also sit on the right.",
+      "hint": "Where back, forward, the address and the extensions sit: at the top of the sidebar, or in a bar across the window. With the bar, the sidebar can also sit on the right; the tabs on top and the compact bar have no sidebar.",
       "sidebar": "Sidebar",
       "top_bar": "Top bar",
-      "top_bar_right": "Top bar, sidebar right"
+      "top_bar_right": "Top bar, sidebar right",
+      "tabs_top": "Tabs on top",
+      "compact": "Compact"
+    },
+    "top_bar_auto_hide": {
+      "label": "Hide the top bar",
+      "hint": "The top bar stays out of sight until the pointer reaches the top edge of the window, and hides again when it moves away."
     },
     "extension_bar": {
       "label": "Extension bar",

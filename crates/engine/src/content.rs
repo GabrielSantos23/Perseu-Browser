@@ -10,8 +10,6 @@ use magnetite_core::split::{Bounds, SplitNode};
 use crate::SidebarSide;
 use crate::client::{Kind, MagnetiteClient};
 use crate::engine::Engine;
-#[cfg(target_os = "macos")]
-use crate::events::DividerAction;
 use crate::events::{ContentId, EngineEvent, Shortcut};
 
 pub(crate) struct ContentState {
@@ -264,12 +262,7 @@ impl Engine {
         let mut client = MagnetiteClient::content();
         let mut delegate = ContentViewDelegate::new(self.chrome_toolbar());
         let settings = BrowserSettings {
-            // macOS draws its own link preview (`mac::set_status_pill`).
-            chrome_status_bubble: if cfg!(target_os = "macos") {
-                State::DISABLED
-            } else {
-                State::DEFAULT
-            },
+            chrome_status_bubble: State::DEFAULT,
             ..Default::default()
         };
         // CEF makes no view in a context that is not initialised. Not a
@@ -512,7 +505,6 @@ impl Engine {
                 // CEF gives a window its new parent when it is shown
                 // (`window-reparent.patch`); macOS attaches it at its next
                 // show (`keep_attached`).
-                #[cfg(not(target_os = "macos"))]
                 if let Some((window, _)) = self.content_handles(id) {
                     window.show();
                     self.show_docked(id, true);
@@ -561,8 +553,6 @@ impl Engine {
         self.show_docked(id, true);
         self.update_grab_strip();
         self.place_notifications();
-        #[cfg(target_os = "macos")]
-        crate::mac::hide_status_pill();
         // On Linux before the keyboard goes to the page: under Wayland the
         // panel takes it when it is shown again.
         #[cfg(target_os = "linux")]
@@ -571,6 +561,7 @@ impl Engine {
         #[cfg(not(target_os = "linux"))]
         self.raise_web_panel(reshown);
         self.raise_peek(reshown);
+        self.raise_float_panels();
     }
 
     /// Show a split: every page of `tree` in its tile, `focus` focused.
@@ -604,8 +595,6 @@ impl Engine {
         self.update_grab_strip();
         self.place_notifications();
         self.update_focus_ring(focus);
-        #[cfg(target_os = "macos")]
-        crate::mac::hide_status_pill();
         #[cfg(target_os = "linux")]
         self.raise_web_panel(reshown);
         if let Some((_, view)) = focus.and_then(|f| self.content_handles(f)) {
@@ -700,13 +689,6 @@ impl Engine {
         let Some((window, _)) = self.content_handles(id) else {
             return;
         };
-        #[cfg(target_os = "macos")]
-        crate::mac::show_peek_backdrop(
-            frame.window_handle(),
-            window.window_handle(),
-            &self.content_rect(),
-            &window.bounds(),
-        );
         #[cfg(target_os = "windows")]
         crate::win::show_peek_backdrop(
             frame.window_handle(),
@@ -717,7 +699,7 @@ impl Engine {
         );
         #[cfg(target_os = "linux")]
         self.sync_peek_buttons();
-        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+        #[cfg(not(target_os = "windows"))]
         let _ = (frame, window);
     }
 
@@ -740,12 +722,6 @@ impl Engine {
             self.lock().win.last_focused = under;
         }
         let ended = ended.is_some();
-        #[cfg(target_os = "macos")]
-        if ended {
-            crate::mac::hide_peek_backdrop();
-            // A web panel's close button, gone under the peek, is back.
-            self.show_dividers();
-        }
         #[cfg(target_os = "windows")]
         if ended {
             crate::win::hide_peek_backdrop();
@@ -757,7 +733,7 @@ impl Engine {
             self.sync_panel_close();
             self.raise_web_panel_after_map();
         }
-        #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+        #[cfg(not(any(target_os = "windows", target_os = "linux")))]
         let _ = ended;
     }
 
@@ -804,10 +780,6 @@ impl Engine {
         let hide_before = || {
             let Some(before) = before else { return };
             // As a page again it has no shadow.
-            #[cfg(target_os = "macos")]
-            if let Some((window, _)) = self.content_handles(before) {
-                crate::mac::round_window_corners(window.window_handle(), 10.0, false);
-            }
             // No longer tied to the page it lay over (`end_web_panel_if`
             // no longer sees it as the panel).
             #[cfg(target_os = "linux")]
@@ -827,8 +799,6 @@ impl Engine {
             self.place(id, &self.web_panel_window_place(width));
         }
         // A shadow sets it off from the page it lies on.
-        #[cfg(target_os = "macos")]
-        crate::mac::round_window_corners(window.window_handle(), 10.0, true);
         window.show();
         self.keep_attached(id, &window);
         window.bring_to_top();
@@ -1029,38 +999,6 @@ impl Engine {
         }
     }
 
-    #[cfg(target_os = "macos")]
-    /// Where the open web panel lies over the pages, once it has a window
-    /// (a page waiting for its profile has none yet).
-    pub(crate) fn web_panel_bounds(&self) -> Option<Rect> {
-        let width = {
-            let inner = self.lock();
-            let panel = inner.win.web_panel?;
-            inner.contents.get(&panel)?.window.as_ref()?;
-            inner.win.web_panel_width
-        };
-        Some(self.web_panel_place(width))
-    }
-
-    #[cfg(target_os = "macos")]
-    /// The grip at the web panel's edge was dragged to screen position
-    /// `Move` (the panel follows), let go or double-clicked (the usual
-    /// width again).
-    pub(crate) fn web_panel_divider(&self, action: DividerAction) {
-        match action {
-            // The pointer stays in the middle of the grip.
-            DividerAction::Move(pos) => {
-                let wanted = self.web_panel_width_at(pos, WEB_PANEL_GRIP);
-                self.resize_web_panel(u32::try_from(wanted.max(0)).ok(), false);
-            }
-            DividerAction::Equalize => self.resize_web_panel(None, true),
-            DividerAction::Release => {
-                let width = self.lock().win.web_panel_width;
-                self.resize_web_panel(width, true);
-            }
-        }
-    }
-
     /// Where the current window's web panel lies, `width` points wide (none:
     /// the usual width): at the page area's edge on the sidebar's side.
     pub(crate) fn web_panel_place(&self, width: Option<u32>) -> Rect {
@@ -1129,10 +1067,6 @@ impl Engine {
             }
             ended
         };
-        #[cfg(target_os = "macos")]
-        if let Some((window, _)) = ended.and_then(|id| self.content_handles(id)) {
-            crate::mac::round_window_corners(window.window_handle(), 10.0, false);
-        }
         #[cfg(target_os = "linux")]
         if let (Some((window, _)), Some(frame)) = (
             ended.and_then(|id| self.content_handles(id)),
@@ -1397,10 +1331,6 @@ impl Engine {
             inner.win.focused_pane = focus;
             (pages, inner.win.accent_color)
         };
-        #[cfg(target_os = "macos")]
-        for (window, ring) in pages {
-            crate::mac::set_focus_ring(window.window_handle(), ring.then_some(accent));
-        }
         // One outline at most, a window of its own above the focused page.
         #[cfg(target_os = "windows")]
         {
@@ -1417,34 +1347,8 @@ impl Engine {
                 radius,
             );
         }
-        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+        #[cfg(not(target_os = "windows"))]
         let _ = (pages, accent);
-    }
-
-    /// Whether page `id`'s window is on screen.
-    #[cfg(target_os = "macos")] // used by the picture-in-picture controls
-    pub(crate) fn content_shown(&self, id: ContentId) -> bool {
-        self.lock()
-            .contents
-            .get(&id)
-            .and_then(|c| c.window.clone())
-            .is_some_and(|w| w.is_visible() != 0)
-    }
-
-    /// Pages on screen that Chromium wrongly holds for covered, and so for
-    /// hidden, come back to life (`mac::uncover_page`).
-    #[cfg(target_os = "macos")]
-    pub(crate) fn uncover_shown_pages(&self) {
-        let shown: Vec<(ContentId, Window)> = (self.lock().contents.iter())
-            .filter_map(|(id, c)| Some((*id, c.window.clone()?)))
-            .collect();
-        for (id, window) in shown {
-            if window.is_visible() != 0 && crate::mac::uncover_page(window.window_handle()) {
-                crate::trace(&format!(
-                    "page #{id} was marked covered while on screen: mark removed"
-                ));
-            }
-        }
     }
 
     /// Give page `id` keyboard focus (its window comes forward).
@@ -1712,8 +1616,6 @@ wrap_window_delegate! {
             };
             // Shown pages get the keyboard from us, never from AppKit's
             // key view loop (it reads as a Tab press into the page).
-            #[cfg(target_os = "macos")]
-            crate::mac::no_key_loop_focus(window.window_handle());
             // A mini window: its row above the page (added after the page,
             // which must be the window's first Chrome-style view), and it
             // shows itself, in front, with the keyboard in the page.
@@ -1723,8 +1625,6 @@ wrap_window_delegate! {
                 }
                 crate::mini::colour_window(window);
                 window.set_bounds(Some(bounds));
-                #[cfg(target_os = "macos")]
-                crate::mac::round_window_corners(window.window_handle(), 10.0, true);
                 #[cfg(target_os = "windows")]
                 crate::win::round_window_corners(window.window_handle(), true);
                 window.show();
@@ -1734,19 +1634,11 @@ wrap_window_delegate! {
             }
             // Hidden until the app activates the tab.
             window.set_bounds(Some(&engine.content_rect()));
-            #[cfg(target_os = "macos")]
-            crate::mac::round_window_corners(
-                window.window_handle(),
-                f64::from(engine.corner_radius(self.id)),
-                false,
-            );
             #[cfg(target_os = "windows")]
             {
                 crate::win::round_window_corners(window.window_handle(), false);
                 crate::win::clip_page(window.window_handle(), engine.corner_radius(self.id));
             }
-            #[cfg(target_os = "macos")]
-            crate::mac::pin_window(window.window_handle());
             if let PageView::System(id) = &self.view {
                 crate::system::backend::attach(*id, window.window_handle());
             }
@@ -1840,19 +1732,6 @@ const WEB_PANEL_REST: i32 = 80;
 /// Width of the grip beside a web panel's far edge: the native divider on
 /// macOS, the strip in the panel's window on Linux (`panel_close.rs`).
 pub(crate) const WEB_PANEL_GRIP: i32 = 8;
-/// Where the grip to resize web panel `panel` lies on macOS: a strip
-/// beside its far edge from the sidebar's `side`, over the page.
-#[cfg(target_os = "macos")]
-pub(crate) fn web_panel_grip(panel: &Rect, side: SidebarSide) -> Rect {
-    Rect {
-        x: match side {
-            SidebarSide::Left => panel.x + panel.width,
-            SidebarSide::Right => panel.x - WEB_PANEL_GRIP,
-        },
-        width: WEB_PANEL_GRIP,
-        ..panel.clone()
-    }
-}
 
 /// Whether a web panel sits beside the pages, which make room for it,
 /// instead of lying over them: on Windows, where floating is not built

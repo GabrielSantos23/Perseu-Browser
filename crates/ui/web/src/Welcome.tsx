@@ -642,7 +642,7 @@ export function Welcome() {
                 )}
                 <Chosen label={t("welcome.done.look.label")} change={() => go("look")}>
                   {t("welcome.done.look.summary", {
-                    layout: { sidebar: t("welcome.done.look.sidebar"), top_bar: t("welcome.done.look.top_bar"), top_bar_right: t("welcome.done.look.top_bar_right") }[layoutOf(look)],
+                    layout: { sidebar: t("welcome.done.look.sidebar"), top_bar: t("welcome.done.look.top_bar"), top_bar_right: t("welcome.done.look.top_bar_right"), tabs_top: t("welcome.done.look.tabs_top"), compact: t("welcome.done.look.compact") }[layoutOf(look)],
                     text: TEXT_SIZES.find(({ size }) => size === look.text_scale)?.chosen ?? t("welcome.done.look.percent", { percent: look.text_scale }),
                   })}
                 </Chosen>

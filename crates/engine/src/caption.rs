@@ -9,6 +9,7 @@
 //! (`apply_drag_regions`). With the top bar on, that has the buttons and
 //! the row goes.
 
+use crate::glyphs::Glyph;
 use cef::*;
 
 use crate::engine::{Engine, WindowId};
@@ -18,6 +19,8 @@ const BUTTON: Size = Size {
     width: 46,
     height: 32,
 };
+/// The signs' size, in points: Windows' own.
+const SIGN: u16 = 10;
 const CLOSE_HOVER: u32 = 0xFFC4_2B1C;
 const WHITE: u32 = 0xFFFF_FFFF;
 /// The signs at rest; brighter under the pointer.
@@ -32,15 +35,14 @@ enum Action {
 }
 
 impl Action {
-    /// The button's sign, in plain characters every system has a font for.
-    /// (The signs of Windows' icon fonts are private-use characters, which
-    /// Chromium's labels draw as "unknown character".)
-    fn sign(self, maximized: bool) -> &'static str {
+    /// The button's sign, Windows' own drawn as lines: its icon font, which
+    /// the buttons used, sometimes did not reach them (boxes in their place).
+    fn sign(self, maximized: bool) -> Glyph {
         match (self, maximized) {
-            (Self::Minimize, _) => "\u{2500}",
-            (Self::Maximize, false) => "\u{25A1}",
-            (Self::Maximize, true) => "\u{25A3}",
-            (Self::Close, _) => "\u{2715}",
+            (Self::Minimize, _) => Glyph::WindowMinimize,
+            (Self::Maximize, false) => Glyph::WindowMaximize,
+            (Self::Maximize, true) => Glyph::WindowRestore,
+            (Self::Close, _) => Glyph::WindowClose,
         }
     }
 
@@ -83,9 +85,8 @@ impl Caption {
         let button = |action: Action| {
             let button = label_button_create(
                 Some(&mut CaptionButton::new(action, win)),
-                Some(&CefString::from(action.sign(false))),
+                Some(&CefString::from("")),
             )?;
-            button.set_font_list(Some(&CefString::from("Segoe UI Symbol, 13px")));
             button.set_horizontal_alignment(HorizontalAlignment::CENTER);
             button.set_minimum_size(Some(&BUTTON));
             button.set_maximum_size(Some(&BUTTON));
@@ -125,7 +126,9 @@ impl Caption {
     pub(crate) fn sync(&self, maximized: bool, shown: bool) {
         for (action, button) in &self.buttons {
             if *action == Action::Maximize {
-                button.set_text(Some(&CefString::from(action.sign(maximized))));
+                let hot = matches!(button.state(), ButtonState::HOVERED | ButtonState::PRESSED);
+                let chrome = Engine::global().lock().win.chrome_color;
+                paint_with(button, *action, hot, chrome, maximized);
             }
         }
         if (self.row.is_visible() != 0) != shown {
@@ -140,6 +143,12 @@ impl Caption {
 /// A button's colours: the chrome's at rest, lighter under the pointer, and
 /// red for closing as on Windows.
 fn paint(button: &LabelButton, action: Action, hot: bool, chrome: u32) {
+    let maximized = View::from(button).window().is_some_and(|w| w.is_maximized() != 0);
+    paint_with(button, action, hot, chrome, maximized);
+}
+
+/// `paint`, with the window `maximized` or not (the middle button's sign).
+fn paint_with(button: &LabelButton, action: Action, hot: bool, chrome: u32, maximized: bool) {
     let lighter = |shift: u32| {
         let channel = (chrome >> shift) & 0xFF;
         (channel + (0xFF - channel) / 10) << shift
@@ -150,7 +159,10 @@ fn paint(button: &LabelButton, action: Action, hot: bool, chrome: u32) {
         (true, _) => (0xFF00_0000 | lighter(16) | lighter(8) | lighter(0), BRIGHT),
     };
     button.set_background_color(background);
-    button.set_enabled_text_colors(text);
+    let mut image = action.sign(maximized).image(SIGN, text);
+    for state in [ButtonState::NORMAL, ButtonState::HOVERED, ButtonState::PRESSED] {
+        button.set_image(state, image.as_mut());
+    }
 }
 
 wrap_button_delegate! {

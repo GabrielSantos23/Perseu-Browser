@@ -4,11 +4,17 @@
 import { useEffect, useState } from "react";
 import { Close } from "./Icons";
 import { REVEAL } from "./DownloadsView";
-import { IS_MAC, onCapture, screenPoint, send, type CaptureEvent } from "./bridge";
+import { onCapture, send, type CaptureEvent } from "./bridge";
 import { t } from "./i18n";
 
-export function CaptureToast() {
-  const [event, setEvent] = useState<CaptureEvent | null>(null);
+/** `initial`: the event to show (the top bar's pop-up, opened after it);
+ * `onDone`: it was dismissed (the pop-up closes). */
+export function CaptureToast({ initial = null, onDone }: { initial?: CaptureEvent | null; onDone?: () => void } = {}) {
+  const [event, setEventState] = useState<CaptureEvent | null>(initial);
+  const setEvent = (e: CaptureEvent | null) => {
+    setEventState(e);
+    if (!e) onDone?.();
+  };
   const [note, setNote] = useState<string | null>(null);
   useEffect(() => onCapture((e) => { setEvent(e); setNote(e.kind === "ready" && e.info.context ? t("page.capture_toast.context_copied") : null); }), []);
   if (!event) return null;
@@ -39,7 +45,6 @@ export function CaptureToast() {
           <button className="ib sm" aria-label={t("page.capture_toast.dismiss")} onClick={() => setEvent(null)}><Close width={14} height={14} /></button>
         </div>
         <div className="flex gap-1.5">
-          {IS_MAC && <button className="btn sm flex-1" onClick={() => send({ cmd: "dev_record_file", reveal: false })}>{t("page.capture_toast.copy_file")}</button>}
           <button className="btn sm flex-1" onClick={() => send({ cmd: "dev_record_file", reveal: true })}>{REVEAL}</button>
         </div>
       </div>
@@ -66,7 +71,6 @@ export function CaptureToast() {
       <div className="flex gap-1.5">
         <button className="btn sm flex-1" onClick={copy}>{t("common.copy")}</button>
         <button className="btn sm flex-1" onClick={save}>{t("page.capture_toast.save")}</button>
-        {IS_MAC && <button className="btn sm flex-1" onClick={(e) => send({ cmd: "capture_share", ...screenPoint(e) })}>{t("page.capture_toast.share")}</button>}
         <button className="btn sm flex-1" onClick={() => send({ cmd: "capture_start" })}>{t("page.capture_toast.retake")}</button>
       </div>
       {note && <div className="text-[12px] text-[var(--muted)]" role="status">{note}</div>}

@@ -62,7 +62,9 @@ function Form({ space, appearance: opened }: { space: Space; appearance: Appeara
   const choosing = useRef(false);
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === "Escape" && (e.preventDefault(), close());
-    const blur = () => !choosing.current && close();
+    // Only the blur the app sends (another program, the sidebar or a page took
+    // over): Chromium's own also fires while the pointer is over a page (#3).
+    const blur = (e: Event) => !e.isTrusted && !choosing.current && close();
     const focus = () => (choosing.current = false);
     window.addEventListener("keydown", key);
     window.addEventListener("blur", blur);

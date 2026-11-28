@@ -23,18 +23,19 @@ pub(crate) fn hide(browser: &Browser) {
 }
 
 fn set_shown(browser: &Browser, shown: bool) {
-    #[cfg(target_os = "macos")]
+    // Windows: else its Chrome window flashes up before it is closed (#8).
+    #[cfg(target_os = "windows")]
     if let Some(host) = browser.host() {
-        crate::mac::show_window_of(host.window_handle(), shown);
+        crate::win::set_window_shown(host.window_handle(), shown);
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(target_os = "windows"))]
     let _ = (browser, shown);
 }
 
 /// Whether an extension's pop-up window may load `url` as it is: its own
 /// pages, web pages and an empty page. Only macOS can tell such windows
 /// apart (see `adopt_stray` for Linux).
-#[cfg(any(target_os = "macos", test))]
+#[cfg(test)]
 fn popup_may_show(url: &str) -> bool {
     ["chrome-extension://", "https://", "http://"]
         .iter()
@@ -92,16 +93,6 @@ impl Engine {
         // Only the addresses an extension's window is for: anything else
         // (`magnetite://`, `javascript:`, `data:`, …) goes the tab's way
         // below, where the app's address policy decides.
-        #[cfg(target_os = "macos")]
-        if let Some(host) = browser.as_deref().and_then(ImplBrowser::host)
-            && popup_may_show(url)
-            && crate::mac::is_popup_window(host.window_handle())
-        {
-            // Shown with the keyboard: it usually asks for something
-            // (Bitwarden's master password, a passkey to pick).
-            crate::mac::focus_window_of(host.window_handle());
-            return false;
-        }
         let blank = opens_nothing(browser.as_deref(), url);
         // Linux has no tab strip to look for: an extension's own page keeps
         // the window it was given (Chromium shows it focused). Its options

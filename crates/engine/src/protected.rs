@@ -29,7 +29,7 @@ const MAX_ADDRESS: usize = 4096;
 
 /// Whether pages are watched at all: only where a system engine can be
 /// hosted to move them to.
-const WATCHED: bool = cfg!(any(target_os = "macos", target_os = "windows"));
+const WATCHED: bool = cfg!(target_os = "windows");
 
 impl Engine {
     /// Protected playback failed in the document at `reported`, in the main

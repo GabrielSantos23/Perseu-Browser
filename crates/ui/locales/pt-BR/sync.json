@@ -1,0 +1,57 @@
+{
+  "spaces": {
+    "label": "Espaços",
+    "hint": "Um espaço que fica só neste dispositivo não é sincronizado: dispositivos que ainda o sincronizam o perdem na próxima sincronização. Perfis e favoritos usados só por esses espaços também ficam aqui.",
+    "only": "Só neste dispositivo",
+    "only_switch": "Manter {space} só neste dispositivo"
+  },
+  "status": {
+    "syncing": "Sincronizando com <b>{server}</b>",
+    "last": "Última sincronização {when}",
+    "not_yet": "ainda não",
+    "sync_now": "Sincronizar agora"
+  },
+  "code": {
+    "label": "Seu código de sincronização",
+    "hint": "Digite estas 24 palavras em outro dispositivo para sincronizá-lo. Em um celular, “Ler código QR” no Magnetite lê o código QR; um celular sem essa opção usa as palavras. As palavras são a única chave dos seus dados sincronizados, e o código QR também as contém: o servidor não consegue ler os dados, e ninguém consegue recuperar as palavras para você.",
+    "write_down": "Anote estas palavras ou guarde-as agora no seu gerenciador de senhas.",
+    "qr_label": "Seu código de sincronização como código QR",
+    "qr_caption": "Para “Ler código QR” no Magnetite em um celular",
+    "copy": "Copiar palavras",
+    "show": "Mostrar código de sincronização"
+  },
+  "stop": {
+    "label": "Parar de sincronizar",
+    "hint": "Sair mantém a cadeia e seus outros dispositivos como estão. Excluir remove a cadeia e todos os dados dela do servidor, para todos os dispositivos.",
+    "leave": "Sair neste dispositivo",
+    "delete": "Excluir cadeia de sincronização…",
+    "delete_confirm": "Clique de novo para excluí-la do servidor"
+  },
+  "server": {
+    "label": "Servidor",
+    "own_hint": "O endereço de um servidor magnetite-sync que você administra. A sincronização precisa de um: não há servidor público.",
+    "own": "Seu próprio servidor",
+    "address": "Endereço do seu servidor"
+  },
+  "create": {
+    "label": "Primeiro dispositivo",
+    "label_only": "Iniciar uma cadeia de sincronização",
+    "hint": "O Magnetite cria um código de sincronização para você usar nos outros dispositivos.",
+    "hint_only": "O Magnetite lhe dá 24 palavras, o seu código de sincronização. Digite-as nos seus outros computadores e eles mostram a mesma barra lateral.",
+    "invite": "Código de convite, se o servidor pedir",
+    "starting": "Iniciando…",
+    "start": "Começar a sincronizar"
+  },
+  "join": {
+    "label": "Outro dispositivo",
+    "label_only": "Seu código de sincronização",
+    "hint": "Digite as 24 palavras de Configurações → Sincronização de um dispositivo que já sincroniza.",
+    "hint_only": "As 24 palavras que Configurações → Sincronização mostra em um dispositivo que já sincroniza.",
+    "placeholder": "24 palavras",
+    "joining": "Entrando…",
+    "typed": "{typed} de 24 palavras",
+    "join": "Entrar"
+  },
+  "zero_knowledge": "Conhecimento zero: o servidor só vê uma chave anônima e dados criptografados preenchidos até tamanhos fixos. Sem e-mail, sem senha, sem nomes de dispositivos, sem conteúdo.",
+  "kept_own": "Quanto tempo uma cadeia sem uso é mantida depende de quem administra o servidor."
+}

@@ -11,8 +11,8 @@ Settings.
 | Place | What it offers |
 |---|---|
 | Sidebar, top row | Pinned extensions, after the sidebar button. Click: open the extension. Right-click: "Options" (if it has some), "Remove from Sidebar" ("Remove from Top Bar" while the top bar holds the icons) |
-| Sidebar, extension bar | With Settings → Appearance → "Extension bar" on: the same icons in a row of their own below the address, not in the top row. A button at its right edge lists the extensions without an icon |
-| Top bar | The same icons, after the address. A button after them lists the extensions without an icon |
+| Sidebar, extension bar | With Settings → Appearance → "Extension bar" on: the same icons in a row of their own below the address, not in the top row. A button at its right edge opens the Extensions panel |
+| Top bar | The same icons, after the address. A button after them opens the Extensions panel |
 | Menu bar → Extensions (macOS) | Every extension (click opens it), "Show in Sidebar" to pin or unpin each, "Manage Extensions…", "Chrome Web Store…" |
 | Settings → Extensions | With more than one lasting profile, the profile the page is about; its extensions with a switch for the sidebar; what only other profiles have, with "Add to <profile>"; "Chrome Web Store", "Manage extensions", "Show the Chrome toolbar inside pages", "Keep unpacked extensions on when Developer mode is off" |
 
@@ -50,10 +50,12 @@ Settings.
   keeps room for the window's buttons, two at the default width and five
   at the widest; elsewhere four and eight. The menu bar has them all.
 - The top bar shows as many pinned icons as fit beside the address. A
-  button after them (a puzzle piece) shows while an extension has no icon
-  there, and takes one of the places. Its menu lists the pinned extensions
-  that did not fit, then the unpinned ones; a click opens the extension as
-  its icon would. "Manage extensions" opens Settings → Extensions.
+  button after them (a puzzle piece) shows while any extension is
+  installed, and takes one of the places. It opens the **Extensions
+  panel**: the title with a gear (Settings → Extensions), one row per
+  extension of the page's profile with its icon and name (a click opens
+  it, as its icon would) and a pin button that puts it beside the address
+  or takes it away, and "Chrome Web Store" at the foot.
   The address comes first: in a window too narrow for a single place the
   bar shows neither icons nor the button. On macOS the menu bar still has
   them all.
@@ -61,7 +63,8 @@ Settings.
   default, offered while the layout is "Sidebar") moves the sidebar's
   icons into one row below the address: as many pinned icons as fit, seven
   at the default width and ten at the widest. The button at its right edge
-  (a puzzle piece) always shows and opens the same menu as the top bar's.
+  (a puzzle piece) always shows and opens the same panel as the top bar's,
+  below the row.
   The row is hidden while no extension is installed.
 - Installing happens on the Chrome Web Store page; removing, turning off
   and site access on Chromium's own page, `chrome://extensions`. Both open

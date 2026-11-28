@@ -2,12 +2,14 @@
 import { DeveloperSection } from "./settings/DeveloperSection";
 import { ProtectedVideoSection } from "./settings/ProtectedVideoSection";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AdblockIcon, Archive, Back, BookmarkIcon, BracesIcon, CameraIcon, Close, CodeIcon, CookieIcon, DevicesIcon, InfoIcon, PaletteIcon, Pin, PrivacyIcon, PuzzleIcon, Search, SettingsIcon, SharedIcon, SmartFolderIcon, type IconComponent, KeyIcon, KeyboardIcon, LinkIcon, VideoIcon } from "./Icons";
+import { AdblockIcon, Archive, Back, BookmarkIcon, BracesIcon, CameraIcon, ChatIcon, Close, CodeIcon, CookieIcon, DevicesIcon, GlobeIcon, InfoIcon, PaletteIcon, Pin, PrivacyIcon, PuzzleIcon, Search, SettingsIcon, SharedIcon, SmartFolderIcon, type IconComponent, KeyIcon, KeyboardIcon, LinkIcon, VideoIcon } from "./Icons";
 import { SEARCH_ENGINES } from "./settings/searchEngines";
 import { EXTERNAL_LINKS } from "./settings/externalLinks";
 import { ARCHIVE_AFTER, UNLOAD_AFTER } from "./settings/tabTimes";
-import { accentCss, applyAppearance, IS_MAC, keyLabel, send, type DefaultBrowser, type LinkRule, type Settings, type SiteSearch } from "./bridge";
+import { accentCss, applyAppearance, keyLabel, send, type DefaultBrowser, type LinkRule, type Settings, type SiteSearch } from "./bridge";
 import { About } from "./settings/AboutSection";
+import { AssistantSection } from "./settings/AssistantSection";
+import { ProvidersSection } from "./settings/ProvidersSection";
 import { AdblockSection } from "./settings/AdblockSection";
 import { AutofillSection } from "./settings/AutofillSection";
 import { AppearanceSection } from "./settings/AppearanceSection";
@@ -64,6 +66,13 @@ const GROUPS: { label: string; sections: Section[] }[] = [
       { id: "favorites", label: t("settings.sections.favorites.label"), Icon: Pin, title: t("settings.sections.favorites.label"), intro: t("settings.sections.favorites.intro") },
       { id: "bookmarks", label: t("settings.sections.bookmarks.label"), Icon: BookmarkIcon, title: t("settings.sections.bookmarks.label"), intro: t("settings.sections.bookmarks.intro") },
       { id: "smart", label: t("settings.sections.smart.label"), Icon: SmartFolderIcon, title: t("settings.sections.smart.label"), intro: t("settings.sections.smart.intro") },
+    ],
+  },
+  {
+    label: t("settings.groups.assistant"),
+    sections: [
+      { id: "assistant", label: t("settings.sections.assistant.label"), Icon: ChatIcon, title: t("settings.sections.assistant.label"), intro: t("settings.sections.assistant.intro") },
+      { id: "providers", label: t("settings.sections.providers.label"), Icon: GlobeIcon, title: t("settings.sections.providers.label"), intro: t("settings.sections.providers.intro") },
     ],
   },
   {
@@ -136,6 +145,17 @@ export function SettingsPage() {
   // button that led back is gone with the section.
   const searchField = useRef<HTMLInputElement>(null);
   const toHeading = useRef(false);
+  useEffect(() => {
+    const slash = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
+      if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        searchField.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", slash);
+    return () => window.removeEventListener("keydown", slash);
+  }, []);
   useEffect(() => {
     if (toHeading.current && picked) heading.current?.focus();
     toHeading.current = false;
@@ -216,13 +236,17 @@ export function SettingsPage() {
     send({ cmd: "set_settings", settings: patch });
   };
   const section = SECTIONS.find((s) => s.id === sectionId) ?? SECTIONS[0]!;
+  // The active space's colour, as the sidebar and the top bar wear it: the
+  // switches and the choices on this page follow what the user chose.
+  const space = info.spaces.find((sp) => sp.id === info.active_space);
+  const spaceVars = space?.accent ? { ["--space" as string]: accentCss(space.accent), ["--space-soft" as string]: accentCss(space.accent, 0.14) } : {};
   // A space's own page is headed by the space.
   const ownSpace = sectionId === "spaces" && place.item ? info.spaces.find((sp) => sp.id === place.item) : undefined;
   const ownFavorite = sectionId === "favorites" && place.item ? info.favorites.find((f) => f.id === place.item) : undefined;
   // One section is on the page: always, but for the list of what a search found.
   const shown = !searching || picked;
   // Ctrl+Tab is the Control key on a Mac too; elsewhere that key has its name in the page's language.
-  const ctrl = IS_MAC ? "Ctrl" : t("settings.keys.ctrl");
+  const ctrl = t("settings.keys.ctrl");
   /** The settings of one section. Among the results of a search, Favorites is its list, not the page of the favorite that was open: every favorite is found. */
   const body = (sectionId: string) => (
     <>
@@ -230,7 +254,7 @@ export function SettingsPage() {
         <>
           <Group title={t("settings.general.windows.title")}>
           <Toggle label={t("settings.general.windows.several.label")} hint={t("settings.general.windows.several.hint")} checked={settings.several_windows} onChange={(v) => update({ several_windows: v })} />
-          {settings.several_windows && <Toggle label={t("settings.general.windows.private_window.label")} hint={t("settings.general.windows.private_window.hint")} checked={settings.private_window} onChange={(v) => update({ private_window: v })} />}
+          {<Toggle label={t("settings.general.windows.private_window.label")} hint={t("settings.general.windows.private_window.hint")} checked={settings.private_window} onChange={(v) => update({ private_window: v })} />}
           <Toggle label={t("settings.general.windows.panel_autoclose.label")} hint={t("settings.general.windows.panel_autoclose.hint")} checked={settings.panel_autoclose} onChange={(v) => update({ panel_autoclose: v })} />
           <Toggle label={t("settings.general.windows.auto_pip.label")} hint={t("settings.general.windows.auto_pip.hint")} checked={settings.auto_pip} onChange={(v) => update({ auto_pip: v })} />
           </Group>
@@ -320,14 +344,6 @@ export function SettingsPage() {
               ))}
             </div>
           </Field>
-          <Field side label={t("settings.tabs.getting_around.library.label")} hint={t("settings.tabs.getting_around.library.hint")}>
-            <select className="field" value={settings.library_opens} onChange={(e) => update({ library_opens: e.target.value as Settings["library_opens"] })}>
-              <option value="archive">{t("settings.tabs.getting_around.library.archive")}</option>
-              <option value="downloads">{t("settings.tabs.getting_around.library.downloads")}</option>
-              <option value="bookmarks">{t("settings.tabs.getting_around.library.bookmarks")}</option>
-              <option value="history">{t("settings.tabs.getting_around.library.history")}</option>
-            </select>
-          </Field>
           </Group>
         </>
       )}
@@ -354,6 +370,8 @@ export function SettingsPage() {
           </Group>
         </>
       )}
+      {sectionId === "assistant" && <AssistantSection settings={settings} update={update} open={(id) => openSection(id)} />}
+      {sectionId === "providers" && <ProvidersSection settings={settings} update={update} />}
       {sectionId === "permissions" && <PermissionsSection info={info} reload={reload} />}
       {sectionId === "spaces" && <SpacesSection info={info} update={update} reload={reload} item={place.item} open={openSection} />}
       {sectionId === "profiles" && <ProfilesSection info={info} reload={reload} open={openSection} />}
@@ -441,13 +459,14 @@ export function SettingsPage() {
   );
 
   return (
-    <div className="set-page" style={{ background: "var(--bg)" }}>
+    <div className="set-page" style={{ background: "var(--bg)", ...spaceVars }}>
       <div className="set-layout">
-      <nav className="set-nav scroll w-[232px] shrink-0 border-r border-[var(--line)] p-3">
-        <div className="set-nav-title px-2 pb-2 pt-1 text-[16px] font-semibold">{t("common.settings")}</div>
+      <nav className="set-nav scroll w-[248px] shrink-0 border-r border-[var(--line)] px-4 py-5">
+        <div className="set-nav-title px-2 pb-3 text-[20px] font-semibold tracking-[-0.01em]">{t("common.settings")}</div>
         <label className="set-search">
           <Search width={14} height={14} />
-          <input ref={searchField} type="search" className="field" placeholder={t("settings.page.search")} aria-label={t("settings.page.search")} value={query} onChange={(e) => type(e.target.value)} onKeyDown={(e) => e.key === "Escape" && type("")} spellCheck={false} />
+          <input ref={searchField} type="search" className="field" placeholder={t("settings.page.search")} aria-label={t("settings.page.search")} aria-keyshortcuts="/" value={query} onChange={(e) => type(e.target.value)} onKeyDown={(e) => e.key === "Escape" && type("")} spellCheck={false} />
+          {!query && <kbd aria-hidden>/</kbd>}
         </label>
         {/* The sections as one list, for a page too narrow for them at its side. */}
         <select className="field set-nav-pick" aria-label={t("settings.page.section")} value={shown ? sectionId : ""} onChange={(e) => openSection(e.target.value)}>
@@ -463,7 +482,7 @@ export function SettingsPage() {
             {g.label && <div className="set-nav-label">{g.label}</div>}
             {g.sections.map((s) => (
               <button key={s.id} className="row w-full" data-dim={(searching && !found.includes(s.id)) || undefined} data-active={(shown && sectionId === s.id) || undefined} onClick={() => openSection(s.id)}>
-                <span className="icon-slot" style={{ color: shown && sectionId === s.id ? "var(--accent)" : "var(--muted)" }}><s.Icon width={16} height={16} /></span>
+                <span className="icon-slot"><s.Icon width={16} height={16} /></span>
                 <span className="title text-left">{s.label}</span>
               </button>
             ))}
@@ -471,8 +490,8 @@ export function SettingsPage() {
         ))}
         </div>
       </nav>
-      <main className="set-main scroll min-h-0 min-w-0 flex-1 px-10 py-8">
-        <div className="max-w-[680px]">
+      <main className="set-main scroll min-h-0 min-w-0 flex-1 px-10 py-9">
+        <div className="max-w-[760px]">
           {searching && !picked ? (
             <SearchResults query={query} sections={SECTIONS} body={body} open={openSection} onFound={onFound} none={found.length === 0} />
           ) : (
@@ -490,17 +509,15 @@ export function SettingsPage() {
                   {t("settings.page.all_favorites")}
                 </button>
               )}
-              <header className="mb-6 flex items-start gap-4">
+              <header className="set-head">
                 {ownFavorite ? (
                   <span className="set-icon"><Favicon url={ownFavorite.url} /></span>
                 ) : ownSpace ? (
                   <span className="set-icon" style={{ color: accentCss(ownSpace.accent ?? undefined) }}><SpaceIcon space={ownSpace} size={22} /></span>
-                ) : (
-                  <span className="set-icon"><section.Icon width={22} height={22} /></span>
-                )}
+                ) : null}
                 <div>
-                  <h1 ref={heading} tabIndex={-1} className="text-[22px] font-semibold tracking-[-0.01em] outline-none">{ownSpace?.title ?? (ownFavorite ? favoriteName(ownFavorite) : section.title)}</h1>
-                  <p className="mt-1 max-w-[560px] text-[14px] leading-5 text-[var(--muted)]">{ownSpace ? t("settings.page.space_intro") : ownFavorite ? t("settings.page.favorite_intro") : section.intro}</p>
+                  <h1 ref={heading} tabIndex={-1} className="set-title">{ownSpace?.title ?? (ownFavorite ? favoriteName(ownFavorite) : section.title)}</h1>
+                  <p className="set-intro">{ownSpace ? t("settings.page.space_intro") : ownFavorite ? t("settings.page.favorite_intro") : section.intro}</p>
                 </div>
               </header>
               {searching && (
@@ -643,7 +660,7 @@ function DefaultBrowserCard({ state }: { state: DefaultBrowser }) {
   };
   return (
     <Field side label={t("settings.links.other_apps.default_browser.label")} hint={now === "yes" ? t("settings.links.other_apps.default_browser.yes") : t("settings.links.other_apps.default_browser.no")}>
-      {now === "no" && <button className="btn" disabled={asking} onClick={ask}>{asking ? (IS_MAC ? t("settings.links.other_apps.default_browser.waiting_mac") : t("settings.links.other_apps.default_browser.opening_settings")) : t("settings.links.other_apps.default_browser.make_default")}</button>}
+      {now === "no" && <button className="btn" disabled={asking} onClick={ask}>{asking ? t("settings.links.other_apps.default_browser.opening_settings") : t("settings.links.other_apps.default_browser.make_default")}</button>}
     </Field>
   );
 }

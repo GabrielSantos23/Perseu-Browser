@@ -92,8 +92,6 @@ impl Engine {
         if let Some(path) = std::env::var_os("MAGNETITE_CLIPBOARD_FILE") {
             return std::fs::write(path, png).is_ok();
         }
-        #[cfg(target_os = "macos")]
-        return crate::mac::copy_png(png);
         #[cfg(target_os = "windows")]
         return (self.frame_window()).is_some_and(|frame| {
             crate::win::copy_png(cef::ImplWindow::window_handle(&frame), png)
@@ -106,29 +104,19 @@ impl Engine {
     /// the frame window (as `share_url`).
     pub fn share_png(&self, png: &[u8], x: f64, y: f64) {
         let window = self.frame_window();
-        #[cfg(target_os = "macos")]
-        if let Some(w) = window {
-            use cef::{ImplView, ImplWindow};
-            let b = w.bounds();
-            let (x, y) = (x - f64::from(b.x), y - f64::from(b.y));
-            crate::mac::share_png(w.window_handle(), png, x, y);
-        }
-        #[cfg(not(target_os = "macos"))]
         let _ = (window, png, x, y);
     }
 
     /// Save dialog for a PNG; returns where it was written.
     #[allow(clippy::unused_self)] // an Engine method like its siblings
     pub fn save_png(&self, png: &[u8], name: &str) -> Option<std::path::PathBuf> {
-        #[cfg(target_os = "macos")]
-        return crate::mac::save_png(png, name);
         #[cfg(target_os = "windows")]
         {
             use cef::ImplWindow;
             let frame = self.frame_window()?;
             crate::win::save_png(frame.window_handle(), png, name)
         }
-        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+        #[cfg(not(target_os = "windows"))]
         {
             let _ = (png, name);
             None

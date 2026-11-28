@@ -1,0 +1,255 @@
+{
+  "mini": {
+    "back": "Voltar",
+    "forward": "Avançar",
+    "reload": "Recarregar",
+    "address": "Endereço",
+    "address_placeholder": "Pesquise ou digite um endereço",
+    "copy_link": "Copiar link",
+    "open_as_tab": "Abrir como aba",
+    "open_as_tab_tip": "Abrir como aba (Ctrl+O)",
+    "open_in": "Abrir em {space}",
+    "other_space": "Abrir em outro espaço",
+    "close": "Fechar (Ctrl+W)"
+  },
+  "peek": {
+    "close": "Fechar (Esc)",
+    "open_as_tab": "Abrir como aba (Ctrl+O)",
+    "open_as_tab_mac": "Abrir como aba (Ctrl+O)",
+    "split": "Abrir em tela dividida",
+    "open_link": "Abrir link na espiada"
+  },
+  "page_menu": {
+    "search_for": "Pesquisar “{text}” no {engine}"
+  },
+  "panel": {
+    "close": "Fechar o painel"
+  },
+  "window_buttons": {
+    "minimize": "Minimizar",
+    "maximize": "Maximizar ou restaurar"
+  },
+  "pip": {
+    "back_to_tab": "Voltar para a aba",
+    "minimize": "Minimizar",
+    "back": "Voltar 15 segundos",
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "forward": "Avançar 15 segundos"
+  },
+  "quit_hint": "Pressione Ctrl+Q de novo para sair",
+  "devtools": {
+    "dock_side": "Lado de encaixe",
+    "separate": "Janela separada",
+    "dock_bottom": "Encaixar embaixo",
+    "dock_right": "Encaixar à direita",
+    "close": "Fechar o DevTools",
+    "device_toolbar": "Alternar barra de dispositivos"
+  },
+  "shortcuts": {
+    "not_keys": "não é uma combinação de teclas: {keys}",
+    "needs_modifier": "Um atalho precisa de Ctrl ou Alt, ou ser uma tecla de função.",
+    "needs_modifier_mac": "Um atalho precisa de Ctrl ou Alt, ou ser uma tecla de função.",
+    "fixed": "Estas teclas são fixas: {what}.",
+    "taken": {
+      "keep_peek": "Manter uma espiada como aba",
+      "quit": "Sair",
+      "quick_search": "Pesquisa rápida de qualquer lugar",
+      "app_switcher": "o alternador de apps do sistema",
+      "system_search": "a pesquisa do sistema",
+      "close_window": "fechar a janela",
+      "tab_by_place": "escolher uma aba pela posição",
+      "space_by_place": "escolher um espaço pela posição"
+    }
+  },
+  "system_engine": {
+    "webkit_about": "o mecanismo web do próprio sistema",
+    "webview2_about": "o mecanismo do Microsoft Edge, que vem com o Windows",
+    "stores_unreadable": "Não foi possível ler a lista de armazenamentos de dados do {engine}.",
+    "moved": "O vídeo protegido não reproduziu em {site}: ele passa a abrir no {engine}.",
+    "set_in_settings": "Configurações → Vídeo protegido abre este site no {engine}. Altere lá.",
+    "list_full": "A lista já tem {max} sites. Remova um em Configurações → Vídeo protegido primeiro."
+  },
+  "screen_share": {
+    "tab_hint": "Só aparecem as abas carregadas deste perfil."
+  },
+  "names": {
+    "first_space": "Pessoal",
+    "default_profile": "Padrão",
+    "private": "Privado",
+    "private_profile": "{name} (privado)",
+    "new_space": "Novo espaço",
+    "new_folder": "Nova pasta",
+    "new_profile": "Novo perfil",
+    "shared_folder": "Pasta compartilhada",
+    "favorites": "Favoritos fixos",
+    "pull_requests": "Pull requests",
+    "merge_requests": "Merge requests",
+    "issues": "Issues"
+  },
+  "pages": {
+    "welcome": "Boas-vindas",
+    "downloads": "Downloads"
+  },
+  "files": {
+    "capture": "Captura do Magnetite {date} às {time}",
+    "recording": "Gravação do Magnetite {date} às {time}"
+  },
+  "capture": {
+    "full_page": "página inteira",
+    "set": "claro e escuro em três tamanhos",
+    "not_visible": "a página não está visível",
+    "too_large": "a página é grande demais para capturar",
+    "video_cut": "não foi possível gravar o vídeo até o fim ({name})",
+    "nothing_recorded": "a página não mostrou nada para gravar"
+  },
+  "notices": {
+    "folder_link_copied": "Link da pasta copiado",
+    "copy_failed": "Não foi possível copiar",
+    "added": "“{title}” adicionado",
+    "link_copied": "Link copiado",
+    "file_copied": "Arquivo copiado",
+    "path_copied": "Caminho copiado",
+    "file_gone": "Esse arquivo foi movido ou excluído.",
+    "show_file_failed": "Não foi possível mostrar o arquivo",
+    "copy_file_failed": "Não foi possível copiar o arquivo",
+    "trash_failed": "Não foi possível mover esse arquivo para a lixeira.",
+    "retry_failed": "Não foi possível reiniciar esse download.",
+    "bookmark_saved": "Salvo nos favoritos de {space}",
+    "bookmark_not_saved": "Não salvo: já é um favorito, ou não há página para guardar",
+    "capture_copied": "Captura copiada",
+    "no_capture": "Nenhuma captura para copiar",
+    "split_full": "A tela dividida comporta até quatro páginas",
+    "extension_needs_page": "Abra uma página primeiro: as extensões agem sobre a página da frente."
+  },
+  "errors": {
+    "profile_gone": "Esse perfil não existe mais.",
+    "space_gone": "Esse espaço não existe mais.",
+    "spaces_gone": "Esses espaços não existem mais.",
+    "folder_gone": "Essa pasta não existe mais.",
+    "no_extension": "Isso não é uma extensão.",
+    "no_web_address": "Isso não é o endereço de uma página web.",
+    "no_website": "Isso não é o endereço de um site.",
+    "dialog_failed": "Não foi possível abrir a caixa de diálogo.",
+    "closing": "O Magnetite está fechando.",
+    "folder_unusable": "Essa pasta não pode ser usada.",
+    "browser_missing": "Esse navegador não está neste computador.",
+    "not_on_computer": "ele não está neste computador",
+    "nothing_to_import": "{name} não tem nada para importar",
+    "file_nothing_to_import": "O arquivo não tem nada para importar",
+    "bookmarks_file_too_large": "Esse arquivo é grande demais para ser um arquivo de favoritos.",
+    "download_broke_off": "O download foi interrompido: {error}",
+    "data_dir_open": "Não foi possível abrir a pasta de dados.",
+    "favorite_gone": "Esse favorito fixo não existe mais."
+  },
+  "share": {
+    "empty": "Esta pasta não tem abas para compartilhar",
+    "too_much": "Demais para um único link",
+    "unreadable": "Não foi possível ler este link",
+    "private": "O espaço privado não guarda pastas"
+  },
+  "downloads": {
+    "choose_folder": "Salvar downloads em"
+  },
+  "adblock": {
+    "about": {
+      "easylist": "Anúncios na maioria dos sites internacionais.",
+      "easyprivacy": "Rastreadores e análises.",
+      "easylist_germany": "Anúncios em sites em alemão. Use com a EasyList.",
+      "peter_lowe": "Servidores de empresas de anúncios e rastreamento.",
+      "ublock": "Anúncios, rastreadores e avisos de \"desative seu bloqueador\", com correções para sites que as outras listas quebram."
+    },
+    "unreachable": "Não foi possível baixá-la: {error}",
+    "too_large": "A lista é maior do que o esperado.",
+    "not_a_list": "O download não é uma lista de filtros."
+  },
+  "smart": {
+    "store_failed": "Não foi possível guardar a conta: {error}",
+    "remove_failed": "Não foi possível remover a conta: {error}",
+    "connect_first": "Conecte uma conta do {service} primeiro.",
+    "connect_to_fill": "Conecte uma conta do {service} para preencher esta pasta.",
+    "other_device": "Adicionada ou alterada em outro dispositivo. Ative-a aqui para preenchê-la com as contas deste dispositivo.",
+    "no_login": "O servidor não disse a quem o token pertence.",
+    "enter_server": "Digite o endereço do servidor.",
+    "bad_server": "Isso não é um endereço de servidor.",
+    "no_user_name": "Deixe o nome de usuário fora do endereço.",
+    "https_only": "Use um endereço https://.",
+    "unreachable": "Não foi possível acessar {host}: {error}",
+    "unexpected": "Resposta inesperada: {error}",
+    "too_much": "O servidor enviou mais do que uma lista de itens pode ter.",
+    "token_rejected": "O token foi recusado. Crie um novo e conecte de novo.",
+    "denied": "Acesso negado ou pedidos demais. Tente mais tarde ou verifique as permissões do token.",
+    "not_found": "Não encontrado. Verifique o endereço do servidor.",
+    "status": "O servidor respondeu {code}."
+  },
+  "sync": {
+    "still_connecting": "Ainda conectando ao servidor de sincronização.",
+    "in_a_chain": "Este dispositivo já está em uma cadeia de sincronização. Saia dela primeiro.",
+    "ignored_empty": "Uma barra lateral sincronizada sem espaços foi ignorada; aguardando uma utilizável.",
+    "bad_address": "não é um endereço de servidor de sincronização: {url}",
+    "user_name": "o endereço do servidor de sincronização não pode conter um nome de usuário",
+    "https_only": "o servidor de sincronização precisa de um endereço https:// (http simples só para este computador): {url}",
+    "remember_deletion": "não foi possível registrar a exclusão: {error}",
+    "unreadable_answer": "o servidor de sincronização enviou uma resposta que esta versão não consegue ler",
+    "status_400": "o servidor de sincronização não entendeu o pedido",
+    "status_401": "o servidor de sincronização não aceitou a assinatura deste dispositivo (o relógio está certo?)",
+    "status_403": "o servidor de sincronização recusou: ele não aceita novas cadeias, o código de convite está errado ou a cadeia está cheia",
+    "status_404": "o servidor de sincronização não conhece esta cadeia",
+    "status_408": "o pedido demorou demais para chegar ao servidor de sincronização",
+    "status_409": "outro dispositivo gravou primeiro; tentando de novo",
+    "status_410": "esta cadeia de sincronização acabou de ser excluída",
+    "status_413": "esta cadeia de sincronização esgotou seu espaço no servidor",
+    "busy": "o servidor de sincronização está ocupado; tentando mais tarde",
+    "server_error": "o servidor de sincronização teve um erro; tentando mais tarde",
+    "status": "o servidor de sincronização respondeu {status}",
+    "unreachable": "não foi possível acessar o servidor de sincronização: {error}",
+    "too_much": "o servidor de sincronização enviou mais dados do que uma coleção comporta",
+    "store_code": "não foi possível guardar o código de sincronização: {error}",
+    "already_in_chain": "este dispositivo já está em uma cadeia de sincronização; saia dela primeiro",
+    "no_chain": "Nenhuma cadeia de sincronização com este código em {server}",
+    "not_in_chain": "este dispositivo não está em uma cadeia de sincronização",
+    "going_back": "{name}: o servidor tem a versão {remote}, mas este dispositivo tem {seen}; sem voltar atrás",
+    "unreadable": "não foi possível ler; o Magnetite está atualizado?",
+    "no_spaces": "não tem espaços",
+    "version_failed": "{name} versão {version}: {error}",
+    "no_data_yet": "{name}: esta cadeia ainda não tem dados; sincronize primeiro o dispositivo que a iniciou",
+    "overflow": "{name}: estouro de versão",
+    "wrong_version": "{name}: o servidor confirmou a versão {acked} para uma gravação da versão {next}; ignorado",
+    "wrote_first": "{name}: outro dispositivo gravou primeiro; vai tentar de novo",
+    "devices_unreadable": "dispositivos: não foi possível lê-los; o Magnetite está atualizado?",
+    "devices_going_back": "dispositivos: o servidor tem a versão {remote}, mas este dispositivo tem a versão {seen}; sem voltar atrás",
+    "devices_gone": "dispositivos: o servidor não tem nenhuma, mas este dispositivo tem a versão {seen}; sem voltar atrás",
+    "devices_busy": "dispositivos: outros dispositivos continuaram gravando primeiro; tentando mais tarde",
+    "delete_pending": "Você saiu da cadeia de sincronização, mas o servidor ainda não a excluiu ({error}). O Magnetite tenta de novo na próxima inicialização."
+  },
+  "update": {
+    "bad_signature": "A assinatura da atualização está malformada.",
+    "not_release_key": "A atualização não foi assinada com a chave de lançamento do Magnetite.",
+    "bad_description": "A descrição da atualização está malformada.",
+    "unreachable": "Não foi possível acessar o servidor de atualizações: {error}",
+    "too_much": "O servidor de atualizações enviou mais do que o esperado.",
+    "restart_failed": "Não foi possível reiniciar: {error}",
+    "place_failed": "Não foi possível instalar a atualização no lugar: {error}",
+    "no_file": "Nenhum arquivo para a atualização.",
+    "no_folder": "Nenhuma pasta para a atualização.",
+    "stranded": "Seu Magnetite ainda está em {path}; mova-o de volta manualmente antes de atualizar.",
+    "prepare_failed": "Não foi possível preparar a atualização: {error}",
+    "mismatch": "O download não corresponde à atualização assinada.",
+    "save_failed": "Não foi possível salvar a atualização: {error}",
+    "start_failed": "Não foi possível iniciar a atualização: {error}",
+    "not_installed": "A atualização não foi instalada. Tente de novo e permita que o instalador faça alterações quando o Windows perguntar.",
+    "did_not_start": "A atualização não iniciou.",
+    "no_app": "A atualização não contém nenhum aplicativo.",
+    "other_app": "A atualização é de outro aplicativo.",
+    "no_team": "Este Magnetite não foi assinado por uma equipe de desenvolvedores. Baixe a atualização na página de lançamentos.",
+    "not_ours": "A atualização não foi assinada pelos desenvolvedores do Magnetite.",
+    "not_notarized": "O sistema não aceita esta atualização. Baixe-a na página de lançamentos.",
+    "move_aside_failed": "Não foi possível mover o aplicativo antigo: {error}",
+    "swap_failed": "Não foi possível colocar o novo aplicativo no lugar: {error}",
+    "swap_failed_stranded": "Não foi possível colocar o novo aplicativo no lugar: {error}. Seu Magnetite está agora em {path}; mova-o de volta manualmente.",
+    "still_marked": "Não foi possível preparar a atualização (ela continua marcada como download). Baixe-a na página de lançamentos.",
+    "no_identifier": "O aplicativo da atualização não tem identificador.",
+    "no_software_centre": "Nenhuma central de programas encontrada.",
+    "open_failed": "Não foi possível abrir {name}: {error}"
+  }
+}

@@ -5,7 +5,7 @@ import { ago, findFolder, localInputValue, snoozeChoices, wakeLabel } from "./sm
 import { Glyph, glyphFor, SpaceIcon } from "./Glyphs";
 import { dragging, dropIndex, endDrag, indexAfterTaking, movedIds, overRowMiddle, rowZone, sideOf, splittable, startDrag } from "./dnd";
 import { errorCount } from "./DevBar";
-import { findTab, hostOf, IS_MAC, send, splitGroup, splitIds, type DeviceTab, type FavoriteList, type Folder, type SidebarNode, type Side, type Snoozed, type Space, type SplitNode, type TabItem, type TabRuntime, type UiState } from "./bridge";
+import { findTab, hostOf, pageZoom, send, splitGroup, splitIds, type DeviceTab, type FavoriteList, type Folder, type SidebarNode, type Side, type Snoozed, type Space, type SplitNode, type TabItem, type TabRuntime, type UiState } from "./bridge";
 import { SEPARATOR, type MenuItem } from "./ContextMenu";
 import { language, t } from "./i18n";
 
@@ -77,18 +77,17 @@ function snoozeMenu(tab: TabItem, onCustom: () => void): MenuItem[] {
 const SNOOZE_HOVER_MS = 400;
 
 /**
- * Right-click menu of a tab; `at` is the click point on the screen (the share
- * menu opens there). `smart`: an item its smart folder got from its source.
+ * Right-click menu of a tab. `smart`: an item its smart folder got from its source.
  */
-export function tabMenu(ctx: RowContext, tab: TabItem, section: Section, at: { x: number; y: number }, smart = false): MenuItem[] {
+export function tabMenu(ctx: RowContext, tab: TabItem, section: Section, smart = false): MenuItem[] {
   const items: MenuItem[] = [];
   const spaces = ctx.state.sidebar.spaces;
   const onScreen = ctx.state.panes.includes(tab.id);
   const inSplit = ctx.inSplit.has(tab.id);
   const loaded = !!ctx.state.runtime[tab.id]?.loaded;
   if (loaded) items.push({ label: t("sidebar.tab_menu.reload"), onClick: () => send({ cmd: "reload", id: tab.id }) });
-  // The system's share menu: only macOS has one here.
-  if (IS_MAC) items.push({ label: t("sidebar.tab_menu.share"), onClick: () => send({ cmd: "share", id: tab.id, x: at.x, y: at.y }) });
+  const muted = !!ctx.state.runtime[tab.id]?.muted;
+  if (loaded) items.push({ label: muted ? t("sidebar.tab_row.unmute") : t("sidebar.tab_row.mute"), onClick: () => send({ cmd: "set_muted", id: tab.id, muted: !muted }) });
   items.push({ label: t("sidebar.tab_menu.copy_link"), onClick: () => navigator.clipboard?.writeText(tab.url) });
   items.push(SEPARATOR);
   // The private space has only Today tabs, and nothing of it is kept or moves out.
@@ -333,7 +332,7 @@ function Favorites({ ctx, list, title }: { ctx: RowContext; list: FavoriteList; 
                 "data-unloaded": !rt?.loaded || undefined,
                 "data-shared": rt?.shared || undefined,
                 onClick: () => send(fav.panel ? { cmd: "toggle_web_panel", id: fav.id } : { cmd: "activate_tab", id: fav.id }),
-                onContextMenu: (e: React.MouseEvent) => { e.preventDefault(); ctx.openMenu(e.clientX, e.clientY, tabMenu(ctx, fav, "favorites", { x: e.screenX, y: e.screenY })); },
+                onContextMenu: (e: React.MouseEvent) => { e.preventDefault(); ctx.openMenu(e.clientX, e.clientY, tabMenu(ctx, fav, "favorites")); },
                 title: [fav.title, title, fav.panel && t("sidebar.favorites.panel"), rt?.shared && t("sidebar.favorites.shared")].filter(Boolean).join(" · "),
                 children: <Favicon url={fav.url} src={rt?.favicon} loading={rt?.loading} />,
               };
@@ -443,6 +442,32 @@ interface InnerProps {
 
 // Re-render only when this row's own data changes, or what its menu reads
 // (spaces, the active tab, the pages on screen).
+// A tab's preview beside the sidebar (`TabPreview.tsx`): after the pointer
+// rests on a row for a moment; moving on to the next row swaps it quickly.
+let previewTimer = 0;
+let previewClose = 0;
+let previewShown = false;
+function previewSoon(id: string, row: HTMLElement) {
+  window.clearTimeout(previewTimer);
+  window.clearTimeout(previewClose);
+  const y = row.getBoundingClientRect().top * pageZoom();
+  previewTimer = window.setTimeout(() => {
+    previewShown = true;
+    void send({ cmd: "tab_preview", id, y });
+  }, previewShown ? 120 : 600);
+}
+function previewEnd(now = false) {
+  window.clearTimeout(previewTimer);
+  if (!previewShown) return;
+  window.clearTimeout(previewClose);
+  const close = () => {
+    previewShown = false;
+    void send({ cmd: "tab_preview" });
+  };
+  if (now) close();
+  else previewClose = window.setTimeout(close, 150);
+}
+
 const TabRowInner = memo(
   function TabRowInner({ tab, rt, active, renaming, snoozable, shareTarget, section, index, folderId, ctx, onDropAt }: InnerProps) {
     // `left`/`right`: a tab hovers the middle and would open beside this one.
@@ -493,6 +518,9 @@ const TabRowInner = memo(
         data-after={over === "after" || undefined}
         data-split-preview={joining ? true : undefined}
         draggable={!renaming}
+        onMouseEnter={(e) => !active && !renaming && !dragging() && previewSoon(tab.id, e.currentTarget)}
+        onMouseLeave={() => { previewEnd(); setJustClosed(false); }}
+        onMouseDown={() => previewEnd(true)}
         onDragStart={(e) => startDrag(e, { kind: "tab", id: tab.id })}
         onDragEnd={endDrag}
         onDragOver={(e) => {
@@ -534,10 +562,9 @@ const TabRowInner = memo(
         }}
         // Not from the rename or time field (a middle click pastes there on Linux).
         onAuxClick={(e) => e.button === 1 && !renaming && !pickingTime && close(e)}
-        onMouseLeave={() => setJustClosed(false)}
         onContextMenu={(e) => {
           e.preventDefault();
-          ctx.openMenu(e.clientX, e.clientY, tabMenu(ctx, tab, section, { x: e.screenX, y: e.screenY }, snoozable));
+          ctx.openMenu(e.clientX, e.clientY, tabMenu(ctx, tab, section, snoozable));
         }}
         title={tab.url}
         data-folder={folderId}

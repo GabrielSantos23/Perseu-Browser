@@ -1,0 +1,21 @@
+{
+  "enabled": {
+    "label": "Bloquear anúncios e rastreadores",
+    "hint": "Pedidos das páginas a servidores de anúncios e rastreamento são barrados antes de carregar. Só com as listas que você escolher abaixo."
+  },
+  "lists": {
+    "title": "Listas de filtros",
+    "hint": "Voluntários mantêm estas listas. Cada uma que você escolher é baixada do seu editor, que vê seu endereço IP como qualquer site, e de novo a cada quatro dias. O que você navega nunca é enviado.",
+    "none_chosen": "Escolha pelo menos uma lista: sem nenhuma, nada é bloqueado.",
+    "from": "De {host}.",
+    "downloading": "Baixando…",
+    "not_downloaded": "Ainda não baixada",
+    "updated": "Atualizada {when}"
+  },
+  "allowed": {
+    "title": "Sites onde os anúncios não são bloqueados",
+    "hint": "Desativado no painel do site (o botão à esquerda do endereço) para um site que não funciona com o bloqueio.",
+    "none": "Nenhum.",
+    "block_again": "Bloquear de novo"
+  }
+}

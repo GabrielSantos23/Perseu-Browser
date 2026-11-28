@@ -1,0 +1,298 @@
+{
+  "header": {
+    "keep_open": "Manter a barra lateral aberta",
+    "hide": "Ocultar barra lateral",
+    "forward": "Avançar",
+    "reload": "Recarregar"
+  },
+  "window": {
+    "minimize": "Minimizar",
+    "full_screen": "Tela cheia"
+  },
+  "peek": {
+    "label": "Espiada",
+    "keep": "Manter",
+    "keep_as_tab": "Manter como aba",
+    "open_in_split": "Abrir em tela dividida"
+  },
+  "space": {
+    "change_icon": "Mudar ícone",
+    "options": "Opções do espaço",
+    "hide_private": "Ocultar espaço privado",
+    "close_private": "Fechar espaço privado"
+  },
+  "space_menu": {
+    "settings": "Configurações do espaço…",
+    "new_folder": "Nova pasta",
+    "new_profile": "Novo perfil para este espaço…",
+    "delete": "Excluir espaço…",
+    "delete_confirm": "Clique de novo para excluir o espaço",
+    "spaces": "Espaços",
+    "edit": "Editar espaço",
+    "new_space": "Novo espaço",
+    "new_window": "Nova janela",
+    "private_space": "Espaço privado",
+    "history": "Histórico",
+    "extensions": "Extensões",
+    "downloads": "Downloads",
+    "bookmarks": "Favoritos",
+    "archive": "Arquivo",
+    "feedback": "Enviar feedback",
+    "quit": "Sair do Magnetite"
+  },
+  "profile": {
+    "item": "Perfil: {name}",
+    "fallback": "Perfil"
+  },
+  "today": {
+    "clear_title": "Arquivar todas as abas de Hoje",
+    "clear_private_title": "Fechar todas as abas privadas",
+    "new_tab_title": "Nova aba",
+    "new_private_tab_title": "Nova aba privada",
+    "new_private_tab": "Nova aba privada"
+  },
+  "new_menu": {
+    "label": "Novo",
+    "open": "Novo…",
+    "close": "Fechar menu",
+    "space": "Novo espaço",
+    "private_space": "Espaço privado",
+    "folder": "Nova pasta",
+    "smart_folder": "Nova pasta inteligente",
+    "split": "Nova divisão",
+    "private_tab": "Nova aba privada"
+  },
+  "tab_menu": {
+    "reload": "Recarregar",
+    "share": "Compartilhar…",
+    "copy_link": "Copiar link",
+    "pin": "Fixar aba",
+    "unpin": "Desafixar aba",
+    "back_to_pinned": "Voltar à página fixada",
+    "add_to_favorites": "Adicionar aos favoritos fixos",
+    "remove_from_favorites": "Remover dos favoritos fixos",
+    "add_to_bookmarks": "Adicionar aos favoritos",
+    "keep_active": "Manter ativa",
+    "open_as_panel": "Abrir como painel",
+    "mobile_view": "Versão para celular",
+    "open_in_split": "Abrir em tela dividida",
+    "remove_from_split": "Remover da tela dividida",
+    "separate_all": "Separar todas as abas",
+    "duplicate": "Duplicar aba",
+    "use_page_title": "Usar o título da página",
+    "duplicate_favorite": "Duplicar favorito fixo",
+    "new_profile": "Novo perfil para este favorito fixo…",
+    "show_in_every_space": "Mostrar em todos os espaços",
+    "show_only_in": "Mostrar só em {space}",
+    "move_to": "Mover para {space}",
+    "move_to_space": "Mover para outro espaço",
+    "archive": "Arquivar",
+    "remove_from_pinned": "Remover das abas fixadas"
+  },
+  "tab_row": {
+    "back_to_home": "Voltar a {host} (a página fixada)",
+    "back_to_home_label": "Voltar à página fixada, {host}",
+    "mute": "Silenciar aba",
+    "unmute": "Reativar som da aba",
+    "shared": "Esta aba está sendo compartilhada",
+    "shared_label": "Sendo compartilhada",
+    "console_errors_one": "{count} erro no console",
+    "console_errors_other": "{count} erros no console",
+    "console_errors_many": "{count} erros no console",
+    "console_errors_label_one": "{count} erro de console",
+    "console_errors_label_other": "{count} erros de console",
+    "console_errors_label_many": "{count} erros de console",
+    "web_panel": "Abre como painel web",
+    "kept_active": "Mantida ativa: esta aba não é descarregada",
+    "kept_active_label": "Mantida ativa",
+    "share_instead": "Compartilhar esta aba no lugar",
+    "archive": "Arquivar"
+  },
+  "favorites": {
+    "collapse": "Recolher",
+    "expand": "Expandir",
+    "panel": "painel",
+    "shared": "sendo compartilhado",
+    "rename_label": "Nome do favorito fixo {name}"
+  },
+  "snooze": {
+    "button": "Adiar",
+    "in_hours_one": "Em 1 hora",
+    "in_hours_other": "Em {count} horas",
+    "in_hours_many": "Em {count} horas",
+    "this_evening": "Hoje à noite",
+    "tomorrow": "Amanhã",
+    "next_week": "Semana que vem",
+    "custom": "Personalizado…",
+    "custom_title": "Escolha uma data e hora",
+    "forever": "Para sempre",
+    "forever_title": "Até você reativá-lo nos itens adiados da pasta",
+    "until_label": "Adiar até",
+    "snoozed": "Adiado",
+    "snoozed_until": "Adiado até {time}",
+    "wake_now": "Reativar agora",
+    "show_snoozed_one": "Mostrar 1 item adiado",
+    "show_snoozed_other": "Mostrar {count} itens adiados",
+    "show_snoozed_many": "Mostrar {count} itens adiados",
+    "hide_snoozed_one": "Ocultar 1 item adiado",
+    "hide_snoozed_other": "Ocultar {count} itens adiados",
+    "hide_snoozed_many": "Ocultar {count} itens adiados"
+  },
+  "folder_menu": {
+    "copy_share_link": "Copiar link para compartilhar",
+    "turn_on": "Ativar neste dispositivo",
+    "refresh": "Atualizar agora",
+    "smart_settings": "Configurações da pasta inteligente…",
+    "rename": "Renomear pasta",
+    "change_icon": "Mudar ícone…",
+    "collapse": "Recolher",
+    "expand": "Expandir",
+    "stop_updating": "Parar de atualizar (manter abas)",
+    "delete_with_items": "Excluir a pasta e seus itens",
+    "new_folder_inside": "Nova pasta dentro",
+    "make_smart": "Transformar em pasta inteligente…",
+    "delete_keep_tabs": "Excluir pasta (manter abas)"
+  },
+  "folder_row": {
+    "smart": "Pasta inteligente",
+    "smart_updated": "Pasta inteligente · atualizada {ago}",
+    "refreshing": "Atualizando",
+    "error": "{error} Clique para ver as configurações.",
+    "error_label": "Problema na pasta inteligente",
+    "new_items": "Itens novos"
+  },
+  "split_menu": {
+    "pin": "Fixar divisão",
+    "unpin": "Desafixar divisão",
+    "add_to_favorites": "Adicionar a divisão aos favoritos fixos",
+    "even_out": "Igualar tamanhos",
+    "grid": "Organizar em grade"
+  },
+  "split_drop": {
+    "window_title": "Divisão",
+    "tab": "aba",
+    "move_here": "Mover {title} para cá",
+    "open_here": "Abrir {title} aqui",
+    "swap_with": "Trocar {title} com {other}",
+    "swap_with_this_page": "Trocar {title} com esta página",
+    "full": "A tela dividida comporta até quatro páginas"
+  },
+  "device_tab": {
+    "hint": "Aberta em {device}. Clique para continuar aqui.",
+    "label": "Aberta em {device}"
+  },
+  "extensions": {
+    "title": "Extensões",
+    "more": "Mais extensões",
+    "manage": "Gerenciar extensões",
+    "options": "Opções",
+    "remove_from_sidebar": "Remover da barra lateral",
+    "remove_from_top_bar": "Remover da barra superior",
+    "pin": "Fixar {name}",
+    "unpin": "Desafixar {name}",
+    "store": "Chrome Web Store",
+    "empty": "Nenhuma extensão ainda."
+  },
+  "media": {
+    "previous": "Anterior",
+    "next": "Próxima",
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "mute": "Silenciar",
+    "unmute": "Reativar som",
+    "picture_in_picture": "Picture-in-picture",
+    "back_into_page": "Voltar para a página"
+  },
+  "library_button": {
+    "label": "Favoritos, histórico, downloads, arquivo e configurações",
+    "downloading": "Baixando {name}",
+    "downloading_files_one": "Baixando 1 arquivo",
+    "downloading_files_other": "Baixando {count} arquivos",
+    "downloading_files_many": "Baixando {count} arquivos",
+    "bookmarks": "Favoritos",
+    "history": "Histórico",
+    "downloads": "Downloads",
+    "archive": "Arquivo",
+    "running_one": "{count} em andamento",
+    "running_other": "{count} em andamento",
+    "running_many": "{count} em andamento"
+  },
+  "space_picker": {
+    "label": "Ir para espaço",
+    "placeholder": "Ir para espaço…",
+    "current": "Atual",
+    "go_hint": "{key} Ir para o espaço",
+    "no_match": "Nenhum espaço com esse nome",
+    "keys_hint": "Teclas para um espaço: Configurações → Atalhos"
+  },
+  "switcher": {
+    "label": "Abas por último uso"
+  },
+  "resizer": {
+    "label": "Largura da barra lateral",
+    "title": "Arraste para redimensionar a barra lateral · clique duas vezes para redefinir"
+  },
+  "panel_grip": {
+    "label": "Largura do painel web",
+    "title": "Arraste para redimensionar o painel · clique duas vezes para redefinir"
+  },
+  "icon_picker": {
+    "default": "Ícone padrão"
+  },
+  "glyphs": {
+    "bolt": "raio",
+    "home": "casa",
+    "briefcase": "maleta",
+    "book": "livro",
+    "code": "código",
+    "globe": "globo",
+    "heart": "coração",
+    "star": "estrela",
+    "music": "música",
+    "cart": "carrinho",
+    "camera": "câmera",
+    "flask": "frasco",
+    "leaf": "folha",
+    "flame": "chama",
+    "chat": "conversa",
+    "wrench": "chave inglesa",
+    "compass": "bússola",
+    "folder": "pasta",
+    "plane": "avião",
+    "gamepad": "controle",
+    "shield": "escudo",
+    "medical": "saúde",
+    "github": "github",
+    "diamond": "diamante",
+    "circle": "círculo",
+    "square": "quadrado",
+    "triangle": "triângulo"
+  },
+  "time": {
+    "just_now": "agora mesmo",
+    "minutes_ago": "há {minutes} min",
+    "hours_ago": "há {hours} h",
+    "days_ago_one": "há 1 dia",
+    "days_ago_other": "há {count} dias",
+    "days_ago_many": "há {count} dias"
+  },
+  "downloads_button": {
+    "label": "Downloads",
+    "empty": "Nenhum download",
+    "all": "Todos os downloads"
+  },
+  "space_button": {
+    "label": "{space}: espaços e menu"
+  },
+  "list_menu": {
+    "new_folder": "Nova pasta",
+    "smart_folder": "Nova pasta inteligente",
+    "split": "Tela dividida",
+    "clear": "Limpar abas de hoje",
+    "clear_confirm": "Clique de novo para arquivá-las",
+    "reopen": "Reabrir aba",
+    "fold": "Recolher todas as pastas",
+    "hide": "Ocultar barra lateral",
+    "label": "Menu da barra lateral"
+  }
+}

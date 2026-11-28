@@ -16,7 +16,7 @@
   },
   "file": {
     "label": "Import a bookmarks file",
-    "hint": "The file a browser writes with “Export Bookmarks” (Safari: File → Export → Bookmarks…), or a JSON or CSV file exported below. Its bookmarks join those of the space chosen; addresses already there are skipped.",
+    "hint": "The file a browser writes with “Export Bookmarks”, or a JSON or CSV file exported below. Its bookmarks join those of the space chosen; addresses already there are skipped.",
     "into": "Into",
     "space_label": "Space the bookmarks go to",
     "importing": "Importing…",

@@ -1,0 +1,320 @@
+{
+  "window_title": "Comando",
+  "input": {
+    "label": "Barra de comandos",
+    "default": "Pesquise ou digite um endereço",
+    "quick": "Pesquise ou digite um endereço para abrir em uma minijanela",
+    "name_space": "Dê um nome ao novo espaço",
+    "name_profile": "Dê um nome ao novo perfil",
+    "split_left": "Abrir à esquerda desta aba…",
+    "split_top": "Abrir acima desta aba…",
+    "split_bottom": "Abrir abaixo desta aba…",
+    "split_beside": "Abrir ao lado desta aba…"
+  },
+  "site_search": {
+    "search": "Pesquisar em {site}",
+    "chip_title": "Pesquisa em {site}; Backspace volta",
+    "result": "Pesquisar \"{query}\" em {site}",
+    "idle": "Digite o que pesquisar em {site}",
+    "example": "{keyword} e um espaço pesquisam em {site}"
+  },
+  "results": {
+    "open_address": "Abrir {address}",
+    "search_for": "Pesquisar \"{query}\"",
+    "create_space": "Criar espaço \"{name}\"",
+    "create_space_unnamed": "Criar espaço",
+    "create_profile_favorite": "Criar o perfil \"{name}\" e usá-lo neste favorito fixo",
+    "create_profile_space": "Criar o perfil \"{name}\" e usá-lo neste espaço",
+    "name_profile": "Dê um nome ao perfil",
+    "archived": "Arquivada · {host}"
+  },
+  "groups": {
+    "tabs": "Abas",
+    "commands": "Comandos",
+    "bookmarks": "Favoritos",
+    "history": "Histórico",
+    "archive": "Arquivo",
+    "local_servers": "Servidores locais"
+  },
+  "local_servers_keywords": "localhost, servers, ports, servidores, portas",
+  "hints": {
+    "idle": "Encontra abas, favoritos, páginas visitadas e comandos",
+    "idle_quick": "Encontra favoritos e páginas visitadas",
+    "open_mini": "Abrir em uma minijanela",
+    "open_here": "Abrir nesta aba",
+    "open_split": "Abrir na divisão",
+    "open_new_tab": "Abrir em uma nova aba",
+    "create": "Criar",
+    "run": "Executar",
+    "add_to_split": "Adicionar à divisão",
+    "go_to_tab": "Ir para a aba",
+    "peek": "Espiar",
+    "new_tab": "Nova aba",
+    "all_results": "Todos os resultados"
+  },
+  "commands": {
+    "new_space": {
+      "title": "Novo espaço",
+      "keywords": "space, espaço"
+    },
+    "spaces": {
+      "title": "Mostrar todos os espaços…",
+      "keywords": "space, switch, go, list, espaço, alternar, ir, lista"
+    },
+    "private_space": {
+      "title": "Abrir espaço privado",
+      "keywords": "private, incognito, anonymous, space, privado, anônimo, espaço"
+    },
+    "new_folder": {
+      "title": "Nova pasta",
+      "keywords": "folder, pasta"
+    },
+    "archive_today": {
+      "title": "Arquivar todas as abas de Hoje",
+      "keywords": "clear, archive, limpar, arquivar"
+    },
+    "reopen": {
+      "title": "Reabrir a última aba arquivada",
+      "keywords": "restore, closed, restaurar, fechada, reabrir"
+    },
+    "downloads": {
+      "title": "Abrir downloads",
+      "keywords": "downloads, files, arquivos, baixados"
+    },
+    "bookmarks": {
+      "title": "Abrir favoritos",
+      "keywords": "bookmarks, saved, favoritos, salvos"
+    },
+    "bookmark_page": {
+      "title": "Adicionar esta página aos favoritos",
+      "keywords": "bookmark, save, keep, favorito, salvar, guardar"
+    },
+    "toggle_sidebar": {
+      "title": "Mostrar ou ocultar a barra lateral",
+      "keywords": "hide, show, ocultar, mostrar, barra lateral"
+    },
+    "web_panel": {
+      "title": "Abrir ou fechar o painel web",
+      "keywords": "panel, side, web, painel, lateral"
+    },
+    "toggle_top_bar": {
+      "title": "Mostrar ou ocultar a barra superior",
+      "keywords": "top, bar, address, layout, toolbar, barra, superior, endereço"
+    },
+    "import": {
+      "title": "Importar de outro navegador…",
+      "keywords": "import, importar, chrome, firefox, zen, arc, brave, edge, helium"
+    },
+    "welcome": {
+      "title": "Mostrar a página de boas-vindas de novo",
+      "keywords": "welcome, setup, wizard, first, start, onboarding, boas-vindas, configuração, início"
+    },
+    "copy_link": {
+      "title": "Copiar link sem rastreadores",
+      "keywords": "copy, link, url, clean, copiar, limpo"
+    },
+    "copy_original": {
+      "title": "Copiar link original",
+      "keywords": "copy, link, url, raw, copiar, original"
+    },
+    "copy_markdown": {
+      "title": "Copiar link como Markdown",
+      "keywords": "copy, markdown, md, copiar"
+    },
+    "zoom_reset": {
+      "title": "Redefinir zoom",
+      "keywords": "zoom, 100, redefinir"
+    },
+    "split_right": {
+      "title": "Adicionar divisão à direita…",
+      "keywords": "split, right, side, dividir, direita, lado"
+    },
+    "split_left": {
+      "title": "Adicionar divisão à esquerda…",
+      "keywords": "split, left, side, dividir, esquerda, lado"
+    },
+    "split_top": {
+      "title": "Adicionar divisão acima…",
+      "keywords": "split, top, above, dividir, acima, topo"
+    },
+    "split_bottom": {
+      "title": "Adicionar divisão abaixo…",
+      "keywords": "split, bottom, below, dividir, abaixo"
+    },
+    "split_even": {
+      "title": "Igualar tamanhos da divisão",
+      "keywords": "split, equal, even, reset, dividir, igualar"
+    },
+    "split_grid": {
+      "title": "Organizar a divisão em grade",
+      "keywords": "split, grid, tile, 2x2, quarters, dividir, grade"
+    },
+    "separate": {
+      "title": "Separar as abas da divisão",
+      "keywords": "split, separate, unsplit, separar, dividir"
+    },
+    "devtools": {
+      "title": "Mostrar ou ocultar ferramentas de desenvolvedor",
+      "keywords": "devtools, developer, console, inspect, f12, desenvolvedor, inspecionar"
+    },
+    "dev_console": {
+      "title": "Abrir console",
+      "keywords": "console, devtools, developer, errors, log, erros, desenvolvedor"
+    },
+    "dev_picker": {
+      "title": "Selecionar um elemento",
+      "keywords": "inspect, element, picker, devtools, select, inspecionar, elemento, selecionar"
+    },
+    "dev_network": {
+      "title": "Abrir o painel de rede",
+      "keywords": "network, requests, devtools, xhr, fetch, rede, pedidos"
+    },
+    "dev_application": {
+      "title": "Abrir armazenamento e service workers",
+      "keywords": "application, storage, cookies, service, worker, devtools, armazenamento"
+    },
+    "dev_reset": {
+      "title": "Redefinir página (recarregar ignorando o cache)",
+      "keywords": "reset, hard, reload, cache, clear, storage, redefinir, recarregar, limpar"
+    },
+    "emu_dark": {
+      "title": "Mostrar a página no modo escuro",
+      "keywords": "dark, emulate, color, scheme, theme, escuro, tema, emular"
+    },
+    "emu_light": {
+      "title": "Mostrar a página no modo claro",
+      "keywords": "light, emulate, color, scheme, theme, claro, tema, emular"
+    },
+    "emu_motion": {
+      "title": "Mostrar a página com movimento reduzido",
+      "keywords": "reduced, motion, animation, emulate, movimento, animação, reduzido"
+    },
+    "emu_print": {
+      "title": "Mostrar a página como é impressa",
+      "keywords": "print, media, emulate, styles, imprimir, impressão, estilos"
+    },
+    "emu_offline": {
+      "title": "Deixar a página off-line",
+      "keywords": "offline, network, emulate, off-line, rede"
+    },
+    "emu_slow": {
+      "title": "Deixar a rede da página lenta",
+      "keywords": "slow, network, throttle, 3g, 4g, emulate, lenta, rede"
+    },
+    "emu_cpu": {
+      "title": "Deixar o processador da página lento",
+      "keywords": "cpu, slow, throttle, processor, emulate, lento, processador"
+    },
+    "emu_cache": {
+      "title": "Desativar o cache para a página",
+      "keywords": "cache, disable, emulate, desativar"
+    },
+    "dev_responsive": {
+      "title": "Divisão responsiva (a página como celular ao lado dela mesma)",
+      "keywords": "responsive, phone, mobile, split, beside, viewport, breakpoint, responsivo, celular"
+    },
+    "dev_capture_set": {
+      "title": "Conjunto de capturas (claro e escuro em três tamanhos)",
+      "keywords": "capture, screenshot, set, light, dark, sizes, widths, responsive, captura, tamanhos"
+    },
+    "dev_record": {
+      "title": "Gravar a página como vídeo (ou encerrar a gravação)",
+      "keywords": "record, recording, video, screencast, gif, stop, gravar, gravação, vídeo, parar"
+    },
+    "emu_zone_off": {
+      "title": "Mostrar a página no fuso horário deste computador",
+      "keywords": "time, zone, timezone, emulate, system, local, fuso, horário"
+    },
+    "emu_off": {
+      "title": "Mostrar a página como ela é",
+      "keywords": "emulate, reset, online, system, normal, redefinir, emular"
+    },
+    "capture": {
+      "title": "Capturar página…",
+      "keywords": "capture, screenshot, snap, capturar, captura, tela"
+    },
+    "capture_copy": {
+      "title": "Copiar a última captura",
+      "keywords": "capture, screenshot, copy, captura, copiar"
+    },
+    "find": {
+      "title": "Localizar na página…",
+      "keywords": "find, search, text, localizar, pesquisar, texto"
+    },
+    "print": {
+      "title": "Imprimir página",
+      "keywords": "print, pdf, imprimir"
+    },
+    "history": {
+      "title": "Abrir histórico",
+      "keywords": "history, visited, histórico, visitadas"
+    },
+    "open_archive": {
+      "title": "Abrir arquivo",
+      "keywords": "archive, arquivo"
+    },
+    "open_settings": {
+      "title": "Abrir configurações",
+      "keywords": "settings, preferences, configurações, preferências"
+    }
+  },
+  "time_zone": {
+    "title": "Mostrar a página no horário de {place}",
+    "keywords": "time, zone, timezone, emulate, fuso, horário"
+  },
+  "tab_commands": {
+    "switch_space": {
+      "title": "Alternar para {space}",
+      "keywords": "space, switch, go, espaço, alternar, ir"
+    },
+    "close_private_space": {
+      "title": "Fechar espaço privado",
+      "keywords": "private, incognito, close, space, privado, fechar, espaço"
+    },
+    "hide_private_space": {
+      "title": "Ocultar espaço privado",
+      "keywords": "private, incognito, hide, space, privado, ocultar, espaço"
+    },
+    "split_as": {
+      "title": "Abrir ao lado como {profile}",
+      "keywords": "split, beside, user, profile, second, login, account, perfil, conta, lado"
+    },
+    "duplicate": {
+      "title": "Duplicar aba",
+      "keywords": "duplicate, copy, clone, duplicar, copiar"
+    },
+    "pin": {
+      "title": "Fixar aba",
+      "keywords": "pin, fixar"
+    },
+    "unpin": {
+      "title": "Desafixar aba",
+      "keywords": "unpin, pin, desafixar"
+    },
+    "reset": {
+      "title": "Voltar à página fixada ({host})",
+      "keywords": "reset, home, pinned, voltar, fixada"
+    },
+    "favorite": {
+      "title": "Adicionar a aba aos favoritos fixos",
+      "keywords": "favorite, favorito"
+    },
+    "unfavorite": {
+      "title": "Remover a aba dos favoritos fixos",
+      "keywords": "favorite, unfavorite, favorito, remover"
+    },
+    "keep_active": {
+      "title": "Manter a aba ativa",
+      "stop": "Parar de manter a aba ativa",
+      "keywords": "keep, active, awake, manter, ativa"
+    },
+    "move": {
+      "title": "Mover a aba para {space}",
+      "keywords": "move, space, mover, espaço"
+    },
+    "close_others": {
+      "title": "Fechar as outras abas de Hoje",
+      "keywords": "close, others, archive, fechar, outras, arquivar"
+    }
+  }
+}

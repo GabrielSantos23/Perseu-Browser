@@ -18,15 +18,15 @@ by all spaces unless it is for some only (`sidebar.md`). The profile decides whi
 
 ## Create, change, delete
 
-- **Create**: "+" → New Space or `Cmd+Shift+N` opens the command bar to name
+- **Create**: New space in the footer's space menu or `Cmd+Shift+N` opens the command bar to name
   the space. It is added after the other spaces with the star icon, a violet
   colour and the default profile, and becomes the current space. The first
   start creates one space, "Personal", unless the import fills the sidebar
   (`import.md`). "A new space" in Settings → Spaces creates one too, in
   the profile chosen beside its name (Main profile, one by its name, a new
   one or Private, as in "Choosing a profile"), and stays in Settings.
-- **Space menu**: right-click the space title, the empty part of the tab
-  list or a space icon in the footer, or use the "…" button on the title.
+- **Space menu**: right-click the space title or the space in the footer,
+  or use the "…" button on the title.
   It has Space settings…, New folder, the profile choice and Delete
   space….
 - **Space settings**: Space settings… in the space menu switches to the
@@ -52,7 +52,7 @@ by all spaces unless it is for some only (`sidebar.md`). The profile decides whi
   delete spaces, and all of one space on its page (`settings.md`), the
   dialog's settings among them. All settings… in the dialog opens that
   page.
-- **Reorder**: drag a space icon in the footer onto another one. A line
+- **Reorder**: in Settings → Spaces. A line
   shows where it goes: before the icon under the pointer on its left half,
   after it on its right half; where it already is, no line shows. The
   current space stays the current one. The order is the one
@@ -95,7 +95,7 @@ its look and its pictures.
 
 ## Switching
 
-- Click a space icon in the footer.
+- Click the space in the footer and pick another in its menu.
 - `Cmd+Option+Right` and `Cmd+Option+Left` go to the next and previous
   space; after the last comes the first.
 - A two-finger horizontal swipe on the sidebar does the same, one space per
@@ -199,7 +199,7 @@ does not come back here (`sync.md`).
 A space for browsing that leaves nothing behind. There is at most one, and
 it is the last of the spaces while it is open.
 
-- **Open**: "+" → Private Space, `Cmd+Shift+P`, File → Private Space, or
+- **Open**: New private space in the footer's space menu, `Cmd+Shift+P`, File → Private Space, or
   "Open private space" in the command bar. If it is open already, these go
   to it, also when it is hidden.
 - **Look**: a mask as its icon, in the footer and beside its name
@@ -225,7 +225,8 @@ it is the last of the spaces while it is open.
   a tab that a page opens while another space is in front.
 - **Extensions**: only those with "Allow in Incognito" switched on
   (`extensions.md`).
-- **Hide**: the hide button on its title, its menu in the footer,
+- **Hide**: the hide button on its title, its menu in the footer (while it
+  is the current space),
   `Cmd+Shift+D`, File → Hide Private Space, or "Hide private space" in the
   command bar. The keys work from any space and before the page sees them,
   and one hand reaches them, like those that close the space.
@@ -240,7 +241,8 @@ it is the last of the spaces while it is open.
   shows it again as it was, and so does keeping one of its mini windows as
   a tab. Its mini windows and popup windows are windows of their own and
   stay on screen; closing the space closes them.
-- **Close**: the close button on its title, its menu in the footer,
+- **Close**: the close button on its title, its menu in the footer (while
+  it is the current space),
   `Cmd+Shift+X`, File → Close Private Space, or "Close private space" in
   the command bar. The keys work from any space, also while the space is
   hidden, and before the page sees them, and nothing asks first: the space

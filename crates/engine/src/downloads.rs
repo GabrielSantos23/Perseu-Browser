@@ -145,14 +145,6 @@ impl Engine {
     /// app or a folder. Only while the pointer's button is still down, and
     /// only on macOS: elsewhere the page drags the file itself (`offer_file`).
     pub fn drag_file(&self, path: &Path) -> bool {
-        #[cfg(target_os = "macos")]
-        {
-            let host = crate::router::query_sender()
-                .and_then(|id| self.browser_by_id(id))
-                .and_then(|b| b.host());
-            host.is_some_and(|h| crate::mac::drag_file(h.window_handle(), path))
-        }
-        #[cfg(not(target_os = "macos"))]
         {
             let _ = path;
             false

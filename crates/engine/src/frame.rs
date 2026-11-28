@@ -143,13 +143,6 @@ impl Engine {
         self.find_browser(id).map(|(win, _)| win)
     }
 
-    /// Browser `id`, if it is one of those `window_of_browser` knows (the
-    /// page a file is dragged from, `Engine::drag_file`).
-    #[cfg(target_os = "macos")]
-    pub(crate) fn browser_by_id(&self, id: i32) -> Option<Browser> {
-        self.find_browser(id).map(|(_, browser)| browser)
-    }
-
     fn find_browser(&self, id: i32) -> Option<(WindowId, Browser)> {
         let is = |b: Option<&Browser>| b.filter(|b| b.identifier() == id).cloned();
         let mut inner = self.lock();
@@ -203,6 +196,12 @@ impl Engine {
     const GRAB_OVERLAP: i32 = 6;
     /// Height of the top bar (`magnetite://ui/topbar`).
     pub const TOP_BAR_HEIGHT: i32 = 42;
+    /// Height of the top bar with the tabs on top of it: the strip of tabs,
+    /// and the row with the navigation, the address and the actions below.
+    pub const TABS_BAR_HEIGHT: i32 = 74;
+    /// Height of the compact top bar while the pointer is on its address:
+    /// the row with the page's title and the actions shows below the bar.
+    pub const COMPACT_EXPANDED_HEIGHT: i32 = 82;
     /// Height of the developer bar (`magnetite://ui/devbar`).
     pub const DEV_BAR_HEIGHT: i32 = 36;
 
@@ -217,9 +216,6 @@ impl Engine {
             height: self.content_inset() + Self::GRAB_OVERLAP,
             ..panel
         };
-        #[cfg(target_os = "macos")]
-        crate::mac::set_grab_strip(window.window_handle(), &strip);
-        #[cfg(not(target_os = "macos"))]
         let _ = (window, strip);
         self.update_edge_zone();
     }
@@ -227,21 +223,8 @@ impl Engine {
     /// Show page `id`'s status text (the hovered link) as a pill near the
     /// bottom of that page; empty text hides it. Elsewhere Chromium's own
     /// status bubble stays on.
-    #[cfg_attr(not(target_os = "macos"), allow(clippy::unused_self))]
+    #[allow(clippy::unused_self)]
     pub(crate) fn show_status(&self, id: ContentId, text: &str) {
-        #[cfg(target_os = "macos")]
-        {
-            let frame = self.frame_window();
-            // The pill is the frame's: none over a mini window.
-            let page = (self.lock().contents.get(&id))
-                .filter(|c| c.mini.is_none())
-                .and_then(|c| c.window.clone());
-            // Background tabs report status too; only a page on screen shows it.
-            if let (Some(frame), Some(page)) = (frame, page.filter(|w| w.is_visible() != 0)) {
-                crate::mac::set_status_pill(frame.window_handle(), &page.bounds(), text);
-            }
-        }
-        #[cfg(not(target_os = "macos"))]
         let _ = (id, text);
     }
 
@@ -299,21 +282,6 @@ impl Engine {
         }
     }
 
-    /// Which corners of `rect` (on screen) lie in a corner of the current
-    /// window: top left, top right, bottom left, bottom right. None in full
-    /// screen, where the window has no round corners.
-    #[cfg(target_os = "macos")]
-    pub(crate) fn in_window_corner(&self, rect: &Rect) -> [bool; 4] {
-        let Some(window) = self.frame_window().filter(|w| w.is_fullscreen() == 0) else {
-            return [false; 4];
-        };
-        let b = window.bounds();
-        let (left, top) = (rect.x == b.x, rect.y == b.y);
-        let right = rect.x + rect.width == b.x + b.width;
-        let bottom = rect.y + rect.height == b.y + b.height;
-        [left && top, right && top, left && bottom, right && bottom]
-    }
-
     /// When the frame around the pages shows, in every window.
     pub fn set_page_frame(&self, frame: PageFrame) {
         if std::mem::replace(&mut self.lock().page_frame, frame) == frame {
@@ -356,7 +324,7 @@ impl Engine {
     fn docked_controls_in_window(&self) -> Option<[Rect; 2]> {
         let (width, side) = {
             let inner = self.lock();
-            inner.win.web_panel.filter(|_| !cfg!(target_os = "macos"))?;
+            inner.win.web_panel?;
             (inner.win.web_panel_width, inner.sidebar_side)
         };
         let area = self.inset(&self.content_panel_in_window());
@@ -413,7 +381,7 @@ impl Engine {
             } else {
                 Vec::new()
             };
-            let top_bar = if inner.top_bar_visible {
+            let top_bar = if Self::top_bar_laid_out(&inner) {
                 inner.win.top_bar_drag.clone()
             } else {
                 Vec::new()
@@ -473,8 +441,9 @@ impl Engine {
     /// How far the body sits below the window's top: the top bar's height
     /// while it is on.
     pub(crate) fn top_bar_offset(&self) -> i32 {
-        if self.top_bar_visible() {
-            Self::TOP_BAR_HEIGHT
+        let inner = self.lock();
+        if Self::top_bar_laid_out(&inner) {
+            inner.top_bar_height
         } else {
             0
         }
@@ -499,8 +468,10 @@ impl Engine {
             SidebarSide::Left => sidebar,
             SidebarSide::Right => 0,
         };
-        let top_bar = if inner.top_bar_visible {
-            Self::TOP_BAR_HEIGHT
+        // The hidden top bar, while it is out, pushes the pages down
+        // instead of lying over them (#9).
+        let top_bar = if Self::top_bar_laid_out(&inner) || Self::top_bar_out(&inner) {
+            inner.top_bar_height
         } else {
             0
         };
@@ -549,19 +520,88 @@ impl Engine {
 
     /// `content_panel_in_window` in screen coordinates.
     pub(crate) fn content_panel_in_screen(&self) -> Rect {
-        let client = (self.frame_window())
-            .map(|w| w.bounds())
-            .unwrap_or_default();
+        let window = self.frame_window();
+        let client = window.as_ref().map(Window::bounds).unwrap_or_default();
         let r = self.content_panel_in_window();
-        Rect {
+        let panel = Rect {
             x: client.x + r.x,
             y: client.y + r.y,
             ..r
+        };
+        // A maximized window reaches past its display by the border Windows
+        // adds to it: the pages' gap to the window's edges would lie off
+        // screen and the pages touch the screen's edges. Cut to the display.
+        let display = (window.filter(|w| w.is_maximized() != 0))
+            .and_then(|w| w.display())
+            .map(|d| d.bounds());
+        match display {
+            Some(d) => crate::floatbar::clip(&panel, &d),
+            None => panel,
         }
     }
 
     pub fn top_bar_visible(&self) -> bool {
         self.lock().top_bar_visible
+    }
+
+    /// Whether the top bar takes room above the pages: on, and not hidden
+    /// away by auto-hide. While it is hidden the window's buttons are in
+    /// it all the same: no row of them shows (`caption_height`).
+    fn top_bar_laid_out(inner: &crate::engine::Inner) -> bool {
+        inner.top_bar_visible && !inner.top_bar_auto_hide
+    }
+
+    /// Whether the hidden top bar is out (the pointer reached the top).
+    fn top_bar_out(inner: &crate::engine::Inner) -> bool {
+        inner.top_bar_visible && inner.top_bar_auto_hide && inner.top_bar_revealed
+    }
+
+    /// Whether the top bar hides itself until the pointer reaches the top.
+    /// Whether the top bar hides itself until the pointer reaches the top
+    /// edge, while it is on (`top_bar_auto_hide`).
+    pub fn top_bar_hides(&self) -> bool {
+        let inner = self.lock();
+        inner.top_bar_visible && inner.top_bar_auto_hide
+    }
+
+    /// Hide the top bar until the pointer reaches the window's top edge,
+    /// or keep it shown.
+    pub fn set_top_bar_auto_hide(&self, on: bool) {
+        {
+            let mut inner = self.lock();
+            if inner.top_bar_auto_hide == on {
+                return;
+            }
+            inner.top_bar_auto_hide = on;
+            inner.top_bar_revealed = false;
+        }
+        let visible = self.top_bar_visible();
+        for win in self.windows() {
+            self.in_window(win, || self.show_top_bar(visible));
+        }
+        self.update_edge_zone();
+    }
+
+    /// The pointer reached the top edge (`true`) or left the auto-hidden
+    /// top bar: the floating top bar slides down and the pages make room, or back
+    /// up (`floatbar.rs`). It stays while one of its pop-ups or a dialog is
+    /// open.
+    pub(crate) fn reveal_top_bar(&self, reveal: bool) {
+        {
+            let mut inner = self.lock();
+            let hold = !reveal && inner.overlay.is_some();
+            if !inner.top_bar_visible
+                || !inner.top_bar_auto_hide
+                || hold
+                || inner.top_bar_revealed == reveal
+            {
+                return;
+            }
+            inner.top_bar_revealed = reveal;
+        }
+        self.slide_float_top_bar(reveal);
+        // The pages make room for it, or take it back.
+        self.reposition_contents();
     }
 
     /// Show the top bar above the sidebar and the pages, or hide it. Its
@@ -573,6 +613,53 @@ impl Engine {
             self.in_window(win, || self.show_top_bar(visible));
         }
         // There is one hover zone, and the last window gone through took it.
+        self.update_edge_zone();
+    }
+
+    /// The top bar's height in points (`set_top_bar_height`).
+    pub fn top_bar_height(&self) -> i32 {
+        self.lock().top_bar_height
+    }
+
+    /// Set the top bar's height: the classic bar, the tabs layout's two
+    /// rows, or the compact bar while the row with the title and the
+    /// actions is out. The pages make room, or take it back.
+    pub fn set_top_bar_height(&self, height: i32) {
+        {
+            let mut inner = self.lock();
+            if inner.top_bar_height == height {
+                return;
+            }
+            inner.top_bar_height = height;
+        }
+        // One height for every window.
+        for win in self.windows() {
+            self.in_window(win, || {
+                let frame = (self.lock().win.frame.as_ref())
+                    .map(|f| (f.window.clone(), f.top_bar_view.clone()));
+                if let Some((window, view)) = frame {
+                    if let Some(view) = view {
+                        // The box layout caches the bar's preferred height.
+                        View::from(&view).invalidate_layout();
+                    }
+                    window.layout();
+                    self.reposition_contents();
+                    self.apply_drag_regions();
+                }
+            });
+        }
+    }
+
+    /// The sidebar is no part of the layout at all (the tabs and compact
+    /// top bar styles), not merely hidden: its floating copy never shows.
+    pub fn set_sidebar_absent(&self, absent: bool) {
+        if std::mem::replace(&mut self.lock().sidebar_absent, absent) == absent {
+            return;
+        }
+        // A floating sidebar that is out goes, and the hover edge with it.
+        if absent {
+            self.show_float_sidebar(false);
+        }
         self.update_edge_zone();
     }
 
@@ -589,10 +676,19 @@ impl Engine {
         let Some((window, view)) = frame else {
             return;
         };
+        let shown = visible && Self::top_bar_laid_out(&self.lock());
+        let floats = visible && self.lock().top_bar_auto_hide;
+        if !floats {
+            self.lock().top_bar_revealed = false;
+            self.hide_float_top_bar();
+        }
         match view {
-            Some(view) => View::from(&view).set_visible(visible.into()),
+            Some(view) => View::from(&view).set_visible(shown.into()),
             None if visible => {
-                let Some(view) = create_bar_view("topbar", Self::TOP_BAR_HEIGHT) else {
+                // Read first: a lock taken in the call's argument would be held
+                // through it, and `create_bar_view` locks the engine too (a hang).
+                let height = self.lock().top_bar_height;
+                let Some(view) = create_bar_view("topbar", height) else {
                     return;
                 };
                 // Before the view is added: its browser is matched to its
@@ -601,6 +697,9 @@ impl Engine {
                     f.top_bar_view = Some(view.clone());
                 }
                 window.add_child_view_at(Some(&mut View::from(&view)), 0);
+                if !shown {
+                    View::from(&view).set_visible(0);
+                }
             }
             None => {}
         }
@@ -667,6 +766,16 @@ impl Engine {
         }
     }
 
+    /// Move the frame window with the pointer, its left button held: a press
+    /// on the empty part of the floating sidebar or top bar (windows of their
+    /// own, whose drag areas would move them and not the frame).
+    pub fn drag_frame(&self) {
+        #[cfg(target_os = "windows")]
+        if let Some(w) = self.frame_window() {
+            crate::win::drag_window(w.window_handle());
+        }
+    }
+
     /// Maximize the frame window, or restore it when it is maximized.
     pub fn toggle_maximize_frame(&self) {
         if let Some(w) = self.frame_window() {
@@ -691,19 +800,6 @@ impl Engine {
         if let Some(w) = self.frame_window() {
             w.close();
         }
-    }
-
-    /// The last window was closed: on macOS it only goes out of sight, with
-    /// its pages as they are, and Magnetite runs on without a window until
-    /// `show_frame`. `EngineEvent::FrameHidden` follows.
-    #[cfg(target_os = "macos")]
-    fn hide_frame(&self) {
-        let Some(window) = self.frame_window() else {
-            return;
-        };
-        self.lock().frame_hidden = true;
-        window.hide();
-        self.emit(EngineEvent::FrameHidden);
     }
 
     /// Whether the last window is closed while Magnetite runs on.
@@ -739,25 +835,95 @@ impl Engine {
         (x, y): (i32, i32),
         (width, height): (i32, i32),
     ) -> bool {
-        let Some(bar) = (self.lock().win.frame.as_ref()).and_then(|f| {
-            let view = if dev {
-                &f.dev_bar_view
-            } else {
-                &f.top_bar_view
-            };
-            view.as_ref().map(|v| View::from(v).bounds_in_screen())
+        self.open_below_bar(dev, url, (x, y), (width, height), true, 12.0)
+    }
+
+    /// A tab's preview below the top bar's strip (`open_bar_popup` that
+    /// leaves the keyboard where it is): the pointer rests on a tab.
+    pub fn open_below_top_bar(&self, url: &str, (x, y): (i32, i32), size: (i32, i32)) -> bool {
+        self.open_below_bar(false, url, (x, y), size, false, 12.0)
+    }
+
+    /// The command palette laid over the top bar's address, at (`x`, `y`)
+    /// in the bar page's points, `width` wide: rounded as the centred one,
+    /// with its shadow below it (`with_palette_shadow`).
+    pub fn open_bar_palette(&self, url: &str, (x, y): (i32, i32), width: i32) -> bool {
+        self.with_palette_shadow(|| {
+            self.lock().palette_cut = Some(44);
+            // As tall as the page area lets it: cut to its input at first.
+            self.open_below_bar(false, url, (x, y), (width, i32::MAX), true, crate::overlay::PALETTE_RADIUS)
+        })
+    }
+
+    fn open_below_bar(
+        &self,
+        dev: bool,
+        url: &str,
+        (x, y): (i32, i32),
+        (width, height): (i32, i32),
+        activate: bool,
+        radius: f64,
+    ) -> bool {
+        let floating = (!dev).then(|| self.float_top_bar_bounds()).flatten();
+        let Some(bar) = floating.or_else(|| {
+            (self.lock().win.frame.as_ref()).and_then(|f| {
+                let view = if dev {
+                    &f.dev_bar_view
+                } else {
+                    &f.top_bar_view
+                };
+                view.as_ref().map(|v| View::from(v).bounds_in_screen())
+            })
         }) else {
             return false;
         };
         // Kept inside the window's width.
         let x = x.clamp(0, (bar.width - width).max(0));
+        // Never past the page area's bottom.
+        let area = self.content_rect();
+        let height = height.min(area.y + area.height - (bar.y + y) - 16).max(40);
         let bounds = Rect {
             x: bar.x + x,
             y: bar.y + y,
             width,
             height,
         };
-        self.open_overlay_with(bounds, url, 12.0, true, true)
+        self.open_overlay_with(bounds, url, radius, true, activate)
+    }
+
+    /// Open our UI at `url` in a window beside the docked sidebar, `y` points
+    /// below the sidebar's top, `width` by `height`, kept inside the page
+    /// area. It takes no keyboard: a tab's preview while the pointer rests on
+    /// its row. False while the docked sidebar is hidden.
+    pub fn open_beside_sidebar(&self, url: &str, y: i32, (width, height): (i32, i32)) -> bool {
+        let (sidebar, side) = {
+            let inner = self.lock();
+            let sidebar = (inner.win.frame.as_ref())
+                .filter(|_| inner.win.sidebar_visible)
+                .map(|f| View::from(&f.sidebar_view).bounds_in_screen());
+            (sidebar, inner.sidebar_side)
+        };
+        let Some(sidebar) = sidebar else {
+            return false;
+        };
+        let area = self.content_rect();
+        let x = match side {
+            SidebarSide::Left => sidebar.x + sidebar.width + 8,
+            SidebarSide::Right => sidebar.x - width - 8,
+        };
+        let y = (sidebar.y + y).clamp(area.y, (area.y + area.height - height).max(area.y));
+        self.open_overlay_with(
+            Rect {
+                x,
+                y,
+                width,
+                height,
+            },
+            url,
+            12.0,
+            true,
+            false,
+        )
     }
 
     /// Open the system share menu for `url` at (`x`, `y`) on the screen
@@ -765,17 +931,15 @@ impl Engine {
     /// pages it was over (the sidebar, the floating one, a bar's pop-up).
     pub fn share_url(&self, url: &str, x: f64, y: f64) {
         let window = self.frame_window();
-        #[cfg(target_os = "macos")]
-        if let Some(w) = window {
-            let b = w.bounds();
-            let (x, y) = (x - f64::from(b.x), y - f64::from(b.y));
-            crate::mac::show_share_picker(w.window_handle(), url, x, y);
-        }
-        #[cfg(not(target_os = "macos"))]
         let _ = (window, url, x, y);
     }
 
     pub fn set_sidebar_visible(&self, visible: bool) {
+        // A sidebar the layout does not have at all (the tabs and compact
+        // top bar styles) cannot be shown, by shortcut or command.
+        if visible && self.lock().sidebar_absent {
+            return;
+        }
         let frame = {
             let mut inner = self.lock();
             inner.win.sidebar_visible = visible;
@@ -946,6 +1110,40 @@ impl Engine {
         }
     }
 
+    /// Bring the frame window to the front and focus the top bar's page,
+    /// where the command menu opens in the page input.
+    pub fn focus_top_bar(&self) {
+        let handles = self
+            .lock()
+            .win
+            .frame
+            .as_ref()
+            .map(|f| (f.window.clone(), f.top_bar_view.clone()));
+        if let Some((window, Some(view))) = handles {
+            window.activate();
+            view.request_focus();
+            if let Some(b) = self
+                .lock()
+                .win
+                .frame
+                .as_ref()
+                .and_then(|f| f.top_bar_browser.clone())
+                && let Some(h) = b.host()
+            {
+                h.set_focus(1);
+            }
+        }
+    }
+
+    /// Open the command menu in the page input: every bar page is told (only
+    /// the top bar listens), and the top bar asks for the palette laid over
+    /// its address (`TopBarPalette`), which takes the keyboard.
+    pub fn open_top_bar_command_menu(&self) {
+        self.ui_eval_all(
+            "window.dispatchEvent(new CustomEvent('magnetite-command-menu',{detail:{open:true}}))",
+        );
+    }
+
     pub(crate) fn reposition_contents(&self) {
         let (split, peek, panel, panel_width) = {
             let inner = self.lock();
@@ -978,8 +1176,12 @@ impl Engine {
         // Mini windows are not in the frame; the other pages are in the
         // window they live in.
         let current = self.current_window();
+        // Only the pages in sight: one out of sight is placed again as it
+        // shows (`show_content`). With many tabs, moving every hidden window
+        // on each step of a resize left the pages trailing the window.
         let ids: Vec<ContentId> = (self.lock().contents.iter())
             .filter(|(_, c)| c.mini.is_none() && c.home == current)
+            .filter(|(_, c)| c.window.as_ref().is_none_or(|w| w.is_visible() != 0))
             .map(|(id, _)| *id)
             .collect();
         for id in ids {
@@ -1031,7 +1233,7 @@ wrap_browser_view_delegate! {
 fn create_bar_view(path: &str, height: i32) -> Option<BrowserView> {
     let engine = Engine::global();
     let mut client = MagnetiteClient::top_bar();
-    let mut delegate = BarViewDelegate::new(height);
+    let mut delegate = BarViewDelegate::new(height, path == "topbar");
     let settings = BrowserSettings {
         background_color: engine.lock().win.chrome_color,
         ..Default::default()
@@ -1048,24 +1250,38 @@ fn create_bar_view(path: &str, height: i32) -> Option<BrowserView> {
     )
 }
 
+/// A bar delegate's height: the top bar's follows the layout
+/// (`set_top_bar_height`), the developer bar's is fixed.
+fn bar_delegate_height(delegate: &BarViewDelegate) -> i32 {
+    let height = if delegate.top_bar {
+        Engine::global().top_bar_height()
+    } else {
+        delegate.height
+    };
+    height
+}
+
 wrap_browser_view_delegate! {
+    // The top bar (`top_bar`) follows the layout's height, not what it was
+    // made with.
     struct BarViewDelegate {
         height: i32,
+        top_bar: bool,
     }
     impl ViewDelegate {
         // A size with no width counts as none: CEF would use the page's own.
         fn preferred_size(&self, _view: Option<&mut View>) -> Size {
-            Size { width: 1, height: self.height }
+            Size { width: 1, height: bar_delegate_height(self) }
         }
         fn minimum_size(&self, _view: Option<&mut View>) -> Size {
-            Size { width: 1, height: self.height }
+            Size { width: 1, height: bar_delegate_height(self) }
         }
         fn maximum_size(&self, _view: Option<&mut View>) -> Size {
-            Size { width: i32::MAX, height: self.height }
+            Size { width: i32::MAX, height: bar_delegate_height(self) }
         }
         // A column layout asks this, not the preferred size.
         fn height_for_width(&self, _view: Option<&mut View>, _width: ::std::os::raw::c_int) -> ::std::os::raw::c_int {
-            self.height
+            bar_delegate_height(self)
         }
     }
     impl BrowserViewDelegate {
@@ -1202,7 +1418,6 @@ wrap_window_delegate! {
             window.set_title(Some(&CefString::from("Magnetite")));
             // The taskbar, its preview and Alt+Tab show the window's own
             // icon: Chromium's, unless it is set. macOS shows the app's.
-            #[cfg(not(target_os = "macos"))]
             if let Some(icon) = crate::empty::app_icon() {
                 window.set_window_icon(Some(&mut icon.clone()));
                 window.set_window_app_icon(Some(&mut icon.clone()));
@@ -1264,9 +1479,7 @@ wrap_window_delegate! {
                 engine.reposition_contents();
                 engine.apply_drag_regions();
                 engine.update_edge_zone();
-                if engine.float_sidebar_shown() {
-                    engine.show_float_sidebar(true);
-                }
+                engine.reposition_float_panels();
                 engine.emit(EngineEvent::FrameBoundsChanged);
             });
         }
@@ -1347,9 +1560,6 @@ wrap_window_delegate! {
                 engine.leave_window(self.win, next);
                 1
             } else {
-                #[cfg(target_os = "macos")]
-                engine.hide_frame();
-                #[cfg(not(target_os = "macos"))]
                 engine.emit(EngineEvent::QuitRequested);
                 0
             }

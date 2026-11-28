@@ -9,14 +9,16 @@ use magnetite_core::sidebar::Section;
 use magnetite_core::smart::{Service, SmartFolder, SmartSource};
 use magnetite_core::split::Side;
 use magnetite_core::{Color, SidebarNode, Space, TabItem};
-use magnetite_engine::{Engine, MediaAction, Shortcut};
+use magnetite_engine::{Engine, EngineDelegate, EngineEvent, MediaAction, Shortcut};
 use magnetite_importer::ImportError;
 use magnetite_ui::t;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::state::import::{SpaceChoice, choose_spaces, preview};
-use crate::state::{AppState, ArcImport, ChosenProfile, SidebarEffect, icon_image_ok, new_id};
+use crate::state::{
+    AppState, ArcImport, ChosenProfile, SidebarEffect, TopBarStyle, icon_image_ok, new_id,
+};
 use crate::sync::{self, Job};
 use crate::{capture, downloads, lock, url_policy};
 
@@ -138,6 +140,17 @@ pub(super) enum TopBarPopup {
     Emulate,
     /// The time zone the page in front sees.
     Timezone,
+    /// The spaces, to switch between them.
+    Spaces,
+    /// The strip's tabs that do not fit, `id` the comma-separated tab ids.
+    Strip,
+    /// The downloads of this device.
+    Downloads,
+    /// A strip tab's right-click menu, the sidebar's, `id` the tab.
+    TabMenu,
+    /// The last capture, where the layout has no sidebar to show it in;
+    /// `id` the error of one that failed.
+    Capture,
 }
 
 impl TopBarPopup {
@@ -149,6 +162,11 @@ impl TopBarPopup {
             Self::Extensions => "extensions",
             Self::Emulate => "emulate",
             Self::Timezone => "timezone",
+            Self::Spaces => "spaces",
+            Self::Strip => "strip",
+            Self::Downloads => "downloads",
+            Self::TabMenu => "tab_menu",
+            Self::Capture => "capture",
         }
     }
 }
@@ -881,8 +899,35 @@ pub(super) enum UiCommand {
     /// floating sidebar (macOS).
     WindowMinimize,
     WindowMaximize,
+    /// A press on the empty part of the floating sidebar or top bar: the
+    /// window moves with the pointer.
+    WindowDrag,
     WindowFullscreen,
     WindowClose,
+    /// Quit Magnetite, as the window's last close would (the space menu).
+    Quit,
+    /// The pointer rests on tab `id`'s row, `y` points below the sidebar's
+    /// top: its preview beside the sidebar. Without `id`: the preview goes.
+    TabPreview {
+        #[serde(default)]
+        id: Option<String>,
+        #[serde(default)]
+        y: f64,
+        /// From the top bar's strip: the tab's left edge, in the bar's
+        /// points; the preview shows below the tab, `y` below the bar's top.
+        #[serde(default)]
+        x: Option<f64>,
+    },
+    /// What the preview window shows: title, address and picture.
+    TabPreviewData,
+    /// Tab `id`'s last picture, for the cover over its loading page.
+    TabShot {
+        id: String,
+    },
+    /// The cover asks whether the page is done: its sharp picture, if so.
+    CoverState,
+    /// The cover faded into the page and can go.
+    CoverDone,
     /// Open one of the top bar's pop-ups below it, `width` by `height`, at
     /// (`x`, `y`) in the top bar page's coordinates.
     TopBarPopup {
@@ -898,6 +943,30 @@ pub(super) enum UiCommand {
         /// Asked by the developer bar, and placed below it.
         #[serde(default)]
         dev_bar: bool,
+    },
+    /// The pointer entered (left) the compact top bar's address: the row
+    /// with the page's title and the actions shows below it (goes back).
+    TopBarExpand {
+        on: bool,
+    },
+    /// The command menu in the page input: the palette's window laid over
+    /// the top bar's address, at (`x`, `y`) in the bar page's coordinates,
+    /// `width` wide; its results drop down over the page.
+    TopBarPalette {
+        x: i32,
+        y: i32,
+        width: i32,
+    },
+    /// The last capture's size and picture, for the top bar's pop-up.
+    CaptureLast,
+    /// What of the palette's window shows (`Engine::shape_palette`).
+    PaletteShape {
+        shapes: Vec<[i32; 5]>,
+    },
+    /// Ask the preferred AI provider: what the command menu's ask typed
+    /// opens as its chat page in a new tab.
+    AskAi {
+        query: String,
     },
     /// A sidebar pop-up opened: give the sidebar keyboard focus.
     FocusSidebar,
@@ -1143,18 +1212,50 @@ impl MagnetiteApp {
         })
     }
 
-    /// Show the top bar and dock the sidebar as `appearance` has them. The
-    /// side changes before the bar goes and after it comes, so no window is
-    /// laid out with the sidebar on the right and no bar for the window's
-    /// buttons.
-    pub(super) fn apply_layout(engine: &Engine, appearance: &crate::state::Appearance) {
+    /// Show the top bar, dock the sidebar and give the bar its shape as
+    /// `appearance` has them. The side changes before the bar goes and
+    /// after it comes, so no window is laid out with the sidebar on the
+    /// right and no bar for the window's buttons. `sidebar_visible` is what
+    /// the user had the docked sidebar at: the classic styles keep it, the
+    /// tabs and compact ones have no sidebar at all.
+    pub(super) fn apply_layout(
+        engine: &Engine,
+        appearance: &crate::state::Appearance,
+        sidebar_visible: bool,
+    ) {
         let side = appearance.docked_side();
-        if appearance.top_bar {
-            engine.set_top_bar_visible(true);
-            engine.set_sidebar_side(side);
-        } else {
-            engine.set_sidebar_side(side);
-            engine.set_top_bar_visible(false);
+        // The auto-hidden bar floats over the pages: only the classic one
+        // knows that trick.
+        engine.set_top_bar_auto_hide(
+            appearance.top_bar_auto_hide && appearance.top_bar_style == TopBarStyle::Classic,
+        );
+        match (appearance.top_bar, appearance.top_bar_style) {
+            (true, TopBarStyle::Classic) => {
+                engine.set_sidebar_absent(false);
+                engine.set_top_bar_height(Engine::TOP_BAR_HEIGHT);
+                engine.set_top_bar_visible(true);
+                engine.set_sidebar_side(side);
+                engine.set_sidebar_visible(sidebar_visible);
+            }
+            // The bar holds everything: the sidebar is gone for good, its
+            // floating copy with it.
+            (true, style @ (TopBarStyle::Tabs | TopBarStyle::Compact)) => {
+                engine.set_sidebar_visible(false);
+                engine.set_sidebar_absent(true);
+                engine.set_top_bar_height(match style {
+                    TopBarStyle::Tabs => Engine::TABS_BAR_HEIGHT,
+                    _ => Engine::TOP_BAR_HEIGHT,
+                });
+                engine.set_top_bar_visible(true);
+            }
+            // No bar: the sidebar keeps the window's buttons, on the left.
+            (false, _) => {
+                engine.set_sidebar_absent(false);
+                engine.set_top_bar_height(Engine::TOP_BAR_HEIGHT);
+                engine.set_sidebar_side(side);
+                engine.set_top_bar_visible(false);
+                engine.set_sidebar_visible(sidebar_visible);
+            }
         }
     }
 
@@ -2239,7 +2340,8 @@ impl MagnetiteApp {
                     Ok::<_, String>((settings, code_changed))
                 })?;
                 engine.set_sidebar_width(settings.appearance.sidebar_width);
-                Self::apply_layout(engine, &settings.appearance);
+                let sidebar_visible = self.with_state(|s| s.sidebar_visible);
+                Self::apply_layout(engine, &settings.appearance, sidebar_visible);
                 engine.set_page_frame(settings.appearance.page_frame);
                 engine
                     .set_chrome_toolbar(settings.chrome_toolbar || engine.config().chrome_toolbar);
@@ -2320,18 +2422,65 @@ impl MagnetiteApp {
             UiCommand::ToggleSidebar => self.handle_shortcut(engine, Shortcut::ToggleSidebar),
             UiCommand::ToggleTopBar => {
                 // A sidebar on the right goes left with the bar, and back.
-                let appearance = self.with_state(|s| {
-                    let a = &mut s.settings.appearance;
-                    a.top_bar = !a.top_bar;
-                    a.clone()
-                });
-                Self::apply_layout(engine, &appearance);
+                let (appearance, sidebar_visible) =
+                    self.with_state(|s| (s.settings.appearance.clone(), s.sidebar_visible));
+                Self::apply_layout(engine, &appearance, sidebar_visible);
                 self.push_state(engine);
             }
             UiCommand::WindowMinimize => engine.minimize_frame(),
             UiCommand::WindowMaximize => engine.toggle_maximize_frame(),
+            UiCommand::WindowDrag => engine.drag_frame(),
             UiCommand::WindowFullscreen => engine.toggle_fullscreen_frame(),
             UiCommand::WindowClose => engine.close_frame(),
+            UiCommand::Quit => self.on_event(engine, EngineEvent::QuitRequested),
+            UiCommand::TabPreview { id, y, x } => {
+                let Some(id) = id else {
+                    if lock(&self.tab_preview).take().is_some() {
+                        engine.close_overlay();
+                    }
+                    return Ok(json!({}));
+                };
+                // A palette or dialog is open: the preview does not take its place.
+                if engine.overlay_open() && lock(&self.tab_preview).is_none() {
+                    return Ok(json!({}));
+                }
+                // The pointer is in the sidebar, perhaps on its way to another
+                // tab: the one in front is pictured now, while it is on screen.
+                self.remember_front_shot(engine);
+                let image = self.tab_shot(&id);
+                let height = if image.is_some() { 236 } else { 64 };
+                *lock(&self.tab_preview) = Some(super::TabPreview { tab: id, image });
+                #[allow(clippy::cast_possible_truncation)] // points in a window
+                let shown = match x {
+                    Some(x) => engine.open_below_top_bar(
+                        "magnetite://ui/preview",
+                        (x.round() as i32, y.round() as i32),
+                        (300, height),
+                    ),
+                    None => engine.open_beside_sidebar(
+                        "magnetite://ui/preview",
+                        y.round() as i32,
+                        (300, height),
+                    ),
+                };
+                if !shown {
+                    *lock(&self.tab_preview) = None;
+                }
+            }
+            UiCommand::TabShot { id } => return Ok(json!({ "image": self.tab_shot(&id) })),
+            UiCommand::CoverState => return Ok(json!({ "reveal": self.cover_state() })),
+            UiCommand::CoverDone => self.cover_done(engine),
+            UiCommand::TabPreviewData => {
+                let Some(p) = lock(&self.tab_preview).clone() else {
+                    return Ok(json!({}));
+                };
+                let (title, url) = self.with_state(|s| {
+                    s.find_tab(&p.tab)
+                        .map(|(_, t)| (t.title.clone(), t.url.clone()))
+                        .unwrap_or_default()
+                });
+                return Ok(json!({ "title": title, "url": url, "image": p.image }));
+            }
             UiCommand::TopBarPopup {
                 popup,
                 id,
@@ -2349,13 +2498,59 @@ impl MagnetiteApp {
                 );
                 engine.open_bar_popup(dev_bar, &url, (x, y), (width, height));
             }
+            UiCommand::TopBarExpand { on } => {
+                // While something is over the pages (the palette, a dialog)
+                // the row stays, as the auto-hidden top bar keeps itself out
+                // (`reveal_top_bar`).
+                if !on && engine.overlay_open() {
+                    return Ok(json!({}));
+                }
+                let style = self.with_state(|s| s.settings.appearance.top_bar_style);
+                if style == TopBarStyle::Compact {
+                    engine.set_top_bar_height(if on {
+                        Engine::COMPACT_EXPANDED_HEIGHT
+                    } else {
+                        Engine::TOP_BAR_HEIGHT
+                    });
+                }
+            }
+            UiCommand::PaletteShape { shapes } => engine.shape_palette(&shapes),
+            UiCommand::CaptureLast => {
+                let capture = lock(&self.capture);
+                return Ok(capture.result.as_ref().map_or(Value::Null, |cap| {
+                    json!({ "width": cap.width, "height": cap.height, "thumb": cap.thumb, "cut_at": cap.cut_at, "context": false })
+                }));
+            }
+            UiCommand::TopBarPalette { x, y, width } => {
+                engine.open_bar_palette("magnetite://ui/command?mode=new&inbar", (x, y), width);
+            }
+            UiCommand::AskAi { query } => {
+                let url = self.with_state(|s| s.settings.assistant.chat_url(&query));
+                if let Some(url) = url {
+                    self.open_url(engine, &url, false);
+                }
+            }
             UiCommand::FocusSidebar => engine.focus_sidebar(),
             UiCommand::FloatSidebar { show } => {
-                let had_focus = engine.float_sidebar_shown() && !show;
-                engine.show_float_sidebar(show);
-                // Keys go back to the page the floating sidebar took them from.
+                // A dialog opened from the floating sidebar keeps the keyboard:
+                // focusing the page would `blur` it closed.
+                let had_focus = engine.float_sidebar_shown() && !show && !engine.overlay_open();
+                engine.slide_float_sidebar(show);
+                // Keys go back to the page the floating sidebar took them from,
+                // once it slid away: focusing a page brings its window to the
+                // front, over the sliding panel.
                 if had_focus {
-                    self.on_active_content(engine, Engine::focus_content);
+                    Engine::post_delayed(
+                        Box::new(|| {
+                            let engine = Engine::global();
+                            if let Some(app) = super::global()
+                                && !engine.float_sidebar_shown()
+                            {
+                                app.on_active_content(engine, Engine::focus_content);
+                            }
+                        }),
+                        i64::from(magnetite_engine::FLOAT_SLIDE_MS) + 20,
+                    );
                 }
             }
             UiCommand::FinishWelcome {
@@ -2417,7 +2612,14 @@ impl MagnetiteApp {
                 }
             }
             UiCommand::OpenPalette { mode, side, tab } => {
-                Self::open_palette(engine, mode, side, tab.as_deref());
+                // A plain new-tab prompt follows Settings → Assistant: in the
+                // page input while that is chosen (the tab strip's button too),
+                // centred otherwise. The other modes keep their windows.
+                if mode == PaletteMode::New {
+                    self.open_new_tab_menu(engine);
+                } else {
+                    Self::open_palette(engine, mode, side, tab.as_deref());
+                }
             }
             UiCommand::PaletteResize { height } => engine.resize_overlay(height),
             UiCommand::PaletteClose => {

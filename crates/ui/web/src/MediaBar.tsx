@@ -10,8 +10,8 @@ export interface MediaEntry {
 }
 
 /**
- * Controls for media playing in tabs you are not looking at: one row per tab,
- * playing ones first. Clicking the source jumps to the tab.
+ * Controls for media in tabs, the one in front included: one row per tab,
+ * playing ones first, above the sidebar's footer. Clicking the source jumps to the tab.
  */
 export function MediaBar({ entries }: { entries: MediaEntry[] }) {
   return (

@@ -44,7 +44,9 @@ impl EngineDelegate for MagnetiteApp {
                 // Before the first page: its address decides its engine.
                 engine.set_system_engine_sites(self.system_engine_sites());
                 engine.set_sidebar_width(width);
-                Self::apply_layout(engine, &self.with_state(|s| s.settings.appearance.clone()));
+                let (appearance, sidebar_visible) =
+                    self.with_state(|s| (s.settings.appearance.clone(), s.sidebar_visible));
+                Self::apply_layout(engine, &appearance, sidebar_visible);
                 engine.set_page_frame(self.with_state(|s| s.settings.appearance.page_frame));
                 if toolbar {
                     engine.set_chrome_toolbar(true);
@@ -65,12 +67,12 @@ impl EngineDelegate for MagnetiteApp {
                 self.reopen_windows(engine);
             }
             EngineEvent::WindowClosed { win } => self.window_closed(engine, win),
-            EngineEvent::FrameCreated { .. }
-            | EngineEvent::FrameBoundsChanged
-            | EngineEvent::ContentCreated { .. } => {}
+            EngineEvent::FrameCreated { .. } | EngineEvent::FrameBoundsChanged => {}
+            EngineEvent::ContentCreated { id } => self.cover_loading(engine, id),
             EngineEvent::SidebarLoaded => self.push_state(engine),
             EngineEvent::ContentClosed { id } => {
                 self.start_load_done(engine, id);
+                self.uncover(engine, id);
                 self.record_page_closed(engine, id);
                 self.with_prompts(|p| p.open.retain(|q| q.content != id));
                 self.show_prompts(engine);
@@ -237,6 +239,7 @@ impl EngineDelegate for MagnetiteApp {
                         rt.can_go_forward = can_go_forward;
                     }
                 });
+                self.cover_load_changed(id, loading);
                 self.show_state_paced(engine);
             }
             EngineEvent::OpenUrlRequested {
@@ -490,6 +493,9 @@ impl EngineDelegate for MagnetiteApp {
                 self.smart_refresh_due(engine);
                 self.update_tick(engine);
                 self.adblock_tick();
+                // The tab in front, as it looks now, for its cover next time.
+                self.remember_front_shot(engine);
+                self.forget_old_shots();
                 static TICKS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
                 if TICKS
                     .fetch_add(1, std::sync::atomic::Ordering::Relaxed)

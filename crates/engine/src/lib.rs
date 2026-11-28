@@ -48,11 +48,7 @@ mod glyphs;
 mod keymap;
 mod keys;
 mod languages;
-#[cfg(target_os = "macos")]
-mod mac;
 mod media;
-#[cfg(target_os = "macos")]
-mod menubar;
 mod mini;
 mod notifications;
 mod overlay;
@@ -61,8 +57,6 @@ mod panel_close;
 mod panel_stack;
 #[cfg(target_os = "linux")]
 mod peek_buttons;
-#[cfg(target_os = "macos")]
-mod pip;
 mod privacy;
 mod prompts;
 mod protected;
@@ -82,6 +76,8 @@ mod trash;
 mod web_search;
 #[cfg(target_os = "windows")]
 mod win;
+
+pub use floatbar::FLOAT_SLIDE_MS;
 
 pub use autofill::AutofillPrefs;
 pub use blocker::{Filters, List as FilterList, set_allowed_sites, set_filters};

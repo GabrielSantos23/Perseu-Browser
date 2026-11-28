@@ -29,8 +29,7 @@
   },
   "server": {
     "label": "Server",
-    "own_hint": "Your own magnetite-sync server. github.com/magnetite-browser/magnetite-sync shows how to run one.",
-    "public_hint": "Free to use, run by StackForge on servers in Germany. Starting a chain needs no account.",
+    "own_hint": "The address of a magnetite-sync server you run. Sync needs one: there is no public server.",
     "own": "Your own server",
     "address": "Address of your server"
   },
@@ -54,6 +53,5 @@
     "join": "Join"
   },
   "zero_knowledge": "Zero knowledge: the server only ever sees an anonymous key and encrypted data padded to fixed sizes. No email, no password, no device names, no content.",
-  "kept_own": "How long an unused chain is kept is up to the server's operator.",
-  "kept_public": "Chains nobody uses for 400 days are deleted."
+  "kept_own": "How long an unused chain is kept is up to the server's operator."
 }

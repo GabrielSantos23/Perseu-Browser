@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, ubuntu-24.04, windows-latest]
+        os: [ubuntu-24.04, windows-latest]
     runs-on: ${{ matrix.os }}
     # A stuck build must not run for GitHub's six hours.
     timeout-minutes: 90
@@ -55,7 +55,7 @@ jobs:
             cargo test --locked -p magnetite --lib two_devices -- --ignored
       # One platform is enough: the notices list no per-platform build
       # packages.
-      - if: runner.os == 'macOS'
+      - if: runner.os == 'Linux'
         run: scripts/test.sh notices
 
   ui:

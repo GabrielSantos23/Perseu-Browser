@@ -39,7 +39,6 @@ run_tests() {
   case $(host_os) in
     linux) LD_LIBRARY_PATH="$libs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" cargo test --locked "${scope[@]}" ;;
     windows) PATH="$libs:$PATH" cargo test --locked "${scope[@]}" ;;
-    macos) cargo test --locked "${scope[@]}" ;;
   esac
 }
 

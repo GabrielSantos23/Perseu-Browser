@@ -26,7 +26,19 @@
     "new_folder": "New folder",
     "new_profile": "New profile for this space…",
     "delete": "Delete space…",
-    "delete_confirm": "Click again to delete space"
+    "delete_confirm": "Click again to delete space",
+    "spaces": "Spaces",
+    "edit": "Edit space",
+    "new_space": "New space",
+    "new_window": "New window",
+    "private_space": "New private space",
+    "history": "History",
+    "extensions": "Extensions",
+    "downloads": "Downloads",
+    "bookmarks": "Bookmarks",
+    "archive": "Archive",
+    "feedback": "Send feedback",
+    "quit": "Quit Magnetite"
   },
   "profile": {
     "item": "Profile: {name}",
@@ -170,7 +182,11 @@
     "manage": "Manage extensions",
     "options": "Options",
     "remove_from_sidebar": "Remove from Sidebar",
-    "remove_from_top_bar": "Remove from Top Bar"
+    "remove_from_top_bar": "Remove from Top Bar",
+    "pin": "Pin {name}",
+    "unpin": "Unpin {name}",
+    "store": "Chrome Web Store",
+    "empty": "No extensions yet."
   },
   "media": {
     "previous": "Previous",
@@ -251,5 +267,24 @@
     "hours_ago": "{hours} h ago",
     "days_ago_one": "1 day ago",
     "days_ago_other": "{count} days ago"
+  },
+  "downloads_button": {
+    "label": "Downloads",
+    "empty": "No downloads",
+    "all": "All downloads"
+  },
+  "space_button": {
+    "label": "{space}: spaces and menu"
+  },
+  "list_menu": {
+    "new_folder": "New folder",
+    "smart_folder": "New smart folder",
+    "split": "New split view",
+    "clear": "Clear Today tabs",
+    "clear_confirm": "Click again to archive them",
+    "reopen": "Reopen closed tab",
+    "fold": "Fold all folders",
+    "hide": "Hide sidebar",
+    "label": "Sidebar menu"
   }
 }

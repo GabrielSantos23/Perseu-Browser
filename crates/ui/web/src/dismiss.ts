@@ -8,6 +8,9 @@ import { send } from "./bridge";
  * a click into the page or a switch to another app. Clicks elsewhere inside
  * the sidebar are each component's own backdrop.
  */
+/** This page is an overlay window of its own, not the sidebar or a bar. */
+const OWN_WINDOW = /^\/(command|popup)/.test(location.pathname);
+
 export function useDismiss(onClose: () => void, { takeFocus = true }: { takeFocus?: boolean } = {}) {
   const close = useRef(onClose);
   close.current = onClose;
@@ -20,7 +23,12 @@ export function useDismiss(onClose: () => void, { takeFocus = true }: { takeFocu
         close.current();
       }
     };
-    const blur = () => close.current();
+    // In a window of its own (the palette, the top bar's pop-ups) only the
+    // engine's `blur` counts: it is sent when a page is clicked or another
+    // program comes to the front. Chromium's own also comes when an unseen
+    // window of Windows' shell takes the front as the pointer goes over a
+    // link (#3), and the window must not close then.
+    const blur = (e: Event) => (!OWN_WINDOW || !e.isTrusted) && close.current();
     window.addEventListener("keydown", key);
     window.addEventListener("blur", blur);
     return () => {

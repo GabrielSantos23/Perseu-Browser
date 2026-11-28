@@ -409,6 +409,31 @@ export interface Settings {
     /** Sites (registrable domains) where nothing is blocked. */
     allowed_sites: string[];
   };
+  /** Ask, the AI chat redirect, and the command menu's behaviour (Settings → Assistant). This device's own choice, never synced. */
+  assistant: Assistant;
+}
+
+/** An AI provider the command menu's Ask opens the chat of: the chat address with `%s` for the question. The browser opens the provider's page with the question typed in; it talks to no model itself. */
+export interface AiProvider {
+  id: string;
+  /** The name the chip and Settings show ("ChatGPT"). */
+  name: string;
+  /** The model's name as the chip shows it ("GPT-5.1"); null without one. A label only: the page decides what model answers. */
+  model: string | null;
+  /** The chat address with `%s` where the question goes. */
+  template: string;
+}
+
+/** Ask and the command menu (Settings → Assistant). */
+export interface Assistant {
+  /** The channel the command menu starts in. */
+  channel: "search" | "ask";
+  /** Where the new-tab key opens the command menu; "page_input" counts only while the top bar shows the address. */
+  opens: "centered" | "page_input";
+  /** The provider Ask uses, by id. */
+  preferred: string;
+  /** The providers, the built-ins first and the user's own after them. */
+  providers: AiProvider[];
 }
 
 /** What a page in device mode is shown as (the device bar, `device.rs`). */
@@ -457,6 +482,10 @@ export interface Appearance {
   sidebar_width: number;
   /** Navigation, address and window buttons in a bar across the top. */
   top_bar: boolean;
+  /** The top bar hides until the pointer reaches the window's top edge (Windows). */
+  top_bar_auto_hide: boolean;
+  /** How the top bar is arranged while it is on; "tabs" and "compact" have no sidebar. */
+  top_bar_style: "classic" | "tabs" | "compact";
   /** The side the sidebar is docked on; the right counts only with the top bar (`dockedSide`). */
   sidebar_side: SidebarSide;
   /** A row of extension icons below the sidebar's address, in place of the icons in its title band. */
@@ -482,15 +511,25 @@ export const dockedSide = (a: Pick<Appearance, "top_bar" | "sidebar_side">): Sid
  * the address sit, and with the top bar the side of the sidebar.
  */
 export const LAYOUTS = {
-  sidebar: { top_bar: false, sidebar_side: "left" },
-  top_bar: { top_bar: true, sidebar_side: "left" },
-  top_bar_right: { top_bar: true, sidebar_side: "right" },
-} as const satisfies Record<string, Pick<Appearance, "top_bar" | "sidebar_side">>;
+  sidebar: { top_bar: false, top_bar_style: "classic", sidebar_side: "left" },
+  top_bar: { top_bar: true, top_bar_style: "classic", sidebar_side: "left" },
+  top_bar_right: { top_bar: true, top_bar_style: "classic", sidebar_side: "right" },
+  tabs_top: { top_bar: true, top_bar_style: "tabs", sidebar_side: "left" },
+  compact: { top_bar: true, top_bar_style: "compact", sidebar_side: "left" },
+} as const satisfies Record<string, Pick<Appearance, "top_bar" | "top_bar_style" | "sidebar_side">>;
 export type Layout = keyof typeof LAYOUTS;
 
 /** Which of the `LAYOUTS` appearance `a` has. */
-export const layoutOf = (a: Pick<Appearance, "top_bar" | "sidebar_side">): Layout =>
-  !a.top_bar ? "sidebar" : dockedSide(a) === "right" ? "top_bar_right" : "top_bar";
+export const layoutOf = (a: Pick<Appearance, "top_bar" | "top_bar_style" | "sidebar_side">): Layout =>
+  !a.top_bar
+    ? "sidebar"
+    : a.top_bar_style === "tabs"
+      ? "tabs_top"
+      : a.top_bar_style === "compact"
+        ? "compact"
+        : dockedSide(a) === "right"
+          ? "top_bar_right"
+          : "top_bar";
 
 /** One space's look beyond its colour. */
 export interface SpaceLook {
@@ -695,8 +734,26 @@ export type Command =
   | { cmd: "window_maximize" }
   | { cmd: "window_fullscreen" }
   | { cmd: "window_close" }
+  | { cmd: "quit" }
+  | { cmd: "tab_preview"; id?: Id; y?: number; x?: number }
+  | { cmd: "tab_preview_data" }
+  | { cmd: "tab_shot"; id: Id }
+  | { cmd: "cover_state" }
+  | { cmd: "cover_done" }
   /** `dev_bar`: asked by the developer bar, and placed below it. */
   | { cmd: "top_bar_popup"; popup: TopBarPopupKind; id?: string; x: number; y: number; width: number; height: number; dev_bar?: boolean }
+  /** The compact top bar's address is hovered: the row with the title and the actions shows (goes). */
+  | { cmd: "top_bar_expand"; on: boolean }
+  /** The command menu opened in (closed out of) the page input: the top bar makes room for it below the address row (`height` points, while `on`), or takes the room back. */
+  | { cmd: "top_bar_palette"; x: number; y: number; width: number }
+  /** A press on the floating sidebar's or top bar's empty part: the window moves with the pointer. */
+  | { cmd: "window_drag" }
+  /** The last capture's size and picture (`null` without one). */
+  | { cmd: "capture_last" }
+  /** What of the palette's window shows: `[x, y, width, height, radius]` in its pixels. */
+  | { cmd: "palette_shape"; shapes: [number, number, number, number, number][] }
+  /** Ask the preferred AI provider: the question opens as its chat page in a new tab. */
+  | { cmd: "ask_ai"; query: string }
   | { cmd: "focus_sidebar" }
   | { cmd: "float_sidebar"; show: boolean }
   | { cmd: "set_space_color"; id: Id; color: Color | null }
@@ -991,7 +1048,7 @@ declare global {
 }
 
 /** The top bar's pop-ups, each a window below the bar (`TopBarPopup.tsx`). */
-export type TopBarPopupKind = "site" | "copy" | "extension" | "extensions" | "emulate" | "timezone";
+export type TopBarPopupKind = "site" | "copy" | "extension" | "extensions" | "emulate" | "timezone" | "spaces" | "strip" | "downloads" | "tab_menu" | "capture";
 
 /** Run `command` in the app; resolves with its reply (see `Replies`). */
 export function send<K extends Command["cmd"]>(command: Extract<Command, { cmd: K }>): Promise<Reply<K>> {
@@ -1325,21 +1382,17 @@ export function splitGroup(state: UiState, split: SplitNode, id: Id): Id[] {
   return splitIds(split).filter((other) => homeOf(state, other) === home);
 }
 
-/** The app runs on macOS (Finder, ⌘ shortcuts). */
-export const IS_MAC = navigator.userAgent.includes("Mac");
-
 /** The app runs on Windows (Explorer, the Recycle Bin). */
 export const IS_WINDOWS = navigator.userAgent.includes("Windows");
 
 /**
- * A shortcut as this system writes it. On macOS `mac` as it is ("⇧⌘T");
- * elsewhere `other` when the keys differ there, or else `mac` with its
- * modifier signs spelled out in the page's language, ⌘ being Ctrl
- * ("Ctrl+Shift+T").
+ * A shortcut as this system writes it: `other` when given, or else `signs`
+ * ("⇧⌘T") with its modifier signs spelled out in the page's language, ⌘
+ * being Ctrl ("Ctrl+Shift+T").
  */
-export function keyLabel(mac: string, other?: string): string {
-  if (IS_MAC) return mac;
+export function keyLabel(signs: string, other?: string): string {
   if (other) return other;
+  const mac = signs;
   const [, mods = "", key = ""] = /^([⌘⌥⇧⌃]*)(.*)$/u.exec(mac) ?? [];
   const names: string[] = [];
   if (mods.includes("⌘") || mods.includes("⌃")) names.push(t("settings.keys.ctrl"));

@@ -11,7 +11,8 @@
     "open_split": "Open in split view",
     "close_peek": "Close (Esc)",
     "minimize": "Minimize",
-    "maximize": "Maximize"
+    "maximize": "Maximize",
+    "more_tabs": "{count} more"
   },
   "site_state": {
     "camera_and_microphone": "Using camera and microphone",
@@ -54,10 +55,11 @@
     },
     "tools": {
       "capture": "Capture",
-      "share": "Share",
       "user_code": "User scripts and styles",
       "user_code_hint": "Your own CSS and JavaScript for {host}",
-      "devtools": "Developer tools"
+      "devtools": "Developer tools",
+      "copy_link": "Copy link",
+      "bookmark": "Bookmark this page"
     },
     "system_engine": {
       "note": "The system's own web engine shows this page. Extensions cannot read or fill it; ad blocking, Global Privacy Control and developer tools do not work here, and the site signs in apart from your other pages.",
@@ -121,6 +123,21 @@
       "storage_one": "Storage: {done} of {count} origin",
       "storage_other": "Storage: {done} of {count} origins",
       "retry": "Retry"
+    },
+    "extensions": {
+      "title": "Extensions",
+      "manage": "Manage",
+      "add": "Add extensions"
+    },
+    "show_all": "Show all",
+    "show_less": "Show less",
+    "more": {
+      "label": "More for this site",
+      "copy_address": "Copy address",
+      "clear_cookies": "Clear cookies",
+      "clear_cookies_hint": "Signs you out of {host}",
+      "reset_permissions": "Reset permissions",
+      "all_settings": "All site settings…"
     }
   },
   "capture": {

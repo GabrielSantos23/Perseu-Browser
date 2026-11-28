@@ -44,14 +44,26 @@ first). Esc, a click outside it, or
 the sidebar losing focus (a click into the page, another app) closes it;
 focus returns to the chip.
 
-- **Header:** favicon, host and the connection: "Encrypted connection", "Not
-  encrypted" (plain http), "Certificate problem" (expired, wrong host,
-  untrusted), "Local file", "Magnetite page", "Loading…" until the first
-  load has finished, or "Unavailable" for other pages without a network
-  origin. A page in a profile other than the default adds "Profile: name".
-- **Tools:** Capture, Share (the macOS share menu for the page's URL; macOS
-  only), User scripts and styles (opens Settings at this site, see below) and Developer
-  tools. Magnetite's own pages offer Share only, and nothing below.
+- **Tools:** four large buttons at the top: Copy link (the clean link),
+  Bookmark this page, Capture and Developer tools (the last two dimmed for
+  a page in the system's engine). Magnetite's own pages show their favicon
+  and name instead, and nothing below but the connection.
+- **Extensions:** the extensions of the page's profile as icons (a click
+  opens one), a "+" that opens the Chrome Web Store, and "Manage" (Settings
+  → Extensions).
+- **The site:** its host with "Show all", then Zoom and Mute tab. "Show
+  all" adds Block ads, Site's shortcuts first, the system's engine, Developer
+  mode, User scripts and styles (opens Settings at this site, see below) and
+  the permissions.
+- **Foot:** the connection: "Encrypted connection", "Not encrypted" (plain
+  http), "Certificate problem" (expired, wrong host, untrusted), "Local
+  file", "Magnetite page", "Loading…" until the first load has finished, or
+  "Unavailable" for other pages without a network origin; a page in a
+  profile other than the default adds "Profile: name". The "…" beside it
+  opens Copy address (the address as it is), Clear cookies ("Signs you out
+  of <host>", then the confirmation below), Reset permissions (every
+  permission of the site back to what a new site has: ask, pop-ups
+  blocked) and All site settings… (Settings → Permissions).
 - **Zoom:** − and + move through Chromium's zoom steps, 25 % to 500 %; a
   click on the value gives the site the zoom every site starts with again.
   That is 100 %, or what Settings → Appearance → "Page zoom" says: one of

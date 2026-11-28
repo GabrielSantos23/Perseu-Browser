@@ -11,7 +11,6 @@ use crate::client::MagnetiteClient;
 use crate::engine::Engine;
 
 /// The app icon as an image for a window (taskbar, Alt+Tab).
-#[cfg(not(target_os = "macos"))]
 pub(crate) fn app_icon() -> Option<Image> {
     let image = image_create()?;
     let png = include_bytes!("../../ui/web/src/assets/icon.png");
@@ -82,7 +81,7 @@ impl Engine {
                 Some(t) if t.pane_count() > 1 => t.ids(),
                 _ => win.shown.into_iter().collect(),
             };
-            if crate::content::WEB_PANEL_DOCKED || (!cfg!(target_os = "macos") && ids.is_empty()) {
+            if crate::content::WEB_PANEL_DOCKED || ids.is_empty() {
                 ids.extend(win.web_panel);
             }
             ids.iter()

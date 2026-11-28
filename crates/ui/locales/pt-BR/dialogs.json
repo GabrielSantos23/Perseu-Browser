@@ -1,0 +1,123 @@
+{
+  "space": {
+    "title": "Configurações do espaço",
+    "intro": "As mudanças valem na hora.",
+    "name": "Nome",
+    "icon": {
+      "label": "Ícone",
+      "hint": "Ou uma imagem sua, como um PNG ou um SVG. Ela é sincronizada com o espaço, por isso é mantida pequena."
+    },
+    "colour": "Cor",
+    "strength": {
+      "label": "Intensidade",
+      "hint": "Quanto da cor a janela recebe."
+    },
+    "background": {
+      "label": "Fundo",
+      "hint": "Um efeito na cor do espaço pela janela, ou uma imagem sua sob as linhas da barra lateral.",
+      "picture": "Imagem"
+    },
+    "empty_window": {
+      "label": "Janela vazia",
+      "hint": "Uma imagem atrás da janela enquanto nenhuma aba estiver aberta neste espaço."
+    },
+    "all_settings": "Todas as configurações…"
+  },
+  "smart_folder": {
+    "title": {
+      "smart": "Pasta inteligente",
+      "turn_into": "Transformar em pasta inteligente",
+      "new": "Nova pasta inteligente"
+    },
+    "updated": "Atualizada {when}",
+    "intro": "Preenche-se sozinha a partir do {service} e se mantém atualizada.",
+    "default_name": {
+      "github": "Pull requests",
+      "gitlab": "Merge requests",
+      "jira": "Issues",
+      "youtrack": "Issues"
+    },
+    "name": "Nome",
+    "source": "Origem",
+    "server": {
+      "label": "Servidor",
+      "github_hint": "github.com, ou o endereço do seu GitHub Enterprise.",
+      "gitlab_hint": "gitlab.com, ou o seu próprio GitLab."
+    },
+    "only": {
+      "label": "Somente",
+      "hint": "Termos de pesquisa opcionais do GitHub, por exemplo org:acme ou -label:wip."
+    },
+    "group": {
+      "label": "Grupo",
+      "hint": "Opcional: só este grupo e seus subgrupos, por exemplo acme/platform."
+    },
+    "address": {
+      "label": "Endereço",
+      "jira_hint": "Jira Cloud (….atlassian.net) ou o seu Jira Data Center."
+    },
+    "query": {
+      "label": "Consulta",
+      "jira_hint": "Qualquer JQL; a pasta mostra o que ela encontrar.",
+      "youtrack_hint": "Qualquer pesquisa do YouTrack; a pasta mostra o que ela encontrar.",
+      "assigned_to_me": "Atribuídas a mim",
+      "reported_by_me": "Relatadas por mim",
+      "watching": "Acompanhando",
+      "starred": "Com estrela"
+    },
+    "show": {
+      "label": "Mostrar",
+      "github": {
+        "pull_requests": "Meus PRs + pedidos de revisão",
+        "review_requests": "Pedidos de revisão",
+        "my_pull_requests": "Meus pull requests",
+        "assigned_issues": "Issues atribuídas a mim"
+      },
+      "gitlab": {
+        "pull_requests": "Meus MRs + pedidos de revisão",
+        "review_requests": "Pedidos de revisão",
+        "my_pull_requests": "Meus merge requests",
+        "assigned_issues": "Issues atribuídas a mim"
+      }
+    },
+    "account": {
+      "label": "Conta",
+      "add_another": "Adicionar outra"
+    },
+    "preview": {
+      "label": "Prévia",
+      "no_account": "Conecte uma conta para ver o que esta pasta vai mostrar.",
+      "empty": "Nada corresponde agora. A pasta se preenche assim que algo corresponder."
+    },
+    "refresh": {
+      "label": "Atualizar",
+      "minutes": "{minutes} min",
+      "hour": "1 h",
+      "up_to": "Até",
+      "items_one": "{count} item",
+      "items_other": "{count} itens",
+      "items_many": "{count} itens"
+    },
+    "token_note": "O Magnetite consulta o {service} diretamente deste computador. Seu token fica neste dispositivo e nunca é sincronizado.",
+    "stop": {
+      "label": "Parar de atualizar",
+      "title": "A pasta e suas abas ficam como estão"
+    },
+    "create": "Criar",
+    "token": {
+      "email": "E-mail da conta Atlassian",
+      "api_token": "Token de API",
+      "paste": "Cole um token de acesso do {service}",
+      "checking": "Verificando…",
+      "connect": "Conectar",
+      "cloud_hint": "Seu e-mail Atlassian e um token de API.",
+      "create": "Criar um token",
+      "hint": {
+        "github": "Acesso de leitura a pull requests e issues é suficiente.",
+        "gitlab": "Um token de acesso pessoal com o escopo read_api.",
+        "jira": "Um token de acesso pessoal (Perfil → Tokens de acesso pessoal).",
+        "youtrack": "Perfil → Segurança da conta → Novo token, escopo YouTrack."
+      }
+    }
+  }
+}

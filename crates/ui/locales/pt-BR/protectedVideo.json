@@ -1,0 +1,31 @@
+{
+  "unavailable": "Por enquanto o Magnetite só consegue usar o mecanismo web do próprio sistema no Windows com um WebView2 atual. Neste computador, todas as páginas são mostradas pelo Chromium, e serviços que exigem um navegador verificado não reproduzem.",
+  "known": {
+    "label": "Abrir serviços de streaming no {engine}",
+    "hint": "{services}. Eles só reproduzem vídeo protegido em um navegador que o Google verificou. O Chromium do Magnetite ainda não é verificado. Até lá, o {engine}, {about}, reproduz."
+  },
+  "auto": {
+    "label": "Mover para o {engine} os sites cujo vídeo protegido falhar",
+    "hint": "Quando um serviço se recusa a reproduzir vídeo protegido no Chromium, o site dele passa a abrir no {engine} e a página carrega de novo lá. Serviços que funcionam no Chromium ficam onde estão. Desative de novo a chave no painel do site para manter um site no Chromium."
+  },
+  "other": {
+    "label": "Outros sites",
+    "hint": "Sites que também abrem no {engine}, um por linha: o nome de um site vale para seus subdomínios. Sites que mudaram sozinhos aparecem aqui. O painel do site (o botão à esquerda do endereço) tem a mesma chave para a página da frente."
+  },
+  "chromium": {
+    "label": "Mantidos no Chromium",
+    "hint": "Sites que nunca mudam sozinhos, um por linha: os que você trouxe de volta com a chave do painel do site e os que você adicionar."
+  },
+  "different": {
+    "title": "O que muda em uma página do {engine}",
+    "hint": "É uma aba como qualquer outra: na barra lateral, no seu espaço, em uma divisão ou em uma espiada. Extensões não conseguem ler nem preencher a página. Ela não tem bloqueio de anúncios nem ferramentas de desenvolvedor, não envia o sinal Global Privacy Control e faz login separadamente: um site em que você está logado no Chromium pede de novo. Páginas abertas mantêm o mecanismo até carregarem outro endereço."
+  },
+  "data": {
+    "label": "Dados de sites do {engine}",
+    "hint": "Os cookies, o armazenamento dos sites e o cache das páginas que o {engine} mostrou, em todos os perfis. Os do Chromium são apagados em Dados e privacidade.",
+    "failed": "Não foi possível apagar. Tente de novo.",
+    "done": "Apagados. Os sites de lá pedem que você entre de novo.",
+    "working": "Apagando…",
+    "delete": "Apagar…"
+  }
+}

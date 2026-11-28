@@ -1,0 +1,29 @@
+{
+  "profile": {
+    "label": "Perfil",
+    "hint": "Cada perfil tem suas próprias extensões, com seus próprios dados. Tudo abaixo se refere ao perfil escolhido aqui."
+  },
+  "list": {
+    "label": "Suas extensões",
+    "label_of": "Extensões de {profile}",
+    "hint": "A chave coloca uma extensão na barra lateral, acima das suas abas. O “Fixar” do próprio Chromium na página de extensões também funciona.",
+    "hint_of": "A chave coloca uma extensão na barra lateral, acima das suas abas, nos espaços de {profile}. O “Fixar” do próprio Chromium na página de extensões também funciona.",
+    "empty": "Nenhuma extensão instalada ainda.",
+    "empty_of": "Nenhuma extensão instalada em {profile} ainda.",
+    "in_sidebar": "{extension} na barra lateral"
+  },
+  "elsewhere": {
+    "label": "Nos seus outros perfis",
+    "hint": "Não instalada em {profile}. Uma extensão é instalada perfil por perfil: “Adicionar” abre a página dela na Chrome Web Store, em uma aba que roda em {profile}, onde você confirma.",
+    "in": "Em {profiles}",
+    "add": "Adicionar a {profile}",
+    "not_from_store": "Não é da loja"
+  },
+  "manage": {
+    "label": "Instalar e gerenciar",
+    "hint_of": "Instalar, remover, desativar e o acesso a sites ficam nas páginas do Chromium. Elas abrem em uma aba que roda em {profile}.",
+    "hint_shared": "Remover, desativar e o acesso a sites ficam na página de extensões do Chromium. Todos os seus espaços usam o perfil principal, então compartilham estas extensões.",
+    "hint": "Remover, desativar e o acesso a sites ficam na página de extensões do Chromium.",
+    "button": "Gerenciar extensões"
+  }
+}

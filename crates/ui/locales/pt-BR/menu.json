@@ -1,0 +1,94 @@
+{
+  "app": {
+    "about": "Sobre o Magnetite",
+    "settings": "Configurações…",
+    "services": "Serviços",
+    "hide": "Ocultar o Magnetite",
+    "hide_others": "Ocultar os outros",
+    "show_all": "Mostrar tudo",
+    "quit": "Sair do Magnetite"
+  },
+  "file": {
+    "title": "Arquivo",
+    "new_tab": "Nova aba",
+    "new_window": "Nova janela",
+    "new_space": "Novo espaço…",
+    "private_space": "Espaço privado",
+    "hide_private_space": "Ocultar espaço privado",
+    "close_private_space": "Fechar espaço privado",
+    "new_split": "Nova tela dividida…",
+    "new_mini": "Nova minijanela",
+    "open_location": "Abrir endereço…",
+    "screenshot": "Capturar tela…",
+    "print": "Imprimir…",
+    "close_tab": "Fechar aba",
+    "close_window": "Fechar janela"
+  },
+  "edit": {
+    "title": "Editar",
+    "undo": "Desfazer",
+    "redo": "Refazer",
+    "cut": "Recortar",
+    "copy": "Copiar",
+    "paste": "Colar",
+    "paste_match_style": "Colar sem formatação",
+    "delete": "Excluir",
+    "select_all": "Selecionar tudo",
+    "copy_link": "Copiar link",
+    "find": "Localizar…",
+    "find_next": "Localizar próxima",
+    "find_previous": "Localizar anterior"
+  },
+  "view": {
+    "title": "Exibir",
+    "toggle_sidebar": "Mostrar ou ocultar a barra lateral",
+    "toggle_web_panel": "Mostrar ou ocultar o painel web",
+    "reload": "Recarregar página",
+    "reload_without_cache": "Recarregar sem cache",
+    "zoom_in": "Aumentar zoom",
+    "zoom_out": "Diminuir zoom",
+    "actual_size": "Tamanho real",
+    "developer_tools": "Ferramentas de desenvolvedor",
+    "console": "Console",
+    "pick_element": "Selecionar um elemento",
+    "network": "Rede",
+    "reset_page": "Redefinir página"
+  },
+  "history": {
+    "title": "Histórico",
+    "back": "Voltar",
+    "forward": "Avançar",
+    "show_history": "Mostrar histórico",
+    "reopen_closed_tab": "Reabrir aba fechada"
+  },
+  "tabs": {
+    "title": "Abas",
+    "next_tab": "Próxima aba",
+    "previous_tab": "Aba anterior",
+    "toggle_pin": "Fixar ou desafixar aba",
+    "site_controls": "Controles do site…"
+  },
+  "spaces": {
+    "title": "Espaços",
+    "next_space": "Próximo espaço",
+    "previous_space": "Espaço anterior",
+    "show_all": "Mostrar todos os espaços…"
+  },
+  "extensions": {
+    "title": "Extensões",
+    "none": "Nenhuma extensão instalada",
+    "show_in_sidebar": "Mostrar na barra lateral",
+    "manage": "Gerenciar extensões…",
+    "store": "Chrome Web Store…"
+  },
+  "window": {
+    "title": "Janela",
+    "minimize": "Minimizar",
+    "zoom": "Zoom",
+    "bring_all_to_front": "Trazer tudo para a frente",
+    "downloads": "Downloads"
+  },
+  "help": {
+    "title": "Ajuda"
+  }
+}

@@ -22,6 +22,16 @@ pub(crate) enum Glyph {
     /// A frame cut in two halves: "open in split view", beside a peek.
     #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     Split,
+    /// The window's buttons (`caption.rs`), as Windows draws them: drawn
+    /// here, as its icon font does not always reach the window.
+    #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+    WindowMinimize,
+    #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+    WindowMaximize,
+    #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+    WindowRestore,
+    #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+    WindowClose,
 }
 
 type Point = (f32, f32);
@@ -38,6 +48,15 @@ impl Glyph {
                 vec![(6.0, 6.0), (18.0, 18.0)],
             ],
             Self::Check => vec![vec![(20.0, 6.0), (9.0, 17.0), (4.0, 12.0)]],
+            // Drawn 10 points wide: each 2.4 units is a point, and the lines
+            // run through the middle of a pixel's row or column.
+            Self::WindowMinimize => vec![vec![(1.2, 13.2), (22.8, 13.2)]],
+            Self::WindowMaximize => vec![vec![(1.2, 1.2), (22.8, 1.2), (22.8, 22.8), (1.2, 22.8), (1.2, 1.2)]],
+            Self::WindowRestore => vec![
+                vec![(1.2, 6.0), (18.0, 6.0), (18.0, 22.8), (1.2, 22.8), (1.2, 6.0)],
+                vec![(6.0, 6.0), (6.0, 1.2), (22.8, 1.2), (22.8, 18.0), (18.0, 18.0)],
+            ],
+            Self::WindowClose => vec![vec![(1.2, 1.2), (22.8, 22.8)], vec![(22.8, 1.2), (1.2, 22.8)]],
             Self::Expand => vec![
                 vec![(4.0, 10.0), (4.0, 4.0), (10.0, 4.0)],
                 vec![(4.0, 4.0), (10.0, 10.0)],

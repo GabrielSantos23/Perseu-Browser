@@ -1,44 +1,54 @@
-// Monochrome space glyphs (Lucide line icons), tinted with the space colour.
+// Monochrome space glyphs (Solar Linear icons), tinted with the space colour.
 // Imported icon names (and a few emoji) map onto this set; the names are
 // stored with spaces, so keep them when changing an icon. `IconPicker` picks
 // one for a space or folder. A space can show a picture of the user's own
 // instead (`SpaceIcon`).
-import * as L from "lucide-react";
-import type { LucideIcon, LucideProps } from "lucide-react";
+import type { ComponentType } from "react";
+import type { IconProps } from "@solar-icons/react";
+import * as S from "@solar-icons/react/linear";
 import { iconUrl } from "./backgrounds";
 import { pageZoom } from "./bridge";
 import { useDismiss } from "./dismiss";
 import { t } from "./i18n";
 
+/** Solar has no plain triangle: one drawn on its grid (24 viewBox, 1.5 stroke, round joins). */
+function TriangleIcon({ size, ...p }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" aria-hidden="true" {...p}>
+      <path d="M12 4.5 20.5 19h-17z" />
+    </svg>
+  );
+}
+
 const ICONS = {
-  bolt: L.Zap,
-  home: L.House,
-  briefcase: L.Briefcase,
-  book: L.BookOpen,
-  code: L.Code,
-  globe: L.Globe,
-  heart: L.Heart,
-  star: L.Star,
-  music: L.Music,
-  cart: L.ShoppingCart,
-  camera: L.Camera,
-  flask: L.FlaskConical,
-  leaf: L.Leaf,
-  flame: L.Flame,
-  chat: L.MessageSquare,
-  wrench: L.Wrench,
-  compass: L.Compass,
-  folder: L.Folder,
-  plane: L.Plane,
-  gamepad: L.Gamepad2,
-  shield: L.Shield,
-  medical: L.ShieldPlus,
-  github: L.GitBranch,
-  diamond: L.Diamond,
-  circle: L.Circle,
-  square: L.Square,
-  triangle: L.Triangle,
-} satisfies Record<string, LucideIcon>;
+  bolt: S.BoltIcon,
+  home: S.HomeIcon,
+  briefcase: S.CaseIcon,
+  book: S.BookIcon,
+  code: S.CodeIcon,
+  globe: S.GlobeIcon,
+  heart: S.HeartIcon,
+  star: S.StarIcon,
+  music: S.MusicNoteIcon,
+  cart: S.CartIcon,
+  camera: S.CameraIcon,
+  flask: S.FlaskIcon,
+  leaf: S.LeafIcon,
+  flame: S.FireIcon,
+  chat: S.ChatRoundIcon,
+  wrench: S.WrenchIcon,
+  compass: S.CompassIcon,
+  folder: S.FolderIcon,
+  plane: S.AirplaneIcon,
+  gamepad: S.GamepadIcon,
+  shield: S.ShieldIcon,
+  medical: S.ShieldPlusIcon,
+  github: S.GitBranchIcon,
+  diamond: S.DiamondIcon,
+  circle: S.CircleIcon,
+  square: S.StopIcon,
+  triangle: TriangleIcon,
+} satisfies Record<string, ComponentType<IconProps>>;
 
 /** A glyph's name, as stored with spaces and folders; `sidebar.glyphs.<name>` is what it shows as. */
 export type GlyphName = keyof typeof ICONS;
@@ -65,9 +75,9 @@ export function glyphFor(icon?: string): string | null {
   return own(NAME_ALIASES, lower) ?? (own(ICONS, lower) ? lower : (own(EMOJI_TO_GLYPH, icon) ?? null));
 }
 
-export function Glyph({ name, size = 14, ...rest }: { name: string; size?: number } & LucideProps) {
-  const Icon = own(ICONS, name) ?? L.Circle;
-  return <Icon size={size} strokeWidth={1.75} {...rest} />;
+export function Glyph({ name, size = 14, ...rest }: { name: string; size?: number } & IconProps) {
+  const Icon = own(ICONS, name) ?? S.CircleIcon;
+  return <Icon size={size} {...rest} />;
 }
 
 /** A space's icon: glyph when known, otherwise its initial. Always one colour. */

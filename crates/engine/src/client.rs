@@ -223,14 +223,6 @@ wrap_display_handler! {
             _type: CursorType,
             _custom_cursor_info: Option<&CursorInfo>,
         ) -> ::std::os::raw::c_int {
-            #[cfg(target_os = "macos")]
-            if let Some(host) = browser.and_then(|b| b.host()) {
-                // SAFETY: the view of a browser that is alive in this
-                // callback, and the `NSCursor` CEF reports with it; CEF
-                // holds both until the callback returns.
-                unsafe { crate::mac::show_cursor_without_focus(host.window_handle(), cursor) };
-            }
-            #[cfg(not(target_os = "macos"))]
             let _ = (browser, cursor);
             0
         }
@@ -392,8 +384,19 @@ wrap_focus_handler! {
                 .content_id_for(browser.as_deref())
                 .or_else(|| engine.devtools_owner(browser.as_deref()));
             if let Some(id) = page {
-                // A click into a page closes an open palette.
-                engine.blur_overlay();
+                // A click into a page closes an open palette. Only a click:
+                // on Windows a page may also take focus with no click (#3).
+                // A click holds its button while focus moves, as in
+                // `on_window_activation_changed`; the press itself is not
+                // in the queue yet then.
+                #[cfg(target_os = "windows")]
+                let clicked = crate::win::mouse_button_down();
+                #[cfg(not(target_os = "windows"))]
+                let clicked = true;
+                crate::trace(&format!("page {id:?} got focus: clicked {clicked}"));
+                if clicked {
+                    engine.blur_overlay();
+                }
                 // The window of the page the user turns to is the current one.
                 let home = engine.lock().home_of(id);
                 engine.enter(home);
@@ -755,15 +758,8 @@ wrap_command_handler! {
     }
 }
 
-/// The cursor CEF hands along; its type differs per OS.
-#[cfg(target_os = "macos")]
-type OsCursor = *mut u8;
-#[cfg(not(target_os = "macos"))]
 type OsCursor = CursorHandle;
 
-/// The native key event CEF hands along (unused); its type differs per OS.
-#[cfg(target_os = "macos")]
-type OsKeyEvent<'a> = *mut u8;
 #[cfg(target_os = "linux")]
 type OsKeyEvent<'a> = Option<&'a mut sys::XEvent>;
 #[cfg(target_os = "windows")]
@@ -783,7 +779,6 @@ wrap_keyboard_handler! {
             _os_event: OsKeyEvent<'_>,
             is_keyboard_shortcut: Option<&mut ::std::os::raw::c_int>,
         ) -> ::std::os::raw::c_int {
-            #[cfg(not(target_os = "macos"))]
             if let Some(event) = event {
                 keys::note_modifiers(event);
             }
@@ -794,9 +789,10 @@ wrap_keyboard_handler! {
             // The floating sidebar is an overlay window; the other overlays
             // (the command bar, the capture tool) keep their keys.
             let floating = self.kind == Kind::Overlay
-                && engine.float_sidebar_browser().is_some_and(|float| {
-                    browser.as_deref().is_some_and(|b| b.identifier() == float.identifier())
-                });
+                && [engine.float_sidebar_browser(), engine.float_top_bar_browser()]
+                    .into_iter()
+                    .flatten()
+                    .any(|float| browser.as_deref().is_some_and(|b| b.identifier() == float.identifier()));
             if matches!(self.kind, Kind::Sidebar | Kind::TopBar) || floating {
                 let Some(shortcut) = event.and_then(keys::any_shortcut) else { return 0 };
                 engine.emit(EngineEvent::Shortcut { from: None, shortcut });
@@ -1123,6 +1119,12 @@ wrap_drag_handler! {
             // draggable area (`apply_drag_regions`).
             let id = browser.as_ref().map(|b| b.identifier());
             if id.is_some() && engine.dev_bar_browser().map(|b| b.identifier()) == id {
+                return;
+            }
+            // Nor do the floating sidebar and top bar: windows of their own,
+            // they drag the frame by `drag_frame`.
+            let floating = [engine.float_sidebar_browser(), engine.float_top_bar_browser()];
+            if id.is_some() && floating.iter().flatten().any(|b| Some(b.identifier()) == id) {
                 return;
             }
             // The window whose sidebar or top bar this is, current or not.

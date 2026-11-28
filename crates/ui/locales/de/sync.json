@@ -29,8 +29,6 @@
   },
   "server": {
     "label": "Server",
-    "own_hint": "Dein eigener magnetite-sync-Server. Wie du einen betreibst, steht auf github.com/magnetite-browser/magnetite-sync.",
-    "public_hint": "Kostenlos nutzbar, betrieben von StackForge auf Servern in Deutschland. Für eine neue Kette brauchst du kein Konto.",
     "own": "Eigener Server",
     "address": "Adresse deines Servers"
   },
@@ -54,6 +52,5 @@
     "join": "Beitreten"
   },
   "zero_knowledge": "Zero-Knowledge: Der Server sieht ausschließlich einen anonymen Schlüssel und verschlüsselte Daten, die auf feste Größen aufgefüllt sind. Keine E-Mail-Adresse, kein Passwort, keine Gerätenamen, keine Inhalte.",
-  "kept_own": "Wie lange eine ungenutzte Kette aufbewahrt wird, entscheidet der Betreiber des Servers.",
-  "kept_public": "Ketten, die 400 Tage lang niemand nutzt, werden gelöscht."
+  "kept_own": "Wie lange eine ungenutzte Kette aufbewahrt wird, entscheidet der Betreiber des Servers."
 }

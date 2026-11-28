@@ -6,9 +6,11 @@ lets a finished one be opened, dragged out or handled from its menu.
 
 ## The list
 
-The list takes the place of the sidebar. It opens from the footer button
-for bookmarks, the history, downloads and the archive (its menu, or a click
-while a download runs; `archive.md`) and with the command "Open downloads".
+A click on the footer's downloads button opens the list in a panel above
+it, with Clear at its top and "All downloads" with its keys at its foot
+(the page, `magnetite://ui/downloads`); Esc, a click outside or a click on
+the button closes it. The list also takes the place of the sidebar: from
+Downloads in the space menu and with the command "Open downloads".
 It is grouped by day, newest first. "All downloads…" stays
 above it and opens the same entries as a page (`magnetite://ui/downloads`)
 with a search by file name; its rows do all that the sidebar's rows do.

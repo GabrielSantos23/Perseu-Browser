@@ -93,7 +93,7 @@ pub struct Settings {
     /// Several windows on one sidebar (New Window, ⌘N; `state/windows.rs`).
     /// Off unless turned on: it is new, and untested on macOS and Windows.
     pub several_windows: bool,
-    /// With several windows, the private space opens in a window of its
+    /// The private space opens in a window of its
     /// own rather than in the sidebar of the window it is opened from
     /// (`state/private.rs`). This device's own choice, never synced.
     pub private_window: bool,
@@ -167,6 +167,9 @@ pub struct Settings {
     /// Which sites the system's own web engine shows instead of Chromium.
     /// Not synced: only some systems have such an engine.
     pub system_engine: SystemEngine,
+    /// Ask, the AI chat redirect, and where the command menu opens
+    /// (`Assistant`). This device's own choice, never synced.
+    pub assistant: Assistant,
 }
 
 /// The services known to play protected video only in a browser build that
@@ -416,6 +419,13 @@ pub struct Appearance {
     /// Navigation, the address and the window buttons in a bar across the
     /// top of the window, not at the top of the sidebar.
     pub top_bar: bool,
+    /// The top bar hides until the pointer reaches the window's top edge
+    /// (Windows: `win::set_top_zone`).
+    pub top_bar_auto_hide: bool,
+    /// How the top bar is arranged while it is on: the classic single bar,
+    /// a strip of tabs with a row of controls below it, or one compact row
+    /// with the tabs in line. The last two have no sidebar.
+    pub top_bar_style: TopBarStyle,
     /// The side of the window the sidebar is docked on. The right counts
     /// only with the top bar (`docked_side`): without it the window's
     /// buttons would lie over the pages.
@@ -465,6 +475,8 @@ impl Default for Appearance {
             density: Density::Comfortable,
             sidebar_width: 264,
             top_bar: false,
+            top_bar_auto_hide: false,
+            top_bar_style: TopBarStyle::Classic,
             sidebar_side: magnetite_engine::SidebarSide::Left,
             extension_bar: false,
             page_frame: magnetite_engine::PageFrame::Always,
@@ -530,6 +542,23 @@ pub enum Density {
     Spacious,
 }
 
+/// How the top bar is arranged while it is on (`top_bar_style`).
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum TopBarStyle {
+    /// Navigation, the address and the window buttons in one bar; the
+    /// sidebar stays beside the pages.
+    #[default]
+    Classic,
+    /// A strip of tabs across the top, with the navigation, the address and
+    /// the actions in a row below it. No sidebar.
+    Tabs,
+    /// One row: navigation, the address and the tabs in line. No sidebar;
+    /// hovering the address shows it in full, and a row with the page's
+    /// title and the actions below it.
+    Compact,
+}
+
 /// The order `Ctrl+Tab` and `Ctrl+Shift+Tab` go through the tabs in.
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
@@ -539,6 +568,185 @@ pub enum TabOrder {
     Recent,
     /// As the sidebar lists them.
     Sidebar,
+}
+
+/// What the command menu asks about first: the web, or the user's AI
+/// provider (Settings → Assistant).
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Channel {
+    /// Search the web and open addresses, as always.
+    #[default]
+    Search,
+    /// Ask the preferred AI provider: what is typed goes to its chat.
+    Ask,
+}
+
+/// Where the new-tab key (`Ctrl+T`) opens the command menu (Settings →
+/// Assistant).
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum MenuPlace {
+    /// In a floating window centred over the page area.
+    #[default]
+    Centered,
+    /// In the page input, the top bar's address row. Counts only while the
+    /// top bar shows the address (the sidebar layout has none); otherwise
+    /// the menu opens centred.
+    PageInput,
+}
+
+/// One AI provider the command menu's Ask opens the chat of: the chat
+/// address with `%s` for the question. Magnetite opens the provider's page
+/// with the question typed in; it talks to no model itself.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AiProvider {
+    /// The provider's id, stable while the entry lives (`preferred` names one).
+    pub id: String,
+    /// The name the chip and Settings show ("ChatGPT").
+    pub name: String,
+    /// The model's name as the chip shows it ("GPT-5.1"), `None` without
+    /// one. A label only: the page decides what model answers.
+    pub model: Option<String>,
+    /// The chat address with `%s` where the question goes.
+    pub template: String,
+}
+
+/// The most AI providers kept.
+const MAX_AI_PROVIDERS: usize = 12;
+
+/// The AI providers a new installation starts with, in menu order.
+fn builtin_ai_providers() -> Vec<AiProvider> {
+    [
+        ("chatgpt", "ChatGPT", Some("ChatGPT"), "https://chatgpt.com/?q=%s"),
+        ("claude", "Claude", Some("Claude"), "https://claude.ai/new?q=%s"),
+        (
+            "gemini",
+            "Gemini",
+            Some("Gemini"),
+            "https://www.google.com/search?q=%s&udm=50",
+        ),
+        (
+            "perplexity",
+            "Perplexity",
+            Some("Sonar"),
+            "https://www.perplexity.ai/search?q=%s",
+        ),
+        ("grok", "Grok", Some("Grok"), "https://grok.com/?q=%s"),
+        (
+            "mistral",
+            "Mistral",
+            Some("Le Chat"),
+            "https://chat.mistral.ai/chat?q=%s",
+        ),
+    ]
+    .into_iter()
+    .map(|(id, name, model, template)| AiProvider {
+        id: id.into(),
+        name: name.into(),
+        model: model.map(Into::into),
+        template: template.into(),
+    })
+    .collect()
+}
+
+/// Ask and the command menu (Settings → Assistant). This device's own
+/// choice, never synced.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(default)]
+pub struct Assistant {
+    /// The channel the command menu starts in.
+    pub channel: Channel,
+    /// Where the new-tab key opens the command menu.
+    pub opens: MenuPlace,
+    /// The provider Ask uses, by id.
+    pub preferred: String,
+    /// The providers, the built-ins first and the user's own after them.
+    pub providers: Vec<AiProvider>,
+}
+
+impl Default for Assistant {
+    fn default() -> Self {
+        Self {
+            channel: Channel::Search,
+            opens: MenuPlace::Centered,
+            preferred: "chatgpt".into(),
+            providers: builtin_ai_providers(),
+        }
+    }
+}
+
+impl Assistant {
+    /// This assistant as Magnetite keeps it: the built-in providers are
+    /// always there and first (in their order), the user's own after them
+    /// (an id once, a usable chat address each, a name, at most
+    /// `MAX_AI_PROVIDERS`), and `preferred` naming one of them.
+    fn sanitised(mut self) -> Self {
+        let mut own: Vec<AiProvider> = Vec::new();
+        for mut provider in std::mem::take(&mut self.providers) {
+            provider.id = provider.id.trim().to_lowercase();
+            provider.name = provider.name.trim().chars().take(60).collect();
+            if let Some(model) = &mut provider.model {
+                let model = model.trim().chars().take(60).collect::<String>();
+                provider.model = (!model.is_empty()).then_some(model);
+            }
+            provider.template = provider.template.trim().to_string();
+            if provider.id.is_empty()
+                || provider.name.is_empty()
+                || !usable_search(&provider.template)
+                || own.iter().any(|p| p.id == provider.id)
+                || own.len() >= MAX_AI_PROVIDERS
+            {
+                continue;
+            }
+            own.push(provider);
+        }
+        // A built-in the user's list no longer has comes back: ask keeps
+        // working after a patch lost one by accident. The built-ins keep
+        // their order, and a sent one with the same id takes its place.
+        let mut providers: Vec<AiProvider> = Vec::new();
+        for builtin in builtin_ai_providers() {
+            if let Some(at) = own.iter().position(|p| p.id == builtin.id) {
+                providers.push(own.remove(at));
+            } else {
+                providers.push(builtin);
+            }
+        }
+        for provider in own {
+            if providers.len() < MAX_AI_PROVIDERS {
+                providers.push(provider);
+            }
+        }
+        let preferred = self.preferred.trim().to_lowercase();
+        self.preferred = if providers.iter().any(|p| p.id == preferred) {
+            preferred
+        } else {
+            providers
+                .first()
+                .map(|p| p.id.clone())
+                .unwrap_or_else(|| "chatgpt".into())
+        };
+        self.providers = providers;
+        self
+    }
+
+    /// The provider Ask uses: the preferred one, or the first.
+    pub fn provider(&self) -> Option<&AiProvider> {
+        self.providers
+            .iter()
+            .find(|p| p.id == self.preferred)
+            .or_else(|| self.providers.first())
+    }
+
+    /// The chat address of the preferred provider with `query` in it, or
+    /// `None` without a usable provider.
+    pub fn chat_url(&self, query: &str) -> Option<String> {
+        let provider = self.provider()?;
+        if !usable_search(&provider.template) {
+            return None;
+        }
+        Some(provider.template.replacen("%s", &magnetite_core::search::urlencode(query), 1))
+    }
 }
 
 /// What a link a page opens in a new tab does (Settings → Links). A value
@@ -820,6 +1028,7 @@ impl Settings {
         self.shortcut_sites = site_names(&self.shortcut_sites);
         self.developer = self.developer.sanitised();
         self.system_engine = self.system_engine.sanitised();
+        self.assistant = self.assistant.sanitised();
         if !usable_search(&self.search_template) {
             self.search_template = defaults.search_template;
         }
@@ -975,7 +1184,7 @@ impl Default for Settings {
             appearance: Appearance::default(),
             auto_pip: true,
             several_windows: false,
-            private_window: false,
+            private_window: true,
             strip_trackers: true,
             panel_autoclose: false,
             load_pinned_at_start: false,
@@ -999,6 +1208,7 @@ impl Default for Settings {
             adblock: AdblockSettings::default(),
             developer: crate::dev::DeveloperSettings::default(),
             system_engine: SystemEngine::default(),
+            assistant: Assistant::default(),
         }
     }
 }
@@ -1558,5 +1768,59 @@ mod tests {
         assert_eq!(look.empty_image, Some(7));
         assert_eq!(look.sidebar_image, None);
         assert_eq!(look.sidebar_effect, SidebarEffect::None);
+    }
+
+    /// A provider the Settings page sent, usable or not.
+    fn provider(id: &str, template: &str) -> AiProvider {
+        AiProvider {
+            id: id.into(),
+            name: id.to_uppercase(),
+            model: None,
+            template: template.into(),
+        }
+    }
+
+    #[test]
+    fn the_assistant_keeps_its_builtins_first_and_a_known_preferred() {
+        let checked = Assistant {
+            preferred: "claude".into(),
+            providers: vec![
+                provider("claude", "https://claude.ai/new?q=%s"),
+                provider("zz", "https://example.com/chat?q=%s"),
+            ],
+            ..Assistant::default()
+        }
+        .sanitised();
+        // The built-ins come back ahead of the user's own.
+        assert_eq!(checked.providers.first().unwrap().id, "chatgpt");
+        assert!(checked.providers.iter().any(|p| p.id == "zz"));
+        assert_eq!(checked.preferred, "claude");
+        // Ask builds the chat address of the preferred provider.
+        assert_eq!(
+            checked.chat_url("two words").as_deref(),
+            Some("https://claude.ai/new?q=two+words")
+        );
+    }
+
+    #[test]
+    fn the_assistant_drops_unusable_providers_and_preferred() {
+        let checked = Assistant {
+            preferred: "gone".into(),
+            providers: vec![
+                provider("bad", "http://example.com/?q=%s"),
+                provider("empty", "https://example.com/none"),
+            ],
+            ..Assistant::default()
+        }
+        .sanitised();
+        // Nothing usable was sent: the built-ins remain, preferred the first.
+        assert_eq!(checked.preferred, "chatgpt");
+        assert!(checked.provider().is_some());
+        // A settings patch that names a provider builds its address.
+        let settings = Settings::default();
+        assert_eq!(
+            settings.assistant.chat_url("hi").as_deref(),
+            Some("https://chatgpt.com/?q=hi")
+        );
     }
 }

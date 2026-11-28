@@ -3,10 +3,11 @@
 // its options and taking it out of the sidebar or the top bar. In the top
 // bar a button after the icons lists the extensions without one. All
 // extensions are in the menu bar too.
-import { useEffect, useState } from "react";
-import { SEPARATOR, type MenuItem } from "./ContextMenu";
-import { PuzzleIcon } from "./Icons";
-import { IS_MAC, extensionIcon, send, type ExtensionInfo, type UiState } from "./bridge";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { type MenuItem } from "./ContextMenu";
+import { ExternalIcon, Pin, PuzzleIcon, SettingsIcon } from "./Icons";
+import { useDismiss } from "./dismiss";
+import { extensionIcon, send, type ExtensionInfo, type UiState } from "./bridge";
 import { t } from "./i18n";
 
 /** Longest wait for a popup before the button takes clicks again (CEF holds
@@ -16,7 +17,7 @@ const OPENING_MS = 5000;
 /** Room per icon in the top row (button plus gap), in points. */
 export const SLOT = 30;
 /** What the rest of the sidebar's row takes: the traffic lights (macOS; elsewhere the left padding), sidebar toggle, back and forward (narrow there, `.hdr .nav`), reload, the gaps around the empty stretch and the right padding. */
-const RESERVED = (IS_MAC ? 86 : 8) + 28 + 2 * 22 + 30 + 10;
+const RESERVED = 8 + 28 + 2 * 22 + 30 + 10;
 
 type OpenMenu = (x: number, y: number, items: MenuItem[]) => void;
 
@@ -42,16 +43,15 @@ export function PinnedExtensions({ state, openMenu, room }: { state: UiState; op
     const fit = Math.max(0, Math.floor((sidebar_width / (text_scale / 100) - RESERVED) / SLOT));
     return pinned.slice(0, fit).map((e) => <ExtensionButton key={e.id} extension={e} openMenu={openMenu} popups={false} />);
   }
-  const unpinned = state.extensions.filter((e) => !pinned.includes(e));
-  const all = pinned.length <= room && unpinned.length === 0;
-  const shown = pinned.slice(0, all ? room : Math.max(0, room - 1));
-  const rest = [...pinned.slice(shown.length), ...unpinned];
+  // The button after the icons lists every extension (`ExtensionsPanel`) and takes one of the places.
+  if (state.extensions.length === 0 || room === 0) return null;
+  const shown = pinned.slice(0, room - 1);
   return (
     <>
       {shown.map((e) => (
         <ExtensionButton key={e.id} extension={e} openMenu={openMenu} popups />
       ))}
-      {rest.length > 0 && room > 0 && <MoreButton rest={rest} />}
+      <MoreButton count={state.extensions.length} />
     </>
   );
 }
@@ -69,9 +69,9 @@ export function ExtensionBar({ state, openMenu }: { state: UiState; openMenu: Op
   // The row's padding (8 each side) and the button come off the width.
   const { sidebar_width, text_scale } = state.settings.appearance;
   const fit = Math.max(0, Math.floor((sidebar_width / (text_scale / 100) - 16 - 28) / SLOT));
-  const rest = [...pinned.slice(fit), ...state.extensions.filter((e) => !pinned.includes(e))];
+  const [open, setOpen] = useState(false);
   return (
-    <div className="flex shrink-0 items-center gap-0.5 px-2 pt-1">
+    <div className="relative flex shrink-0 items-center gap-0.5 px-2 pt-1">
       {pinned.slice(0, fit).map((e) => (
         <ExtensionButton key={e.id} extension={e} openMenu={openMenu} popups={false} />
       ))}
@@ -80,38 +80,110 @@ export function ExtensionBar({ state, openMenu }: { state: UiState; openMenu: Op
         className="ib no-drag"
         title={t("sidebar.extensions.title")}
         aria-label={t("sidebar.extensions.title")}
-        aria-haspopup="menu"
-        onClick={(ev) => {
-          const r = ev.currentTarget.getBoundingClientRect();
-          openMenu(Math.round(r.left), Math.round(r.bottom + 4), moreExtensionsMenu(rest));
-        }}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onMouseDown={(ev) => open && ev.stopPropagation()}
+        onClick={() => setOpen((o) => !o)}
       >
         <PuzzleIcon />
+      </button>
+      {open && (
+        <ExtensionsPopover onClose={() => setOpen(false)}>
+          <ExtensionsPanel state={state} onDone={() => setOpen(false)} />
+        </ExtensionsPopover>
+      )}
+    </div>
+  );
+}
+
+/** The panel in the sidebar, below the extension bar: closes on Esc, a click outside or when the sidebar loses the keyboard. */
+function ExtensionsPopover({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useDismiss(onClose);
+  useEffect(() => {
+    box.current?.focus();
+    const close = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) onClose(); };
+    window.addEventListener("mousedown", close);
+    return () => window.removeEventListener("mousedown", close);
+  }, [onClose]);
+  return <div ref={box} className="ext-pop no-drag" tabIndex={-1}>{children}</div>;
+}
+
+/** The Chrome Web Store, where extensions come from. */
+const STORE = "https://chromewebstore.google.com/";
+
+/**
+ * Every extension of the page's profile: a click on one opens it, its pin
+ * puts it beside the address or takes it away; the gear opens Settings ->
+ * Extensions, the last row the Chrome Web Store. `onDone`: after a pick.
+ */
+export function ExtensionsPanel({ state, onDone }: { state: UiState; onDone: () => void }) {
+  const pinned = new Set(state.pinned_extensions);
+  return (
+    <div className="ext-panel" role="dialog" aria-label={t("sidebar.extensions.title")}>
+      <div className="ext-panel-head">
+        <h2>{t("sidebar.extensions.title")}</h2>
+        <button
+          className="ib"
+          title={t("sidebar.extensions.manage")}
+          aria-label={t("sidebar.extensions.manage")}
+          onClick={() => {
+            onDone();
+            void send({ cmd: "new_tab", url: "magnetite://ui/settings#extensions" });
+          }}
+        >
+          <SettingsIcon />
+        </button>
+      </div>
+      {state.extensions.length === 0 && <p className="ext-panel-empty">{t("sidebar.extensions.empty")}</p>}
+      {state.extensions.map((e) => {
+        const on = pinned.has(e.id);
+        const pinLabel = on ? t("sidebar.extensions.unpin", { name: e.name }) : t("sidebar.extensions.pin", { name: e.name });
+        return (
+          <div key={e.id} className="ext-panel-row">
+            <button
+              className="ext-panel-open"
+              title={e.name}
+              onClick={() => {
+                onDone();
+                void send({ cmd: "open_extension", id: e.id });
+              }}
+            >
+              <ExtensionIcon extension={e} />
+              <span>{e.name}</span>
+            </button>
+            <button className="ib ext-panel-pin" data-on={on || undefined} aria-pressed={on} title={pinLabel} aria-label={pinLabel} onClick={() => void send({ cmd: "pin_extension", id: e.id, pinned: !on })}>
+              <Pin width={15} height={15} />
+            </button>
+          </div>
+        );
+      })}
+      <button
+        className="ext-panel-store"
+        onClick={() => {
+          onDone();
+          void send({ cmd: "new_tab", url: STORE });
+        }}
+      >
+        <span>{t("sidebar.extensions.store")}</span>
+        <ExternalIcon width={14} height={14} />
       </button>
     </div>
   );
 }
 
-/** The menu of the button after the icons: a click on an extension opens it, as its icon would. */
-export function moreExtensionsMenu(rest: ExtensionInfo[]): MenuItem[] {
-  return [
-    ...rest.map((e) => ({ label: e.name, icon: <ExtensionIcon extension={e} />, onClick: () => void send({ cmd: "open_extension", id: e.id }) })),
-    ...(rest.length > 0 ? [SEPARATOR] : []),
-    { label: t("sidebar.extensions.manage"), onClick: () => void send({ cmd: "new_tab", url: "magnetite://ui/settings#extensions" }) },
-  ];
-}
-
-function MoreButton({ rest }: { rest: ExtensionInfo[] }) {
+/** The top bar's button after the icons: every extension, in a window below the bar. */
+function MoreButton({ count }: { count: number }) {
   return (
     <button
       className="ib no-drag"
-      title={t("sidebar.extensions.more")}
-      aria-label={t("sidebar.extensions.more")}
-      aria-haspopup="menu"
+      title={t("sidebar.extensions.title")}
+      aria-label={t("sidebar.extensions.title")}
+      aria-haspopup="dialog"
       onClick={(ev) => {
         const r = ev.currentTarget.getBoundingClientRect();
-        const [x, y] = [Math.round(r.left), Math.round(r.bottom + 4)];
-        send({ cmd: "top_bar_popup", popup: "extensions", id: rest.map((e) => e.id).join(","), x, y, width: 208, height: 8 + 9 + (rest.length + 1) * 28 });
+        // A first guess: the window then fits the panel (`TopBarPopup`).
+        send({ cmd: "top_bar_popup", popup: "extensions", x: Math.round(r.right - 280), y: Math.round(r.bottom + 4), width: 280, height: 44 + count * 36 + 48 });
       }}
     >
       <PuzzleIcon />

@@ -29,12 +29,28 @@ From top to bottom:
 6. A divider with **Clear**, which archives all Today tabs of the space.
 7. The **New Tab** row, then the **Today** tabs. New tabs appear at the top
    (a page's new tab can go below its tab instead, "Tab rows" below).
-8. **Footer**: the button for bookmarks, the history, downloads and the
-   archive (`bookmarks.md`, `history.md`, `downloads.md`, `archive.md`; its menu also opens
-   Settings), one icon
-   per space, and
-   "+" (New Space, Private Space, New Folder, New Smart Folder, New Split,
-   New Tab).
+8. **Footer**: the downloads button on the left (a ring shows the
+   progress; a click opens the list in a panel above it, `downloads.md`)
+   and, in the middle, the current space's icon and name. A click on the
+   space opens the space menu upwards: the spaces with their keys (the
+   current one highlighted), Edit space, New space; New tab, New window,
+   New private space; History, Bookmarks, Downloads, Archive, Extensions,
+   Settings, Send feedback; Quit Magnetite. Up and Down move through it,
+   Return picks, Esc closes. A right click on it opens the space's own menu
+   (`spaces.md`).
+
+A right click on the empty part of the tab list opens the sidebar menu: New
+tab, New folder, New smart folder, New split view; Clear Today tabs (a
+second click confirms), Reopen closed tab; Fold all folders, Hide sidebar.
+What cannot be done now (a folder in the private space, a split without a
+page, nothing to fold, reopen or clear) is shown dimmed.
+
+Resting the pointer on a tab row for a moment (not the tab in front) shows
+its **preview** beside the sidebar: the page as it looked when last in
+front, its title and site; a tab with no picture yet shows title and
+site only. Moving on to the next row swaps it at once; leaving
+the rows, or a click, puts it away. It takes no keyboard and does not open
+while a palette or dialog is open.
 
 If the sidebar's page crashes, Magnetite loads it again and it shows the
 current state; the same holds for the command bar and the notification
@@ -68,6 +84,21 @@ the row turns the icon into a back arrow that takes the page back.
   of memory, such pages are unloaded without waiting, also with "never":
   at the system's warning the half that was off screen the longest, at its
   critical level all of them.
+- **While a page loads again** (the tabs left open, after a restart; a tab
+  that was unloaded), its last picture covers the page area: blurred, under
+  a fine dot pattern with a slow sweep of light (none with reduced motion).
+  The cover goes once the page is done drawing, not only loaded: its
+  document, the pictures in view and its fonts are in, and its height stays
+  the same between two looks (asked every 0.4 seconds after the load ends).
+  It shows at least 1.2 seconds and 15 at most, and takes no clicks or keys
+  of its own. The page coming forward as it loads is put back under it.
+  Then it fades into the page: a sharp picture of the page as it is now
+  comes in over the blur while the dots and the light fade out (at once with
+  reduced motion), and the cover goes, leaving the page that looks the same. A tab without a picture shows its page
+  as it loads. The pictures are taken while a tab is in front (once a
+  minute, and when the pointer rests on a tab row), one per tab, in the data
+  folder (`tab-shots`); never for the private space, and a tab's picture
+  goes with the tab. The tab previews beside the sidebar use them too.
 - While no page is on screen (every tab closed, or a new space), the page
   area shows the logo and "Press ⌘T to open a tab", or the picture chosen
   for the space's empty window (`spaces.md`, "Look").
@@ -278,8 +309,8 @@ Code: `crates/engine/src/tabshare.rs`, `tabshare_hook.js`;
 
 ## Folders
 
-- Folders live in Pinned. "+" → New Folder, the space menu and the command
-  bar create one named "Untitled" at the top of Pinned.
+- Folders live in Pinned. New folder in the sidebar menu, the space menu
+  and the command bar create one named "Untitled" at the top of Pinned.
 - A click collapses or expands a folder; collapsed, it shows its number of
   tabs. The sidebar page keeps this on the device, not in `state.json`.
 - Double-click or the context menu renames a folder; "Change icon…" picks
@@ -342,6 +373,15 @@ switches at once, without a restart.
   windows just below the bar.
 - The sidebar keeps the rest: favorites, tabs, the footer. Hidden (`Cmd+S`),
   it still slides out over the pages, below the bar.
+- **Hide the top bar** (Settings → Appearance): the bar comes out when the
+  pointer reaches the window's top and pushes the pages down while it is
+  out; they never lie under it. It comes out beside the docked sidebar, over
+  the pages only. With the sidebar hidden too, it spans the window and the
+  sliding sidebar starts below it, so the two never overlap.
+- The extensions button after the pinned icons opens the list of every
+  extension (`extensions.md`): a click opens one, its pin puts it beside the
+  address or takes it away; the gear opens Settings → Extensions, the last
+  row the Chrome Web Store.
 - Layout → **Top bar, sidebar right** docks the sidebar at the right of the
   window, below the bar. The pages, the edge that slides out the hidden
   sidebar and web panels (`web-panels.md`) move with it. Only with the top

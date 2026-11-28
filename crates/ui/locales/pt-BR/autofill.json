@@ -1,0 +1,25 @@
+{
+  "profile": {
+    "label": "Perfil",
+    "hint": "Cada perfil guarda suas próprias senhas, endereços e cartões. Os botões abaixo abrem os do perfil escolhido aqui; as chaves valem para todos."
+  },
+  "passwords": {
+    "title": "Senhas",
+    "offer": "Oferecer para salvar senhas",
+    "offer_hint": "Depois que você entra em um site, o Magnetite pergunta se deve guardar a senha e a preenche na próxima vez. As senhas salvas ficam neste computador, fora da sincronização.",
+    "manage": "Senhas salvas…",
+    "test_key": "Esta execução usa a chave de teste do Chromium (--mock-keychain): o que ela salva não é protegido pelo seu chaveiro.",
+    "breach": "Avisar sobre senhas vazadas",
+    "breach_hint": "Enquanto isto estiver ativado, o Chromium pergunta a um serviço do Google, a cada login, se a senha apareceu em um vazamento conhecido. Ele envia um fragmento criptografado, não a senha."
+  },
+  "forms": {
+    "title": "Formulários",
+    "addresses": "Salvar e preencher endereços",
+    "addresses_hint": "Nomes, endereços, telefones e e-mails para formulários. O Magnetite pergunta antes de salvar um.",
+    "addresses_manage": "Endereços salvos…",
+    "cards": "Salvar e preencher cartões de pagamento",
+    "cards_hint": "Dados de cartão para formulários de pagamento, guardados neste computador. O Magnetite pergunta antes de salvar um.",
+    "cards_manage": "Cartões salvos…"
+  },
+  "footer": "As listas são páginas do próprio Chromium; elas abrem sobre esta. A extensão de um gerenciador de senhas como o Bitwarden funciona junto com tudo isso, ou no lugar."
+}

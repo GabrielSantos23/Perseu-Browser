@@ -1,15 +1,17 @@
-// Site panel: identity and connection, quick tools for the page (capture,
-// share, developer tools), then this site's permissions, zoom, ad blocking
-// and sound.
+// Site panel: four tools for the page (copy link, bookmark, capture, developer
+// tools), the extensions of the page's profile, then this site's zoom and
+// sound, with its permissions and the rest behind "Show all"; at the foot the
+// connection and a "…" list (copy address, clear cookies, reset permissions,
+// all site settings).
 // Opens under the address row; Esc or a click outside closes it.
 import { useEffect, useRef, useState } from "react";
 import { useDismiss } from "./dismiss";
 import { Favicon } from "./Favicon";
-import { BracesIcon, CaptureIcon, CodeIcon, Minus, Plus, ShareIcon, Speaker, SpeakerOff } from "./Icons";
+import { BookmarkIcon, BracesIcon, CaptureIcon, CodeIcon, Dots, LinkIcon, LockAlert, LockIcon, Minus, Plus, Speaker, SpeakerOff } from "./Icons";
 import { rich, t } from "./i18n";
 import { Switch } from "./settings/fields";
-import { keysHint, keysLabel } from "./settings/shortcutKeys";
-import { findTabInSpace, hostOf, IS_MAC, onSiteDataCleared, screenPoint, send, ZOOM_STEPS, type ClearReport, type PermissionKind, type PermissionRow, type PermissionValue, type Reply, type TabItem, type TabRuntime, type UiState } from "./bridge";
+import { keysHint } from "./settings/shortcutKeys";
+import { extensionIcon, findTabInSpace, hostOf, onSiteDataCleared, send, ZOOM_STEPS, type ClearReport, type PermissionKind, type PermissionRow, type PermissionValue, type Reply, type TabItem, type TabRuntime, type UiState } from "./bridge";
 
 const PERMISSION_LABEL: Record<PermissionKind, string> = {
   camera: t("page.site_panel.permissions.kinds.camera"),
@@ -106,6 +108,15 @@ function SystemEngine({ url }: { url: string }) {
 /** Pop-ups have no "ask" state in Chromium. */
 const CHOICES = (kind: PermissionKind): PermissionValue[] => (kind === "popups" ? ["allow", "block"] : ["allow", "ask", "block"]);
 
+/** What a permission is when the site was never asked: Chromium asks, and blocks pop-ups. */
+const DEFAULT_VALUE = (kind: PermissionKind): PermissionValue => (kind === "popups" ? "block" : "ask");
+
+/** Every permission this site was given goes back to what a site starts with. */
+async function resetPermissions() {
+  const r = await send({ cmd: "site_permissions" });
+  await Promise.all((r.rows ?? []).map((row) => send({ cmd: "set_permission", origin: row.origin, kind: row.kind, value: DEFAULT_VALUE(row.kind) })));
+}
+
 function Permissions({ pageHost }: { pageHost: string }) {
   const [rows, setRows] = useState<PermissionRow[] | null>(null);
   useEffect(() => {
@@ -147,7 +158,7 @@ function Permissions({ pageHost }: { pageHost: string }) {
  * each part. `noSite`: the page has no network origin (a local file, a
  * built-in page), so there is nothing to clear.
  */
-function ClearData({ profileName, noSite }: { profileName: string | null; noSite: boolean }) {
+function ClearData({ profileName, noSite, asked = false, onDone }: { profileName: string | null; noSite: boolean; asked?: boolean; onDone?: () => void }) {
   const [step, setStep] = useState<"idle" | "confirm" | "working">("idle");
   const [scope, setScope] = useState<{ domain: string; origins: string[] } | null>(null);
   const [report, setReport] = useState<ClearReport | null>(null);
@@ -171,6 +182,11 @@ function ClearData({ profileName, noSite }: { profileName: string | null; noSite
       setStep("confirm");
     }
   };
+  // Started from the "…" list: ask at once, no button of its own.
+  useEffect(() => {
+    if (asked) void ask();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   if (step === "confirm" && scope?.domain) {
     return (
       <div className="confirm">
@@ -178,7 +194,7 @@ function ClearData({ profileName, noSite }: { profileName: string | null; noSite
         <ul>{scope.origins.map((o) => <li key={o}>{hostOf(o)}</li>)}</ul>
         <p className="text-[var(--muted)]">{t("page.site_panel.clear_data.signed_out")}</p>
         <div className="flex justify-end gap-2">
-          <button className="btn" onClick={() => setStep("idle")}>{t("common.cancel")}</button>
+          <button className="btn" onClick={() => { setStep("idle"); onDone?.(); }}>{t("common.cancel")}</button>
           <button className="btn" data-danger onClick={() => clear(scope.domain)}>{t("page.site_panel.clear_data.clear")}</button>
         </div>
       </div>
@@ -187,9 +203,11 @@ function ClearData({ profileName, noSite }: { profileName: string | null; noSite
   const failed = report && !report.moved && (report.cookies === null || report.failed_origins.length > 0);
   return (
     <>
-      <button className="panel-row w-full" disabled={noSite || step === "working"} onClick={() => ask()}>
-        <span className="flex-1 text-left">{step === "working" ? t("page.site_panel.clear_data.working") : t("page.site_panel.clear_data.button")}</span>
-      </button>
+      {(!asked || step === "working") && (
+        <button className="panel-row w-full" disabled={noSite || step === "working"} onClick={() => ask()}>
+          <span className="flex-1 text-left">{step === "working" ? t("page.site_panel.clear_data.working") : t("page.site_panel.clear_data.button")}</span>
+        </button>
+      )}
       {(noSite || empty) && <div className="panel-note">{t("page.site_panel.clear_data.nothing")}</div>}
       {report?.moved && (
         <div className="panel-note" role="status" style={{ color: "var(--warn)" }}>
@@ -272,54 +290,60 @@ export function SitePanel({ state, item, rt, onClose, inWindow = false }: { stat
   const home = spaces.find((s) => findTabInSpace(s, item.id)) ?? favorites.find((f) => f.items.some((t) => t.id === item.id));
   const profile = internal ? undefined : (profiles.find((p) => p.id === item.profile_id) ?? profiles.find((p) => p.id === home?.profile_id));
   const host = hostOf(item.url);
+  // "Show all": the site's permissions and its other switches.
+  const [all, setAll] = useState(false);
+  const [more, setMore] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  // Counts permission resets, so the list is asked again.
+  const [resets, setResets] = useState(0);
 
   return (
     <>
       {!inWindow && <div className="fixed inset-0 z-40" onMouseDown={onClose} />}
       <div ref={box} tabIndex={-1} className="site-panel no-drag" role="dialog" aria-label={t("page.site_panel.label", { host })}>
-        <div className="flex items-center gap-2.5 px-3 pt-3 pb-2">
-          <Favicon url={item.url} src={rt?.favicon} />
-          <div className="min-w-0">
+        {internal && (
+          <div className="flex items-center gap-2.5 px-3 pt-3 pb-2">
+            <Favicon url={item.url} src={rt?.favicon} />
             <div className="truncate font-semibold">{host}</div>
-            <div className="truncate text-[12px]" style={{ color: conn.tone === "bad" ? "var(--danger)" : conn.tone === "warn" ? "var(--warn)" : "var(--muted)" }}>
-              {conn.text}{system && engine ? ` · ${engine.name}` : ""}{profile && !profile.is_default ? ` · ${t("page.site_panel.profile", { name: profile.name })}` : ""}
+          </div>
+        )}
+        {!internal && (
+          <div className="panel-tiles">
+            <button title={t("page.site_panel.tools.copy_link")} aria-label={t("page.site_panel.tools.copy_link")} onClick={() => { send({ cmd: "copy_link", variant: "clean", notify: true }); onClose(); }}>
+              <LinkIcon width={18} height={18} />
+            </button>
+            {/* Not Share: the system's share menu was macOS's alone. */}
+            <button title={t("page.site_panel.tools.bookmark")} aria-label={t("page.site_panel.tools.bookmark")} onClick={() => { send({ cmd: "add_bookmark" }); onClose(); }}>
+              <BookmarkIcon width={18} height={18} />
+            </button>
+            <button disabled={system} title={`${t("page.site_panel.tools.capture")}${keysHint(state.keys, "capture")}`} aria-label={t("page.site_panel.tools.capture")} onClick={() => { send({ cmd: "capture_start" }); onClose(); }}>
+              <CaptureIcon width={18} height={18} />
+            </button>
+            <button disabled={system} title={`${t("page.site_panel.tools.devtools")}${keysHint(state.keys, "toggle_dev_tools")}`} aria-label={t("page.site_panel.tools.devtools")} onClick={() => { send({ cmd: "toggle_devtools" }); onClose(); }}>
+              <CodeIcon width={18} height={18} />
+            </button>
+          </div>
+        )}
+
+        {!internal && !system && (
+          <div className="panel-group">
+            <div className="panel-head">
+              <span>{t("page.site_panel.extensions.title")}</span>
+              <button className="link-quiet" onClick={() => { send({ cmd: "new_tab", url: "magnetite://ui/settings#extensions" }); onClose(); }}>{t("page.site_panel.extensions.manage")}</button>
+            </div>
+            <div className="panel-ext">
+              {state.extensions.map((e) => (
+                <button key={e.id} title={e.name} aria-label={e.name} onClick={() => { send({ cmd: "open_extension", id: e.id }); onClose(); }}>
+                  <img src={extensionIcon(e.id)} alt="" width={18} height={18} draggable={false} />
+                </button>
+              ))}
+              <button title={t("page.site_panel.extensions.add")} aria-label={t("page.site_panel.extensions.add")} onClick={() => { send({ cmd: "new_tab", url: "https://chromewebstore.google.com/" }); onClose(); }}>
+                <Plus width={16} height={16} />
+              </button>
             </div>
           </div>
-        </div>
+        )}
 
-        <div className="panel-tools">
-          {!internal && !system && (
-            <button title={`${t("page.site_panel.tools.capture")}${keysHint(state.keys, "capture")}`} onClick={() => { send({ cmd: "capture_start" }); onClose(); }}>
-              <CaptureIcon width={16} height={16} />
-              <span>{t("page.site_panel.tools.capture")}</span>
-              <kbd>{keysLabel(state.keys.capture)}</kbd>
-            </button>
-          )}
-          {/* The system's share menu: only macOS has one here. */}
-          {IS_MAC && (
-            <button title={t("page.site_panel.tools.share")} onClick={(e) => { send({ cmd: "share", id: item.id, ...screenPoint(e) }); onClose(); }}>
-              <ShareIcon width={16} height={16} />
-              <span>{t("page.site_panel.tools.share")}</span>
-            </button>
-          )}
-          {!internal && !system && (
-            <button title={t("page.site_panel.tools.user_code_hint", { host })} onClick={() => { send({ cmd: "new_tab", url: `magnetite://ui/settings#code=${encodeURIComponent(host)}` }); onClose(); }}>
-              <BracesIcon width={16} height={16} />
-              <span>{t("page.site_panel.tools.user_code")}</span>
-            </button>
-          )}
-          {!internal && !system && (
-            <button title={`${t("page.site_panel.tools.devtools")}${keysHint(state.keys, "toggle_dev_tools")}`} onClick={() => { send({ cmd: "toggle_devtools" }); onClose(); }}>
-              <CodeIcon width={16} height={16} />
-              <span>{t("page.site_panel.tools.devtools")}</span>
-              <kbd>{keysLabel(state.keys.toggle_dev_tools)}</kbd>
-            </button>
-          )}
-        </div>
-
-        {/* The rows are one tab's on one site: asked again when another tab comes in front
-            while the panel is open (Ctrl+Tab, ⌘W) or the tab goes to another site. */}
-        {!internal && !system && <Permissions key={`${item.id} ${host}`} pageHost={host} />}
         {system && (
           <div className="panel-group">
             <div className="panel-note">{engine ? t("page.site_panel.system_engine.note_named", { engine: engine.name, about: engine.about }) : t("page.site_panel.system_engine.note")}</div>
@@ -328,26 +352,68 @@ export function SitePanel({ state, item, rt, onClose, inWindow = false }: { stat
 
         {!internal && (
           <div className="panel-group">
-            <div className="panel-label">{t("page.site_panel.this_site")}</div>
+            <div className="panel-head">
+              <span className="truncate">{host}</span>
+              <button className="link-quiet" aria-expanded={all} onClick={() => setAll((v) => !v)}>{all ? t("page.site_panel.show_less") : t("page.site_panel.show_all")}</button>
+            </div>
             <div className="panel-row">
               <span className="flex-1">{t("page.site_panel.zoom")}</span>
               <button className="ib sm" aria-label={t("page.site_panel.zoom_out")} disabled={zoom <= ZOOM_STEPS[0]!} onClick={() => step(-1)}><Minus width={14} height={14} /></button>
               <button className="zoom-value" aria-label={t("page.site_panel.zoom_reset_label", { percent: baseZoom })} title={t("page.site_panel.zoom_reset_title", { percent: baseZoom })} onClick={() => send({ cmd: "set_zoom", percent: 0 })}>{zoom}%</button>
               <button className="ib sm" aria-label={t("page.site_panel.zoom_in")} disabled={zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1]!} onClick={() => step(1)}><Plus width={14} height={14} /></button>
             </div>
-            {/* Asked again when the tab goes to another site; the app takes the host from the address (without port). */}
-            {!system && <BlockAds key={`${item.id} ${host}`} url={item.url} />}
             {!system && (
               <button className="panel-row w-full" disabled={!rt?.loaded} onClick={() => send({ cmd: "set_muted", id: item.id, muted: !rt?.muted })}>
                 <span className="flex-1 text-left">{rt?.muted ? t("page.site_panel.unmute") : t("page.site_panel.mute")}</span>
                 {rt?.muted ? <SpeakerOff width={15} height={15} /> : <Speaker width={15} height={15} />}
               </button>
             )}
-            {!system && <SiteShortcuts key={`${item.id} ${host} keys`} url={item.url} saved={state.settings.shortcut_sites} />}
-            <SystemEngine key={`${item.id} ${host} engine`} url={item.url} />
-            {!system && <DevSwitch state={state} url={item.url} own={rt?.dev.clears ?? false} />}
-            {/* Per tab: a confirmation or a report is not the next tab's. */}
-            <ClearData key={item.id} profileName={profile && !profile.is_default ? profile.name : null} noSite={rt?.site?.secure === null} />
+            {all && (
+              <>
+                {/* Asked again when the tab goes to another site; the app takes the host from the address (without port). */}
+                {!system && <BlockAds key={`${item.id} ${host}`} url={item.url} />}
+                {!system && <SiteShortcuts key={`${item.id} ${host} keys`} url={item.url} saved={state.settings.shortcut_sites} />}
+                <SystemEngine key={`${item.id} ${host} engine`} url={item.url} />
+                {!system && <DevSwitch state={state} url={item.url} own={rt?.dev.clears ?? false} />}
+                {!system && (
+                  <button className="panel-row w-full" title={t("page.site_panel.tools.user_code_hint", { host })} onClick={() => { send({ cmd: "new_tab", url: `magnetite://ui/settings#code=${encodeURIComponent(host)}` }); onClose(); }}>
+                    <span className="flex-1 text-left">{t("page.site_panel.tools.user_code")}</span>
+                    <BracesIcon width={15} height={15} />
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        )}
+        {/* The rows are one tab's on one site: asked again when another tab comes in front
+            while the panel is open (Ctrl+Tab, ⌘W), the tab goes to another site, or after a reset. */}
+        {all && !internal && !system && <Permissions key={`${item.id} ${host} ${resets}`} pageHost={host} />}
+
+        {/* Per tab: a confirmation or a report is not the next tab's. */}
+        {clearing && <ClearData key={item.id} asked profileName={profile && !profile.is_default ? profile.name : null} noSite={rt?.site?.secure === null} onDone={() => setClearing(false)} />}
+
+        <div className="panel-foot">
+          <span className="panel-conn" data-tone={conn.tone}>
+            {conn.tone ? <LockAlert width={14} height={14} /> : <LockIcon width={14} height={14} />}
+            <span className="truncate">{conn.text}{system && engine ? ` · ${engine.name}` : ""}{profile && !profile.is_default ? ` · ${t("page.site_panel.profile", { name: profile.name })}` : ""}</span>
+          </span>
+          {!internal && (
+            <button className="ib" aria-label={t("page.site_panel.more.label")} title={t("page.site_panel.more.label")} aria-expanded={more} onClick={() => setMore((v) => !v)}>
+              <Dots width={16} height={16} />
+            </button>
+          )}
+        </div>
+        {more && !internal && (
+          <div className="panel-more" role="menu" aria-label={t("page.site_panel.more.label")}>
+            <button role="menuitem" onClick={() => { send({ cmd: "copy_link", variant: "original", notify: true }); onClose(); }}>{t("page.site_panel.more.copy_address")}</button>
+            <button role="menuitem" data-danger disabled={rt?.site?.secure === null} onClick={() => { setMore(false); setClearing(true); }}>
+              <span>{t("page.site_panel.more.clear_cookies")}</span>
+              <small>{t("page.site_panel.more.clear_cookies_hint", { host })}</small>
+            </button>
+            {!system && (
+              <button role="menuitem" onClick={() => { setMore(false); void resetPermissions().then(() => { setResets((n) => n + 1); setAll(true); }); }}>{t("page.site_panel.more.reset_permissions")}</button>
+            )}
+            <button role="menuitem" onClick={() => { send({ cmd: "new_tab", url: "magnetite://ui/settings#permissions" }); onClose(); }}>{t("page.site_panel.more.all_settings")}</button>
           </div>
         )}
       </div>

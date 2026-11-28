@@ -31,6 +31,7 @@ mod site;
 mod smart_folders;
 mod split_view;
 mod syncing;
+mod tab_shots;
 mod tabs;
 
 mod updates;
@@ -85,6 +86,13 @@ pub struct MagnetiteApp {
     /// The extensions the sidebar was last shown (refreshed on tick).
     shown_extensions: Mutex<Vec<magnetite_engine::ExtensionInfo>>,
     split_drag: Mutex<SplitDrag>,
+    tab_preview: Mutex<Option<TabPreview>>,
+    /// The page its last picture covers while it loads (`tab_shots.rs`),
+    /// whether its load has begun, and when the cover opened.
+    covering: Mutex<Option<(ContentId, bool, std::time::Instant)>>,
+    /// The page's picture once it is done drawing: the cover fades into it,
+    /// then closes (`Loading.tsx`).
+    cover_reveal: Mutex<Option<String>>,
     updater: Mutex<updates::Updater>,
     prompts: Mutex<Prompts>,
     /// A save is on its way (`save_soon`).
@@ -160,6 +168,14 @@ const PROMPT_SETTLE: std::time::Duration = std::time::Duration::from_secs(1);
 const WELCOME_URL: &str = "magnetite://ui/welcome";
 /// The page behind "All downloads" (`DownloadsPage.tsx`).
 const DOWNLOADS_URL: &str = "magnetite://ui/downloads";
+
+/// The tab whose preview shows beside the sidebar, and its picture once
+/// taken (a JPEG data URL; none for a tab without a page).
+#[derive(Clone)]
+struct TabPreview {
+    tab: String,
+    image: Option<String>,
+}
 
 /// A sidebar tab being dragged over the page area (drop-zone overlay).
 #[derive(Default)]
@@ -286,6 +302,9 @@ impl MagnetiteApp {
             capture: Mutex::new(CaptureState::default()),
             shown_extensions: Mutex::new(Vec::new()),
             split_drag: Mutex::new(SplitDrag::default()),
+            tab_preview: Mutex::new(None),
+            covering: Mutex::new(None),
+            cover_reveal: Mutex::new(None),
             updater: Mutex::new(updates::Updater::new()),
             prompts: Mutex::new(Prompts::default()),
             save_queued: AtomicBool::new(false),

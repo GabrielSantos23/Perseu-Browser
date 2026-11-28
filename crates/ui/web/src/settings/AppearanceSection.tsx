@@ -4,7 +4,7 @@
 // the rest of the space: both change the same stored appearance.
 import { useRef, useState, useEffect } from "react";
 import { storeImage, userImageUrl, type ImageSlot } from "../backgrounds";
-import { DEFAULT_ACCENT, LAYOUTS, accentCss, keyLabel, layoutOf, lookOf, send, type Appearance, type Color, type Layout, type SpaceLook } from "../bridge";
+import { DEFAULT_ACCENT, IS_WINDOWS, LAYOUTS, accentCss, keyLabel, layoutOf, lookOf, send, type Appearance, type Color, type Layout, type SpaceLook } from "../bridge";
 import { t } from "../i18n";
 import { Field, Group, Slider, Toggle } from "./fields";
 import type { Info, SettingsPatch } from "./types";
@@ -189,7 +189,7 @@ function TextSample({ from, to }: { from: number; to: number }) {
 
 /** The choices for the layout (`LAYOUTS`). */
 const LAYOUT_CHOICES = [
-  [t("settings.appearance.layout.sidebar"), "sidebar"], [t("settings.appearance.layout.top_bar"), "top_bar"], [t("settings.appearance.layout.top_bar_right"), "top_bar_right"],
+  [t("settings.appearance.layout.sidebar"), "sidebar"], [t("settings.appearance.layout.top_bar"), "top_bar"], [t("settings.appearance.layout.top_bar_right"), "top_bar_right"], [t("settings.appearance.layout.tabs_top"), "tabs_top"], [t("settings.appearance.layout.compact"), "compact"],
 ] as const satisfies readonly (readonly [string, Layout])[];
 
 /** The choices for the frame around the page. */
@@ -208,13 +208,28 @@ export function AppearanceSection({ info, update, open }: { info: Info; update: 
   return (
     <>
       <Group title={t("settings.appearance.window.title")} hint={t("settings.appearance.window.hint")}>
-      <Field side label={t("settings.appearance.layout.label")} hint={t("settings.appearance.layout.hint")}>
-        <div className="seg">
+      <Field label={t("settings.appearance.layout.label")} hint={t("settings.appearance.layout.hint")}>
+        {/* Each choice as a small picture of the window: the bar across the top, the sidebar on its side, the page. */}
+        <div className="layout-cards">
           {LAYOUT_CHOICES.map(([label, layout]) => (
-            <button key={layout} data-on={layoutOf(draft) === layout || undefined} aria-pressed={layoutOf(draft) === layout} onClick={() => set(LAYOUTS[layout], true)}>{label}</button>
+            <button key={layout} className="layout-card" data-on={layoutOf(draft) === layout || undefined} aria-pressed={layoutOf(draft) === layout} onClick={() => set(LAYOUTS[layout], true)}>
+              <span className="layout-pic" data-layout={layout} aria-hidden>
+                {layout !== "sidebar" && <span className="layout-pic-bar" />}
+                {/* The tabs on top have the strip and the row of controls. */}
+                {layout === "tabs_top" && <span className="layout-pic-bar" />}
+                <span className="layout-pic-body">
+                  <span className="layout-pic-side" />
+                  <span className="layout-pic-page" />
+                </span>
+              </span>
+              <span>{label}</span>
+            </button>
           ))}
         </div>
       </Field>
+      {draft.top_bar && draft.top_bar_style === "classic" && IS_WINDOWS && (
+        <Toggle label={t("settings.appearance.top_bar_auto_hide.label")} hint={t("settings.appearance.top_bar_auto_hide.hint")} checked={draft.top_bar_auto_hide} onChange={(on) => set({ top_bar_auto_hide: on }, true)} />
+      )}
       {!draft.top_bar && (
         <Toggle label={t("settings.appearance.extension_bar.label")} hint={t("settings.appearance.extension_bar.hint")} checked={draft.extension_bar} onChange={(on) => set({ extension_bar: on }, true)} />
       )}

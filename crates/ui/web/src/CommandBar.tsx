@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { TIMEZONES } from "./DevBar";
 import { Favicon } from "./Favicon";
-import { Arrow, Command as CommandIcon } from "./Icons";
-import { IS_MAC, findTab, findTabInSpace, hostOf, send, type Command, type DevServer, type PaletteMode, type SearchResult, type Side, type SiteSearch, type UiState } from "./bridge";
+import { ProviderLogo } from "./ProviderLogo";
+import { Arrow, ChatIcon, ChevronDown, Command as CommandIcon, Search } from "./Icons";
+import { findTab, findTabInSpace, hostOf, send, type Command, type DevServer, type PaletteMode, type SearchResult, type Side, type SiteSearch, type UiState } from "./bridge";
 import { useDismiss } from "./dismiss";
 import { rich, t } from "./i18n";
 import type { English } from "./i18n/english.gen";
@@ -10,12 +11,13 @@ import type { English } from "./i18n/english.gen";
 /**
  * A row of the palette. `keepOpen`: the pick ends the palette itself, because
  * another opens in its place or it has more to send before the page goes.
- * `peek`: what ⇧Enter opens as a peek instead.
+ * `peek`: what ⇧Enter opens as a peek instead. `label`: what the row does,
+ * said at its right ("Switch to tab").
  */
 type Item =
-  | (SearchResult & { run: () => void; peek?: string })
-  | { kind: "action"; id: string; title: string; run: () => void; keepOpen?: boolean }
-  | { kind: "url"; title: string; url: string; run: () => void; peek: string };
+  | (SearchResult & { run: () => void; peek?: string; label?: string })
+  | { kind: "action"; id: string; title: string; run: () => void; keepOpen?: boolean; label?: string }
+  | { kind: "url"; title: string; url: string; run: () => void; peek: string; label?: string };
 
 type Action = { id: string; title: string; keywords: string[]; cmd: Command };
 
@@ -149,9 +151,7 @@ function splitPlaceholder(side: Side | undefined): string {
 }
 
 /** The keys of the hint line, as this platform writes them. */
-const KEYS = IS_MAC
-  ? { enter: "↵", peek: "⇧↵", newTab: "⌘↵", tab: "⇥", back: "⌫" }
-  : { enter: "Enter", peek: "Shift+Enter", newTab: "Ctrl+Enter", tab: "Tab", back: "Backspace" };
+const KEYS = { enter: "Enter", peek: "Shift+Enter", newTab: "Ctrl+Enter", tab: "Tab", back: "Backspace" };
 
 /**
  * The site search `input` starts with: its first word is a keyword (any
@@ -209,10 +209,29 @@ export function CommandBar({ mode, state, profileFor, splitSide, onClose, onOpen
   // The programs listening on this computer's ports (Settings → Developer tools), asked once per opening.
   const [servers, setServers] = useState<DevServer[]>([]);
   const wantsServers = state.settings.developer.enabled && !quick && !naming;
+  // The command menu's channel: the web, or asking the AI provider. The
+  // pills at the input's right switch; Ask counts where pages open (the
+  // naming, split and mini prompts keep their own work), and starts as
+  // Settings → Assistant chose.
+  const [channel, setChannel] = useState<"search" | "ask">(() =>
+    state.settings.assistant.channel === "ask" && (mode === "new" || mode === "navigate") ? "ask" : "search",
+  );
+  const ask = channel === "ask";
+  // The provider the chip names, kept here so a pick shows at once; the
+  // settings follow, so the next opening starts the same way.
+  const [preferred, setPreferred] = useState(state.settings.assistant.preferred);
+  const [providersOpen, setProvidersOpen] = useState(false);
+  const provider = state.settings.assistant.providers.find((p) => p.id === preferred) ?? state.settings.assistant.providers[0];
+  const toChannel = (next: "search" | "ask") => {
+    setChannel(next);
+    setSite(null);
+    setProvidersOpen(false);
+    setSelected(0);
+  };
   useEffect(() => {
     if (wantsServers) void send({ cmd: "dev_servers" }).then((r) => setServers(r.servers));
   }, [wantsServers]);
-  const sites = naming ? [] : state.settings.site_searches;
+  const sites = naming || ask ? [] : state.settings.site_searches;
   // The palette window is focused already; it closes on Esc or when it loses focus.
   useDismiss(onClose, { takeFocus: false });
 
@@ -271,12 +290,17 @@ export function CommandBar({ mode, state, profileFor, splitSide, onClose, onOpen
     for (const g of groups) items.push(...g.items);
   } else {
     const top: Item[] = [];
-    if (q) {
-      top.push({ kind: "url", title: opensAsAddress(q) ? t("commandBar.results.open_address", { address: q }) : t("commandBar.results.search_for", { query: q }), url: q, peek: q, run: () => open(q) });
+    // Asking goes to the provider's chat; searching opens the address, or
+    // looks the words up.
+    if (q && ask && provider) {
+      top.push({ kind: "action", id: "ask", title: t("commandBar.ask.result", { provider: provider.name, query: q }), label: t("commandBar.actions.ask"), run: () => send({ cmd: "ask_ai", query: q }) });
+    } else if (q) {
+      top.push({ kind: "url", title: opensAsAddress(q) ? t("commandBar.results.open_address", { address: q }) : t("commandBar.results.search_for", { query: q }), url: q, peek: q, label: t("commandBar.actions.open"), run: () => open(q) });
     }
     const actions: Item[] = [];
     // The quick search opens pages only: commands are for the main window.
-    if (q && !quick) {
+    // While asking, its commands stay out: the list answers the question.
+    if (q && !quick && !ask) {
       const lower = q.toLowerCase();
       for (const a of [...ACTIONS, ...tabActions(state)]) {
         // "Add … split…" opens the next palette in this one's place: closing after it would close that one.
@@ -286,17 +310,17 @@ export function CommandBar({ mode, state, profileFor, splitSide, onClose, onOpen
       if (keywordsOf(t("commandBar.commands.open_archive.keywords")).some(typed)) actions.push({ kind: "action", id: "open_archive", title: t("commandBar.commands.open_archive.title"), run: onOpenArchive });
       if (keywordsOf(t("commandBar.commands.open_settings.keywords")).some(typed)) actions.push({ kind: "action", id: "open_settings", title: t("commandBar.commands.open_settings.title"), run: onOpenSettings });
     }
-    const tabs: Item[] = results.filter((r) => r.kind === "tab" && !quick).map((r) => ({ ...r, run: () => send(mode === "split" ? { cmd: "add_split", id: r.id, side: splitSide } : { cmd: "activate_tab", id: r.id }) }));
-    const saved: Item[] = results.filter((r) => r.kind === "bookmark").map((r) => ({ ...r, peek: r.url, run: () => (quick ? open(r.url) : send({ cmd: "open_bookmark", id: r.id })) }));
-    const visited: Item[] = results.filter((r) => r.kind === "history").map((r) => ({ ...r, peek: r.url, run: () => open(r.url) }));
-    const archived: Item[] = results.filter((r) => r.kind === "archived" && !quick).map((r) => ({ ...r, run: () => send({ cmd: "restore_archived", id: r.id }) }));
+    const tabs: Item[] = results.filter((r) => r.kind === "tab" && !quick).map((r) => ({ ...r, label: t("commandBar.actions.switch_to_tab"), run: () => send(mode === "split" ? { cmd: "add_split", id: r.id, side: splitSide } : { cmd: "activate_tab", id: r.id }) }));
+    const saved: Item[] = results.filter((r) => r.kind === "bookmark").map((r) => ({ ...r, label: t("commandBar.actions.open"), peek: r.url, run: () => (quick ? open(r.url) : send({ cmd: "open_bookmark", id: r.id })) }));
+    const visited: Item[] = results.filter((r) => r.kind === "history").map((r) => ({ ...r, label: t("commandBar.actions.open"), peek: r.url, run: () => open(r.url) }));
+    const archived: Item[] = results.filter((r) => r.kind === "archived" && !quick).map((r) => ({ ...r, label: t("commandBar.actions.restore"), run: () => send({ cmd: "restore_archived", id: r.id }) }));
     // What listens on this computer's ports: by project, port, or "local".
     const lower = q.toLowerCase();
-    const local: Item[] = !q ? [] : servers
+    const local: Item[] = !q || ask ? [] : servers
       .filter((s) => s.project?.toLowerCase().includes(lower) || String(s.port).startsWith(lower) || keywordsOf(t("commandBar.local_servers_keywords")).some((w) => w.startsWith(lower)))
       .map((s) => {
         const url = `http://localhost:${s.port}/`;
-        return { kind: "url", title: `${s.project ?? s.command} · localhost:${s.port}`, url, peek: url, run: () => open(url) };
+        return { kind: "url", title: `${s.project ?? s.command} · localhost:${s.port}`, url, peek: url, label: t("commandBar.actions.open"), run: () => open(url) };
       });
     if (top.length) groups.push({ label: "", items: top });
     if (tabs.length) groups.push({ label: t("commandBar.groups.tabs"), items: tabs });
@@ -366,49 +390,97 @@ export function CommandBar({ mode, state, profileFor, splitSide, onClose, onOpen
       else if (e.shiftKey && item.kind !== "action" && item.peek) {
         send({ cmd: "open_peek", url: item.peek });
         onClose();
-      } else if ((IS_MAC ? e.metaKey : e.ctrlKey) && item.kind === "url") {
+      } else if (e.ctrlKey && item.kind === "url") {
         send({ cmd: "new_tab", url: item.url });
         onClose();
       } else pick(item);
     }
   };
 
-  // The hint line: what the keys do with the selected row, or what to type.
-  const current = items[sel];
-  const hints: [keys: string, does: string][] = [];
-  if (current) {
-    const opens = quick ? t("commandBar.hints.open_mini") : mode === "navigate" ? t("commandBar.hints.open_here") : mode === "split" ? t("commandBar.hints.open_split") : t("commandBar.hints.open_new_tab");
-    const enter =
-      current.kind === "action" ? (naming ? t("commandBar.hints.create") : t("commandBar.hints.run"))
-      : current.kind === "tab" ? (mode === "split" ? t("commandBar.hints.add_to_split") : t("commandBar.hints.go_to_tab"))
-      : current.kind === "archived" ? t("common.restore")
-      : current.kind === "bookmark" && !quick ? t("commandBar.hints.open_new_tab")
-      : opens;
-    hints.push([KEYS.enter, enter]);
-    if (!quick && current.kind !== "action" && current.peek) hints.push([KEYS.peek, t("commandBar.hints.peek")]);
-    // Enter opens a new tab already when the bar was opened for one.
-    if (!quick && current.kind === "url" && mode !== "new") hints.push([KEYS.newTab, t("commandBar.hints.new_tab")]);
-  }
+  // The hint line, while there is nothing to pick yet: what to type, and
+  // how the site search works. The rows say what they do once there are.
   const keyword = site ? undefined : sites.find((s) => s.keyword === q.toLowerCase());
-  if (keyword) hints.push([KEYS.tab, t("commandBar.site_search.search", { site: keyword.name })]);
-  if (site && !query) hints.push([KEYS.back, t("commandBar.hints.all_results")]);
-  const idle = current ? null : site ? t("commandBar.site_search.idle", { site: site.name }) : quick ? t("commandBar.hints.idle_quick") : t("commandBar.hints.idle");
+  const idle = items.length ? null : site ? t("commandBar.site_search.idle", { site: site.name }) : ask ? t("commandBar.ask.idle", { provider: provider?.name ?? "" }) : quick ? t("commandBar.hints.idle_quick") : t("commandBar.hints.idle");
 
   let flat = -1;
+  const hasChannels = mode === "new" || mode === "navigate";
   return (
-    <div className="cmdbar" role="combobox" aria-expanded={items.length > 0}>
-      <div className="flex items-center">
+    <div className="cmdbar" role="combobox" aria-expanded={items.length > 0} data-providers={providersOpen || undefined} style={providersOpen ? { minHeight: 56 + 16 + 28 + state.settings.assistant.providers.length * 34 } : undefined}>
+      <div className="cmdbar-input-row flex items-center">
+        {ask && provider && (
+          <div className="cmdbar-provider">
+            <button
+              type="button"
+              className="provider-chip"
+              aria-haspopup="listbox"
+              aria-expanded={providersOpen}
+              title={t("commandBar.ask.provider_title", { provider: provider.name })}
+              onClick={() => setProvidersOpen((o) => !o)}
+            >
+              <ProviderLogo provider={provider} size={16} />
+              <span className="truncate">{provider.model ? `${provider.name} ${provider.model}` : provider.name}</span>
+              <ChevronDown width={12} height={12} />
+            </button>
+          </div>
+        )}
         {site && <span className="site-chip" title={t("commandBar.site_search.chip_title", { site: site.name })}>{site.name}</span>}
         <input
           ref={input}
           aria-label={t("commandBar.input.label")}
           value={query}
-          placeholder={site ? t("commandBar.site_search.search", { site: site.name }) : mode === "new_space" ? t("commandBar.input.name_space") : mode === "new_profile" ? t("commandBar.input.name_profile") : mode === "split" ? splitPlaceholder(splitSide) : quick ? t("commandBar.input.quick") : t("commandBar.input.default")}
+          placeholder={ask ? t("commandBar.ask.placeholder") : site ? t("commandBar.site_search.search", { site: site.name }) : mode === "new_space" ? t("commandBar.input.name_space") : mode === "new_profile" ? t("commandBar.input.name_profile") : mode === "split" ? splitPlaceholder(splitSide) : quick ? t("commandBar.input.quick") : t("commandBar.input.default")}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={onKey}
           spellCheck={false}
         />
+        {hasChannels && provider && (
+          <div className="cmdbar-channels" role="group" aria-label={t("commandBar.input.label")}>
+            <button type="button" className="channel-pill" data-on={!ask || undefined} aria-pressed={!ask} title={t("commandBar.channel.search_title")} onClick={() => toChannel("search")}>
+              <Search width={13} height={13} />
+              {t("commandBar.channel.search")}
+            </button>
+            <button type="button" className="channel-pill" data-on={ask || undefined} aria-pressed={ask} title={t("commandBar.channel.ask_title", { provider: provider.name })} onClick={() => toChannel("ask")}>
+              <ChatIcon width={13} height={13} />
+              {t("commandBar.channel.ask")}
+            </button>
+          </div>
+        )}
       </div>
+      {/* The providers to ask with: a dropdown below the chip, over the
+          results. The window grows to hold it (the bar's `min-height`). */}
+      {providersOpen && (
+        <div
+          className="provider-menu"
+          role="listbox"
+          aria-label={t("commandBar.ask.providers")}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.stopPropagation();
+              setProvidersOpen(false);
+            }
+          }}
+        >
+          <div className="group">{t("commandBar.ask.providers")}</div>
+          {state.settings.assistant.providers.map((p) => (
+            <button
+              key={p.id}
+              className="result"
+              role="option"
+              aria-selected={p.id === preferred || undefined}
+              data-selected={(p.id === preferred) || undefined}
+              onClick={() => {
+                setPreferred(p.id);
+                setProvidersOpen(false);
+                void send({ cmd: "set_settings", settings: { assistant: { ...state.settings.assistant, preferred: p.id } } });
+              }}
+            >
+              <span className="icon-slot"><ProviderLogo provider={p} size={16} /></span>
+              <div className="min-w-0 flex-1"><div className="truncate">{p.name}</div></div>
+              {p.model && <span className="meta">{p.model}</span>}
+            </button>
+          ))}
+        </div>
+      )}
       {items.length > 0 && (
         <div ref={list} className="results scroll" role="listbox">
           {groups.map((g, gi) => (
@@ -416,13 +488,15 @@ export function CommandBar({ mode, state, profileFor, splitSide, onClose, onOpen
               {g.label && <div className="group">{g.label}</div>}
               {g.items.map((it) => {
                 const i = ++flat;
+                const host = it.kind === "action" || it.kind === "url" ? "" : it.kind === "archived" ? t("commandBar.results.archived", { host: hostOf(it.url) }) : it.space ? `${it.space} · ${hostOf(it.url)}` : hostOf(it.url);
                 return (
                   <div key={it.kind + ("id" in it ? it.id : it.title)} className="result" role="option" aria-selected={i === sel} data-selected={i === sel || undefined} onMouseMove={hover(i)} onClick={() => pick(it)}>
-                    {it.kind === "action" ? <span className="icon-slot"><CommandIcon width={14} height={14} /></span> : it.kind === "url" ? <span className="icon-slot"><Arrow width={14} height={14} /></span> : <Favicon url={it.url} src={it.favicon} />}
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate">{it.kind === "action" ? it.title : it.title || hostOf(it.url)}</div>
-                      {it.kind !== "action" && it.kind !== "url" && <div className="meta">{it.kind === "archived" ? t("commandBar.results.archived", { host: hostOf(it.url) }) : it.space ? `${it.space} · ${hostOf(it.url)}` : hostOf(it.url)}</div>}
+                    {it.kind === "action" ? <span className="icon-slot">{it.id === "ask" && provider ? <ProviderLogo provider={provider} size={16} /> : <CommandIcon width={14} height={14} />}</span> : it.kind === "url" ? <span className="icon-slot"><Arrow width={14} height={14} /></span> : <Favicon url={it.url} src={it.favicon} />}
+                    <div className="result-line">
+                      <span className="result-title">{it.kind === "action" ? it.title : it.title || hostOf(it.url)}</span>
+                      {host && <span className="result-host">{host}</span>}
                     </div>
+                    {it.label && <span className="result-action">{it.label}</span>}
                   </div>
                 );
               })}
@@ -430,13 +504,14 @@ export function CommandBar({ mode, state, profileFor, splitSide, onClose, onOpen
           ))}
         </div>
       )}
-      <div className="hints">
-        {idle && <span>{idle}</span>}
-        {idle && !site && example && <span>{rich("commandBar.site_search.example", { keyword: <kbd>{example.keyword}</kbd>, site: example.name })}</span>}
-        {hints.map(([keys, does]) => (
-          <span key={keys}><kbd>{keys}</kbd> {does}</span>
-        ))}
-      </div>
+      {(items.length === 0 || keyword || (site && !query)) && (
+        <div className="hints">
+          {idle && <span>{idle}</span>}
+          {idle && !site && !ask && example && <span>{rich("commandBar.site_search.example", { keyword: <kbd>{example.keyword}</kbd>, site: example.name })}</span>}
+          {keyword && <span><kbd>{KEYS.tab}</kbd> {t("commandBar.site_search.search", { site: keyword.name })}</span>}
+          {site && !query && <span><kbd>{KEYS.back}</kbd> {t("commandBar.hints.all_results")}</span>}
+        </div>
+      )}
     </div>
   );
 }

@@ -399,9 +399,6 @@ impl Engine {
     /// sidebar.
     #[allow(clippy::unused_self)] // per-platform: only macOS has a menu bar
     pub fn set_extension_menu(&self, profile: Option<ContextProfile>, pinned: Vec<String>) {
-        #[cfg(target_os = "macos")]
-        crate::menubar::set_extensions(profile, pinned);
-        #[cfg(not(target_os = "macos"))]
         let _ = (profile, pinned);
     }
 

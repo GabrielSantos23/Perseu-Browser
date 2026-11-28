@@ -1,0 +1,654 @@
+{
+  "language": {
+    "label": "Idioma",
+    "hint": "Os menus, páginas e caixas de diálogo do Magnetite. Os sites mantêm o próprio idioma. A mudança vale a partir da próxima inicialização.",
+    "system": "Igual ao do sistema ({language})",
+    "restart": "Reiniciar agora",
+    "after_restart": "O Magnetite mostra {language} depois de reiniciar."
+  },
+  "page": {
+    "search": "Pesquisar nas configurações",
+    "section": "Seção",
+    "search_results": "Resultados da pesquisa",
+    "all_spaces": "Todos os espaços",
+    "space_intro": "As configurações só deste espaço: nome, ícone, aparência e perfil. “Todos os espaços” volta para a lista.",
+    "back_to_results": "Voltar a tudo o que a pesquisa encontrou",
+    "everything_for": "Tudo para “{query}”",
+    "open_section": "Abrir {section}",
+    "no_match": "Nenhuma configuração corresponde a “{query}”.",
+    "all_favorites": "Todos os favoritos fixos",
+    "favorite_intro": "As configurações só deste favorito fixo: nome e endereço, onde aparece e o perfil. “Todos os favoritos fixos” volta para a lista."
+  },
+  "groups": {
+    "browsing": "Navegação",
+    "organization": "Organização",
+    "services": "Serviços",
+    "advanced": "Avançado"
+  },
+  "sections": {
+    "general": {
+      "label": "Geral",
+      "intro": "Janelas, a barra de comandos e a primeira inicialização. Não é preciso conta."
+    },
+    "appearance": {
+      "label": "Aparência",
+      "intro": "Como ficam a barra lateral e as páginas do próprio Magnetite. As páginas web mantêm o próprio visual."
+    },
+    "shortcuts": {
+      "label": "Atalhos",
+      "intro": "As teclas que executam os comandos do Magnetite. Dê outras teclas a qualquer um deles, ou nenhuma."
+    },
+    "tabs": {
+      "label": "Abas e arquivo",
+      "intro": "Uma aba fechada vai para o arquivo, e abas de Hoje que você deixa de usar vão para lá sozinhas. Ela pode ser reaberta enquanto o arquivo a mantiver."
+    },
+    "links": {
+      "label": "Links",
+      "intro": "O que acontece com um link clicado em outro app, com um link que uma página abre em nova aba e com um link que você copia."
+    },
+    "search": {
+      "label": "Pesquisa",
+      "intro": "Usado quando o que você digita na barra de comandos não é um endereço web. Uma palavra-chave e um espaço pesquisam em um site específico."
+    },
+    "adblock": {
+      "label": "Bloqueio de conteúdo",
+      "intro": "O Magnetite pode barrar anúncios e rastreadores antes que carreguem, com listas de filtros que você escolhe. Desativado até você ativar."
+    },
+    "video": {
+      "label": "Vídeo protegido",
+      "intro": "Alguns serviços de streaming ainda não reproduzem no mecanismo Chromium do Magnetite. As páginas deles abrem no mecanismo web do próprio sistema."
+    },
+    "permissions": {
+      "label": "Permissões",
+      "intro": "Qual câmera e microfone os sites recebem primeiro, e os sites que podem, ou não, usar sua câmera, microfone ou localização, enviar notificações, abrir pop-ups ou ler a área de transferência. Um site pergunta antes; aqui está o que você respondeu."
+    },
+    "autofill": {
+      "label": "Senhas e preenchimento automático",
+      "intro": "O Magnetite pode guardar suas senhas, endereços e cartões e preenchê-los para você. O que ele salva fica neste computador."
+    },
+    "code": {
+      "label": "Scripts e estilos do usuário",
+      "intro": "Mude a aparência ou o comportamento de um site com CSS e JavaScript seus: esconda parte de uma página, mude fontes ou cores, ou rode um pequeno script nela. Eles são para páginas web, não para as do próprio Magnetite."
+    },
+    "spaces": {
+      "label": "Espaços",
+      "intro": "Seus espaços: nomes, ordem e aparência, e o perfil com que cada um faz login."
+    },
+    "profiles": {
+      "label": "Perfis",
+      "intro": "Os conjuntos de logins com que seus espaços e favoritos fixos entram, e o que usa cada um."
+    },
+    "favorites": {
+      "label": "Favoritos fixos",
+      "intro": "Os sites no topo da barra lateral: nomes e ordem, os espaços em que cada um aparece e o perfil dele."
+    },
+    "bookmarks": {
+      "label": "Favoritos",
+      "intro": "Os endereços salvos de cada espaço: adicionar as abas fixadas, excluir, e importar e exportar como arquivo."
+    },
+    "smart": {
+      "label": "Pastas inteligentes",
+      "intro": "Pastas que se preenchem sozinhas com seus pull requests, issues ou tickets. O Magnetite consulta o serviço a partir deste computador; os tokens ficam aqui e nunca são sincronizados."
+    },
+    "sync": {
+      "label": "Sincronização",
+      "intro": "Sincronização opcional e de conhecimento zero entre seus dispositivos, por um servidor que você mesmo hospeda. Sem conta: um código de 24 palavras é a única chave."
+    },
+    "extensions": {
+      "label": "Extensões",
+      "intro": "As extensões do Chrome são instaladas pela Chrome Web Store, aqui mesmo no Magnetite. Escolha quais ficam na barra lateral."
+    },
+    "developer": {
+      "label": "Ferramentas de desenvolvedor",
+      "intro": "Ferramentas para construir e depurar sites."
+    },
+    "data": {
+      "label": "Dados e privacidade",
+      "intro": "Sem telemetria, sem conta do Magnetite. O que o Magnetite guarda neste computador e os poucos servidores com que ele se comunica."
+    },
+    "about": {
+      "label": "Sobre",
+      "title": "Sobre o Magnetite",
+      "intro": "Um navegador livre e de código aberto construído em torno de uma barra lateral, com mecanismo Chromium."
+    }
+  },
+  "not_saved": "Não salvo: {reason}",
+  "general": {
+    "windows": {
+      "title": "Janelas",
+      "several": {
+        "label": "Várias janelas",
+        "hint": "Nova janela abre outra janela com a mesma barra lateral; escolher uma aba em uma janela a leva para lá. As janelas reabrem depois de reiniciar. Recurso novo."
+      },
+      "private_window": {
+        "label": "Espaço privado em janela própria",
+        "hint": "O espaço privado abre em uma nova janela que mostra só ele, em vez de na barra lateral da janela de onde você o abriu. Fechar essa janela fecha o espaço privado."
+      },
+      "panel_autoclose": {
+        "label": "Painéis web fecham sozinhos",
+        "hint": "Um painel web (um favorito fixo com \"Abrir como painel\") fecha quando você clica na página atrás dele. Desativado: ele fica até você fechá-lo."
+      },
+      "auto_pip": {
+        "label": "Destacar vídeos em reprodução",
+        "hint": "Quando você sai de uma aba com um vídeo tocando, ele continua em uma janela flutuante picture-in-picture. Ao voltar, ele retorna para a página."
+      }
+    },
+    "downloads": {
+      "title": "Downloads",
+      "folder": {
+        "label": "Salvar downloads em",
+        "system": "A pasta Downloads do seu sistema.",
+        "missing": "Esta pasta não está disponível agora.",
+        "failed": "Isso não funcionou. O que aparece aqui pode estar desatualizado; tente de novo."
+      },
+      "ask": {
+        "label": "Perguntar onde salvar cada arquivo",
+        "hint": "Uma caixa de diálogo a cada download, para nomear o arquivo e a pasta."
+      }
+    },
+    "languages": {
+      "title": "Texto e idiomas",
+      "spellcheck": {
+        "label": "Verificar a ortografia ao digitar",
+        "hint": "Marca palavras que o corretor não conhece nos campos de texto das páginas."
+      },
+      "web": {
+        "label": "Idiomas pedidos aos sites",
+        "hint": "Na ordem em que você prefere, como códigos de idioma: pt-BR, en-US, en. Um site com vários idiomas pode escolher por eles. Vazio: os idiomas do seu sistema. A mudança vale a partir da próxima inicialização do Magnetite.",
+        "not_codes_one": "Não salvo: {codes} não é um código de idioma.",
+        "not_codes_other": "Não salvo: {codes} não são códigos de idioma.",
+        "not_codes_many": "Não salvo: {codes} não são códigos de idioma.",
+        "over_max": "Não salvo: no máximo {max} idiomas.",
+        "refused": "Não salvo: isso não funcionou. Saia do campo de novo para tentar mais uma vez."
+      }
+    },
+    "command_bar": {
+      "title": "Barra de comandos",
+      "quick_search": {
+        "label": "Pesquisa rápida de qualquer lugar ({keys})",
+        "hint": "Abre a barra de comandos sobre qualquer app; o que você escolher abre em uma minijanela. Só essa combinação de teclas chega ao Magnetite, nada mais do que você digita."
+      }
+    },
+    "first_start": {
+      "title": "Primeira inicialização",
+      "welcome": {
+        "label": "Página de boas-vindas",
+        "hint": "As perguntas da primeira inicialização, mais uma vez. Nada do que você configurou muda até você escolher algo lá.",
+        "show": "Mostrar de novo"
+      }
+    }
+  },
+  "links": {
+    "other_apps": {
+      "title": "De outros apps",
+      "default_browser": {
+        "label": "Navegador padrão",
+        "yes": "O Magnetite abre links de outros apps.",
+        "no": "Links de outros apps abrem em outro navegador.",
+        "waiting_mac": "Aguardando o sistema…",
+        "opening_settings": "Abrindo as Configurações…",
+        "make_default": "Tornar padrão"
+      },
+      "open_in": {
+        "label": "Abrir links de outros apps em",
+        "hint": "Links do e-mail, do Slack e de outros apps, quando o Magnetite é o seu navegador padrão.",
+        "mini": "uma minijanela",
+        "tab": "uma nova aba no espaço atual",
+        "peek": "uma janela de espiada"
+      },
+      "rules": {
+        "label": "Links para estes sites abrem em um espaço próprio",
+        "hint": "Um link de outro app para um site listado aqui abre no espaço dele, no perfil desse espaço. Um site vale para seus subdomínios; github.com/acme é só essa parte do GitHub. A regra mais exata vale.",
+        "site": "Site",
+        "opens_in": "abre em",
+        "choose_space": "um espaço…",
+        "space_for": "Espaço em que os links para {site} abrem",
+        "this_site": "este site",
+        "remove": "Remover a regra de {site}",
+        "a_site": "um site",
+        "no_site": "Informe um site, como github.com ou github.com/acme.",
+        "taken": "Outra regra já tem este site.",
+        "space_gone": "Escolha um espaço; o que esta regra tinha não existe mais.",
+        "max": "No máximo {max} regras são guardadas.",
+        "add": "Adicionar regra"
+      }
+    },
+    "pages": {
+      "title": "De páginas",
+      "new_tab": {
+        "label": "Links abertos em nova aba",
+        "hint": "Abrir link em nova aba, {key}+clique e clique do meio. Esperar mantém a memória livre até você abrir a aba.",
+        "inactive": "esperar até abrir",
+        "load": "carregar em segundo plano",
+        "switch": "ir para a nova aba"
+      },
+      "place": {
+        "label": "Onde a nova aba fica",
+        "hint": "Abaixo mantém a aba ao lado da página que a abriu; vários links abertos de uma página seguem na ordem em que foram abertos. Uma nova aba sua (pela barra de comandos) fica sempre no topo de Hoje.",
+        "top": "no topo de Hoje",
+        "below": "abaixo da aba de origem"
+      }
+    },
+    "copied": {
+      "title": "Links copiados",
+      "strip_trackers": {
+        "label": "Remover rastreadores dos links copiados",
+        "hint": "Copiar link remove parâmetros de rastreamento como utm_source e fbclid."
+      }
+    }
+  },
+  "tabs": {
+    "tidying": {
+      "title": "Organização",
+      "hint": "O que o Magnetite faz com as abas que você deixa de lado. Uma aba arquivada pode ser reaberta enquanto o arquivo a mantiver.",
+      "archive_after": {
+        "label": "Arquivar abas de Hoje após",
+        "hint": "Abas fixadas e favoritos fixos ficam onde estão."
+      },
+      "keep_archived": {
+        "label": "Manter abas arquivadas por",
+        "hint": "As mais antigas são apagadas do arquivo de vez. Uma aba também pode ser removida manualmente na visão do arquivo.",
+        "forever": "Para sempre"
+      },
+      "unload_after": {
+        "label": "Suspender abas inativas após",
+        "hint": "Abas suspensas mantêm o lugar e recarregam quando abertas. É isso que deixa centenas de abas leves."
+      },
+      "load_pinned": {
+        "label": "Carregar abas fixadas ao iniciar",
+        "hint": "Favoritos fixos e abas fixadas de todos os espaços carregam quando o Magnetite inicia, para ficarem prontos no primeiro clique. Desativado: cada um carrega quando você o abre pela primeira vez."
+      },
+      "archived": {
+        "label": "Abas arquivadas",
+        "hint": "{number} até agora. Pesquise-as pela barra de comandos ou pela visão do arquivo na barra lateral.",
+        "reopen": "Reabrir a última aba arquivada"
+      }
+    },
+    "getting_around": {
+      "title": "Navegação entre abas",
+      "ctrl_tab": {
+        "label": "{ctrl}+Tab percorre as abas",
+        "hint": "Por último uso: um toque vai para a aba usada antes desta; segure {ctrl} e pressione Tab de novo para ir mais para trás. Na ordem da barra lateral: descendo a barra, linha por linha.",
+        "recent": "Por último uso",
+        "sidebar": "Na ordem da barra lateral"
+      }
+    }
+  },
+  "times": {
+    "minutes_one": "{count} minuto",
+    "minutes_other": "{count} minutos",
+    "minutes_many": "{count} minutos",
+    "hours_one": "{count} hora",
+    "hours_other": "{count} horas",
+    "hours_many": "{count} horas",
+    "days_one": "{count} dia",
+    "days_other": "{count} dias",
+    "days_many": "{count} dias",
+    "years_one": "{count} ano",
+    "years_other": "{count} anos",
+    "years_many": "{count} anos",
+    "never": "Nunca"
+  },
+  "retention": {
+    "custom": "Personalizado…",
+    "days": "Dias",
+    "days_unit": "dias",
+    "invalid": "Não salvo: digite de 1 a {max} dias."
+  },
+  "search": {
+    "engine": {
+      "label": "Mecanismo de pesquisa",
+      "hint": "Nada vai para ele até você pesquisar.",
+      "own": "Seu próprio endereço"
+    },
+    "custom": {
+      "label": "Endereço de pesquisa personalizado",
+      "hint": "Use %s onde vai a consulta. Vale quando começa com https:// e contém %s.",
+      "invalid": "Não salvo: o endereço deve começar com https:// e conter %s."
+    },
+    "sites": {
+      "label": "Pesquisa em sites",
+      "hint": "Digite uma palavra-chave e um espaço (ou Tab) na barra de comandos, depois o que procurar: “gh rust” pesquisa no GitHub. Use %s onde vai a consulta.",
+      "keyword_placeholder": "palavra-chave",
+      "keyword": "Palavra-chave",
+      "name": "Nome",
+      "address": "Endereço de pesquisa",
+      "remove": "Remover {name}",
+      "site_search": "pesquisa no site",
+      "bad_keyword": "A palavra-chave é uma palavra de letras, números, - ou _ (até 20).",
+      "keyword_taken": "Outro site já tem esta palavra-chave.",
+      "no_name": "Dê um nome a ele.",
+      "bad_address": "O endereço deve começar com https:// e conter %s.",
+      "add": "Adicionar site"
+    }
+  },
+  "extensions": {
+    "inside_pages": {
+      "title": "Dentro das páginas",
+      "chrome_toolbar": {
+        "label": "Mostrar a barra de ferramentas do Chrome dentro das páginas",
+        "hint": "A própria barra de ferramentas do Chromium acima de cada página, com os botões das extensões. Vale para abas carregadas a partir de agora."
+      }
+    },
+    "unpacked": {
+      "title": "Extensões descompactadas",
+      "keep": {
+        "label": "Manter extensões descompactadas ativas com o modo desenvolvedor desligado",
+        "hint": "Extensões Manifest V2 só podem ser carregadas descompactadas, e o Chromium desativa extensões descompactadas enquanto o modo desenvolvedor está desligado. Com isto ativado, uma extensão que outro programa colocou no seu perfil também continua ativa. Vale depois que o Magnetite reiniciar."
+      }
+    }
+  },
+  "developer": {
+    "dock": {
+      "label": "As ferramentas de desenvolvedor abrem",
+      "hint": "Com F12 ou pelo painel do site. Ferramentas encaixadas ficam ao lado da página, dentro da janela.",
+      "right": "À direita da página",
+      "bottom": "Abaixo da página",
+      "window": "Em uma janela separada"
+    },
+    "bar": {
+      "label": "Barra de desenvolvedor para páginas locais",
+      "hint": "Uma página servida deste computador (localhost, 127.0.0.1) ganha uma linha sob o endereço: o projeto, os erros do console e, a um clique, o console, o seletor de elementos, o painel de rede e uma redefinição."
+    },
+    "hosts": {
+      "label": "Também locais",
+      "hint": "Hosts que também ganham a barra de desenvolvedor, um por linha: staging.example.org, ou *.test para todos os nomes dentro de um. A redefinição nunca apaga os dados deles por uma tecla."
+    }
+  },
+  "data": {
+    "browsing": {
+      "title": "Dados de navegação",
+      "history": {
+        "label": "Manter histórico por",
+        "hint": "As páginas que você visita, com título e hora, para encontrá-las de novo: no máximo as {limit} mais recentes. Guardado só neste computador, nunca sincronizado; perfis privados não deixam nenhum.",
+        "none": "Não manter histórico"
+      },
+      "visited": {
+        "label": "Páginas visitadas",
+        "hint": "{number} até agora. Páginas avulsas podem ser removidas na visão do histórico.",
+        "clear": "Limpar histórico…",
+        "clear_all": "Limpar todo o histórico",
+        "show": "Mostrar histórico"
+      },
+      "site_data": {
+        "label": "Cookies, dados de sites e cache",
+        "hint": "Apague o que os sites guardaram neste computador, da última hora ou de todo o período. Apagar cookies desconecta você dos sites. A caixa de diálogo é do próprio Chromium; o histórico que ela cita não é o de cima.",
+        "delete": "Apagar…",
+        "failed": "Não foi possível abrir a caixa de diálogo para esse perfil. Escolha de novo."
+      }
+    },
+    "import": {
+      "title": "Importar",
+      "bookmarks": {
+        "label": "Favoritos como arquivo",
+        "hint": "Importar um arquivo de favoritos e exportar seus favoritos fica em Favoritos.",
+        "open": "Abrir Favoritos"
+      }
+    },
+    "told": {
+      "title": "O que os sites ficam sabendo",
+      "gpc": {
+        "label": "Dizer aos sites para não vender nem compartilhar meus dados",
+        "hint": "Global Privacy Control: todo pedido a um site leva o sinal, e uma página pode lê-lo nos scripts. Algumas leis obrigam um site a respeitá-lo; se ele respeita, depende do site."
+      }
+    },
+    "talks": {
+      "title": "Com o que o Magnetite se comunica",
+      "hint": "Nada mais sai deste computador: sem telemetria, sem dados de uso, sem conta.",
+      "sites": {
+        "name": "Os sites que você abre",
+        "what": "e o que as páginas deles carregam, menos o que o bloqueio de anúncios barra."
+      },
+      "services": {
+        "name": "Serviços que você conecta",
+        "what": "seu servidor de sincronização e os servidores das suas pastas inteligentes."
+      },
+      "filter_lists": {
+        "name": "Editores das listas de filtros",
+        "what": "para as listas de bloqueio de anúncios que você escolhe, a cada quatro dias."
+      },
+      "github": {
+        "what": "para verificar atualizações, ao iniciar e uma vez por dia, a menos que desativado em Sobre. Não onde os pacotes do seu sistema trazem as atualizações."
+      },
+      "components": {
+        "name": "O servidor de componentes do Google",
+        "what": "de onde o Chromium busca o módulo Widevine para vídeo protegido e suas listas de certificados."
+      },
+      "password_check": {
+        "name": "A verificação de senhas do Google",
+        "what": "só enquanto \"Avisar sobre senhas vazadas\" estiver ativado: um fragmento criptografado de uma senha com que você entra."
+      }
+    },
+    "computer": {
+      "title": "Neste computador",
+      "where": {
+        "label": "Onde seus dados ficam",
+        "hint": "A barra lateral, o arquivo e as configurações ficam em state.json, o histórico em history.json; os dados de perfil do Chromium (cookies, cache, extensões) na pasta cef ao lado.",
+        "copy_failed": "Não foi possível copiar",
+        "open_failed": "Não foi possível abrir",
+        "open_hint": "Mostra a pasta no seu gerenciador de arquivos"
+      },
+      "mock_keychain": {
+        "label": "Modo de desenvolvimento: os cookies usam uma chave fixa",
+        "hint": "Esta pasta de dados roda com --mock-keychain: o Chromium criptografa cookies e senhas salvas com sua chave de teste embutida, então qualquer programa que consiga ler a pasta consegue lê-los. Tudo bem durante o desenvolvimento."
+      }
+    }
+  },
+  "appearance": {
+    "colours": {
+      "indigo": "Índigo",
+      "blue": "Azul",
+      "teal": "Verde-azulado",
+      "green": "Verde",
+      "lime": "Lima",
+      "yellow": "Amarelo",
+      "orange": "Laranja",
+      "red": "Vermelho",
+      "pink": "Rosa",
+      "purple": "Roxo",
+      "graphite": "Grafite",
+      "any": "Qualquer cor"
+    },
+    "effects": {
+      "none": "Nenhum",
+      "grain": "Granulado",
+      "glow": "Brilho",
+      "aurora": "Aurora",
+      "fade": "Esmaecer"
+    },
+    "picture": {
+      "choose": "Escolher imagem…",
+      "change": "Alterar…",
+      "unreadable": "Não foi possível ler essa imagem",
+      "too_detailed": "Essa imagem tem detalhes demais para um ícone"
+    },
+    "space": {
+      "colour": {
+        "label": "Cor",
+        "hint": "Tinge a barra lateral e contorna a página em foco na tela dividida. É sincronizada com o espaço."
+      },
+      "strength": {
+        "label": "Intensidade da cor",
+        "hint": "Quanto da cor do espaço a janela recebe."
+      },
+      "background": {
+        "label": "Fundo",
+        "hint": "Um efeito na cor do espaço pela janela, ou uma imagem sua sob as linhas da barra lateral.",
+        "yours": "Sua imagem"
+      },
+      "empty": {
+        "label": "Janela vazia",
+        "hint": "Uma imagem atrás da janela enquanto nenhuma aba estiver aberta neste espaço. Sem ela, o logotipo aparece."
+      }
+    },
+    "text_sample": {
+      "text": "Texto neste tamanho",
+      "now": "Agora",
+      "new": "Novo"
+    },
+    "window": {
+      "title": "Janela",
+      "hint": "Igual em todos os espaços."
+    },
+    "layout": {
+      "label": "Layout",
+      "hint": "Onde ficam voltar, avançar, o endereço e as extensões: no topo da barra lateral ou em uma barra atravessando a janela. Com a barra, a barra lateral também pode ficar à direita.",
+      "sidebar": "Barra lateral",
+      "top_bar": "Barra superior",
+      "top_bar_right": "Barra superior, barra lateral à direita"
+    },
+    "top_bar_auto_hide": {
+      "label": "Ocultar a barra superior",
+      "hint": "A barra superior fica escondida até o ponteiro chegar à borda de cima da janela, e some de novo quando ele se afasta."
+    },
+    "extension_bar": {
+      "label": "Barra de extensões",
+      "hint": "Uma linha de extensões fixadas abaixo do endereço, com um botão que lista as demais. Os ícones saem da linha acima dela."
+    },
+    "frame": {
+      "label": "Moldura ao redor da página",
+      "hint": "O espaço entre a página e as bordas da janela, e os cantos arredondados da página. Sem ela, a página chega às bordas da janela.",
+      "always": "Sempre",
+      "windowed": "Fora da tela cheia",
+      "never": "Nunca"
+    },
+    "text_size": {
+      "label": "Tamanho do texto",
+      "hint": "A barra lateral, a barra de comandos e estas páginas. As páginas web têm zoom próprio com {zoom_in} e {zoom_out}."
+    },
+    "page_zoom": {
+      "label": "Zoom da página",
+      "hint": "O zoom que um site tem até você mesmo ajustá-lo. A mudança vale a partir da próxima inicialização do Magnetite."
+    },
+    "density": {
+      "label": "Densidade",
+      "hint": "Altura e espaçamento das linhas da barra lateral.",
+      "compact": "Compacta",
+      "comfortable": "Confortável",
+      "spacious": "Espaçosa"
+    },
+    "sidebar_width": {
+      "label": "Largura da barra lateral",
+      "hint": "As páginas ocupam o resto da janela."
+    },
+    "colours_link": {
+      "label": "Cores e fundos",
+      "hint": "Cada espaço tem cor e fundo próprios. Eles ficam com o espaço, em Configurações → Espaços.",
+      "open": "Abrir Espaços"
+    }
+  },
+  "shortcuts": {
+    "groups": {
+      "tabs": "Abas",
+      "windows": "Janelas e espaços",
+      "page": "A página",
+      "magnetite": "Magnetite",
+      "developer": "Desenvolvedor"
+    },
+    "actions": {
+      "new_tab": "Nova aba, pesquisa, comandos",
+      "focus_address": "Alterar o endereço",
+      "close_tab": "Fechar a aba (ela vai para o arquivo)",
+      "reopen_closed": "Reabrir a última aba fechada",
+      "next_tab": "Próxima aba",
+      "prev_tab": "Aba anterior",
+      "toggle_pin": "Fixar ou desafixar a aba",
+      "new_split": "Tela dividida",
+      "new_window": "Nova janela",
+      "close_window": "Fechar a janela",
+      "new_space": "Novo espaço",
+      "private_space": "Espaço privado",
+      "close_private_space": "Fechar o espaço privado",
+      "hide_private_space": "Ocultar o espaço privado",
+      "next_space": "Próximo espaço",
+      "prev_space": "Espaço anterior",
+      "space_picker": "Mostrar todos os espaços, para ir a um",
+      "toggle_sidebar": "Mostrar ou ocultar a barra lateral",
+      "web_panel": "Abrir ou fechar o painel web",
+      "site_panel": "Controles do site",
+      "copy_link": "Copiar o link",
+      "capture": "Capturar a página",
+      "find": "Localizar na página",
+      "find_next": "Próxima ocorrência",
+      "find_previous": "Ocorrência anterior",
+      "print": "Imprimir a página",
+      "history": "Histórico",
+      "downloads": "Downloads",
+      "settings": "Configurações",
+      "toggle_dev_tools": "Ferramentas de desenvolvedor",
+      "dev_console": "Console",
+      "dev_picker": "Selecionar um elemento",
+      "dev_network": "Rede",
+      "dev_reset": "Redefinir a página (recarregar ignorando o cache)"
+    },
+    "conflict": {
+      "label": "Quando uma página usa as mesmas teclas",
+      "hint": "Cada atalho diz quem recebe as teclas primeiro enquanto uma página está em foco. “Magnetite primeiro”: a página nunca as vê. “Página primeiro”: um app web pode usá-las, e o atalho só roda se ele não usar."
+    },
+    "first": {
+      "label": "Quem recebe primeiro as teclas de “{action}”",
+      "magnetite": "Magnetite primeiro",
+      "page": "Página primeiro",
+      "magnetite_hint": "Uma página nunca vê estas teclas",
+      "page_hint": "Uma página pode usar estas teclas; o atalho roda se ela não usar"
+    },
+    "reset": {
+      "title": "Voltar a {keys}, {first}",
+      "no_keys": "sem teclas",
+      "page_first": "página primeiro"
+    },
+    "go_to_space": "Ir para {space}",
+    "the_space": "o espaço",
+    "recording": "Pressione as novas teclas · Esc cancela",
+    "unused": "{keys}, não usado aqui",
+    "unused_hint": "Estas teclas são fixas neste dispositivo, ou outra coisa já as usa",
+    "no_keys": "Sem teclas",
+    "remove_hint": "Sem teclas a partir de agora",
+    "taken": "{keys} é usado por “{name}”, que perderia as teclas.",
+    "use_here": "Usar aqui",
+    "commands_one": "{count} comando",
+    "commands_other": "{count} comandos",
+    "commands_many": "{count} comandos",
+    "sites": {
+      "title": "Sites que recebem primeiro as teclas de todos os atalhos",
+      "hint": "Para um app web com muitos atalhos próprios, como um editor: a escolha de cada atalho não vale lá. Adicione um site aqui, ou ative no painel do site (o botão à esquerda do endereço) para a página da frente.",
+      "add_label": "Site a adicionar",
+      "add": "Adicionar site",
+      "remove_hint": "A escolha de cada atalho volta a valer neste site"
+    },
+    "spaces": {
+      "title": "Espaços",
+      "hint": "Teclas que vão direto para um espaço. Os nove primeiros também têm os números da sua posição.",
+      "count_one": "{count} espaço",
+      "count_other": "{count} espaços",
+      "count_many": "{count} espaços"
+    },
+    "reset_all": {
+      "label": "Redefinir todos os atalhos",
+      "hint": "Atalhos alterados são sincronizados com seus outros dispositivos, as teclas de um espaço junto com o espaço. Recarregar, voltar, avançar, zoom, os números que escolhem uma aba ou um espaço e a pesquisa rápida de qualquer lugar mantêm as teclas.",
+      "title": "Todo atalho recebe de volta as teclas padrão e vai primeiro para quem ia, em todos os sites; os espaços ficam sem teclas próprias",
+      "button": "Redefinir tudo"
+    }
+  },
+  "keys": {
+    "ctrl": "Ctrl",
+    "alt": "Alt",
+    "shift": "Shift",
+    "space": "Espaço",
+    "tab": "Tab",
+    "enter": "Enter",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "left": "Esquerda",
+    "right": "Direita",
+    "up": "Cima",
+    "down": "Baixo",
+    "page_up": "PageUp",
+    "page_down": "PageDown",
+    "home": "Home",
+    "end": "End"
+  },
+  "pick": {
+    "nothing": "nada escolhido"
+  }
+}

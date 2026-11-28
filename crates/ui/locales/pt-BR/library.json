@@ -1,0 +1,60 @@
+{
+  "archive": {
+    "title": "Arquivo",
+    "search": "Pesquisar abas arquivadas",
+    "remove": "Remover do arquivo",
+    "no_match": "Nenhuma aba arquivada corresponde.",
+    "empty": "Nada arquivado ainda."
+  },
+  "history": {
+    "title": "Histórico",
+    "clear": "Limpar",
+    "clear_confirm": "Limpar tudo?",
+    "search": "Pesquisar no histórico",
+    "remove": "Remover do histórico",
+    "no_match": "Nenhuma página corresponde.",
+    "empty": "Nenhum histórico ainda."
+  },
+  "bookmarks": {
+    "title": "Favoritos",
+    "add": "Adicionar a página da frente aos favoritos",
+    "search": "Pesquisar favoritos",
+    "empty": "Nenhum favorito ainda. Clique com o botão direito em uma aba e escolha \"{item}\", ou importe de outro navegador nas Configurações.",
+    "no_match": "Nenhum favorito corresponde.",
+    "new_folder": "Nova pasta",
+    "open_in": "Abrir em {space}",
+    "open_in_background": "Abrir em segundo plano",
+    "remove": "Remover favorito",
+    "new_folder_inside": "Nova pasta dentro",
+    "rename_folder": "Renomear pasta",
+    "remove_folder": "Remover pasta",
+    "remove_folder_with_one": "Remover a pasta e seu 1 favorito",
+    "remove_folder_with_other": "Remover a pasta e seus {count} favoritos",
+    "remove_folder_with_many": "Remover a pasta e seus {count} favoritos",
+    "remove_folder_confirm": "Clique de novo para removê-los"
+  },
+  "downloads": {
+    "title": "Downloads",
+    "clear_title": "Remover desta lista os downloads concluídos e com falha (os arquivos ficam)",
+    "all": "Todos os downloads…",
+    "all_title": "A lista inteira como página, com pesquisa",
+    "search": "Pesquisar downloads",
+    "empty": "Nenhum download ainda.",
+    "no_match": "Nenhum download com esse nome.",
+    "open_file": "Abrir {name}",
+    "canceled": "Cancelado",
+    "failed": "Falhou",
+    "paused": "Pausado · {progress}",
+    "deleted": "Excluído",
+    "reveal_finder": "Mostrar no Finder",
+    "reveal_folder": "Mostrar na pasta",
+    "trash": "Mover para a Lixeira",
+    "recycle_bin": "Mover para a Lixeira",
+    "copy_link": "Copiar link do download",
+    "copy_file": "Copiar arquivo",
+    "copy_path": "Copiar caminho do arquivo",
+    "remove": "Remover da lista",
+    "pause": "Pausar",
+    "resume": "Retomar"
+  }
+}

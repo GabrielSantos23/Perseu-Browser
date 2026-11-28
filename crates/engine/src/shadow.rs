@@ -18,9 +18,11 @@ use crate::content::ContentViewDelegate;
 use crate::engine::Engine;
 use crate::events::ContentId;
 
-/// Whether system pages get a shadow here: where extensions open from
-/// Magnetite's own UI (`devpipe.rs`) and a system engine exists.
-pub(crate) const HOSTED: bool = cfg!(target_os = "macos");
+/// Whether system pages get a shadow: where extensions open from
+/// Magnetite's own UI (`devpipe.rs`) and a system engine exists. That was
+/// macOS only; Windows and Linux open no system page with one.
+// shortcut: kept switched off, not removed; delete with its callers when cleaning up system pages.
+pub(crate) const HOSTED: bool = false;
 
 /// A system page's shadow: its view, and its browser once Chromium made it.
 pub(crate) struct Shadow {
@@ -173,7 +175,7 @@ wrap_life_span_handler! {
             }
             // Anything else asked for from the empty document opens as the
             // system page's own link would.
-            #[cfg(any(target_os = "macos", target_os = "windows"))]
+            #[cfg(target_os = "windows")]
             if let Some(id) = engine.shadow_owner(browser.as_deref()).filter(|_| is_web(&url)) {
                 engine.system_open(id, url, background, false);
             }

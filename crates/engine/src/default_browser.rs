@@ -27,11 +27,9 @@ impl From<Option<bool>> for DefaultBrowser {
 impl Engine {
     /// Whether `https` links from other apps open in Magnetite.
     pub fn default_browser(&self) -> DefaultBrowser {
-        #[cfg(target_os = "macos")]
-        return crate::mac::handles("https").into();
         #[cfg(target_os = "windows")]
         return crate::win::handles("https").into();
-        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+        #[cfg(not(target_os = "windows"))]
         DefaultBrowser::Unknown
     }
 
@@ -56,27 +54,6 @@ impl Engine {
     /// `done` gets the outcome on the UI thread; on Windows that is how
     /// things are before the user chose.
     pub fn make_default_browser(&self, done: Box<dyn FnOnce(DefaultBrowser) + Send>) {
-        #[cfg(target_os = "macos")]
-        {
-            use crate::mac::{handles, set_handler};
-            // Not an app bundle: there is nothing macOS could register.
-            if handles("https").is_none() {
-                return done(DefaultBrowser::Unknown);
-            }
-            // On the UI thread once macOS has its answer for `http`. macOS
-            // usually moves `https` along with it; if not, it is asked for
-            // separately, but not after the user said no to `http`.
-            let after_http = move || {
-                let engine = Engine::global();
-                if handles("http") == Some(true) && handles("https") == Some(false) {
-                    let finish = || done(Engine::global().default_browser());
-                    set_handler("https", Box::new(move || Engine::post(Box::new(finish))));
-                } else {
-                    done(engine.default_browser());
-                }
-            };
-            set_handler("http", Box::new(move || Engine::post(Box::new(after_http))));
-        }
         #[cfg(target_os = "windows")]
         {
             // Not installed: Windows has no entry of Magnetite to choose.
@@ -85,7 +62,7 @@ impl Engine {
             }
             done(self.default_browser());
         }
-        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+        #[cfg(not(target_os = "windows"))]
         done(DefaultBrowser::Unknown);
     }
 }

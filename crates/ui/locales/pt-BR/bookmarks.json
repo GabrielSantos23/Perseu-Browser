@@ -1,0 +1,43 @@
+{
+  "space": {
+    "label": "Espaço",
+    "hint": "Cada espaço tem seus próprios favoritos. Eles aparecem na visão de favoritos da barra lateral desse espaço.",
+    "pick_label": "Espaço cujos favoritos aparecem"
+  },
+  "of_space": {
+    "title": "Favoritos em {space}",
+    "hint": "Endereços salvos deste espaço, separados das abas."
+  },
+  "none": "Nenhum favorito",
+  "count_one": "{count} favorito",
+  "count_other": "{count} favoritos",
+  "count_many": "{count} favoritos",
+  "delete": {
+    "hint": "Excluir remove todos, incluindo as pastas. Não pode ser desfeito.",
+    "confirm": "Clique de novo para excluir",
+    "button": "Excluir favoritos…",
+    "done_one": "{count} favorito excluído.",
+    "done_other": "{count} favoritos excluídos.",
+    "done_many": "{count} favoritos excluídos."
+  },
+  "pinned": {
+    "label": "Adicionar abas fixadas aos favoritos",
+    "hint": "{pinned} Copiar as mantém fixadas. Mover as fecha depois: aí elas viram favoritos e vão para o arquivo. As pastas vão junto; as pastas inteligentes não.",
+    "none": "Este espaço não tem abas fixadas.",
+    "count_one": "{count} aba fixada.",
+    "count_other": "{count} abas fixadas.",
+    "count_many": "{count} abas fixadas.",
+    "move": "Mover…",
+    "move_confirm": "Clique de novo para mover",
+    "added_one": "{count} favorito adicionado",
+    "added_other": "{count} favoritos adicionados",
+    "added_many": "{count} favoritos adicionados",
+    "none_added": "Todas as abas fixadas já são favoritos",
+    "closed_one": "{count} aba fixada fechada",
+    "closed_other": "{count} abas fixadas fechadas",
+    "closed_many": "{count} abas fixadas fechadas",
+    "copied": "{added}.",
+    "moved": "{added}; {closed}."
+  },
+  "as_file": "Como arquivo"
+}

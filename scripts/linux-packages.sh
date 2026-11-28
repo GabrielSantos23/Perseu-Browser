@@ -9,12 +9,10 @@
 #
 # Both install to /opt/magnetite with a setuid chrome-sandbox (Chromium's
 # sandbox then works without user namespaces), a `magnetite` command, a menu
-# entry, and Magnetite's package repository with its key, from which system
-# updates keep them current (docs/adr/0011-linux-packages.md).
+# entry. They add no package repository: a new version is installed by hand.
 #
 # Needs rpmbuild (Fedora: rpm-build; Debian/Ubuntu: rpm) and dpkg-deb
-# (Fedora: dpkg), and the repository's public key in
-# packaging/linux/repo-key.asc (docs/development/release.md).
+# (Fedora: dpkg).
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -33,7 +31,6 @@ done
 command -v rpmbuild >/dev/null || die "install rpmbuild (Fedora: rpm-build, Debian/Ubuntu: rpm)"
 command -v dpkg-deb >/dev/null || die "install dpkg-deb (Fedora: dpkg)"
 linux="$ROOT/packaging/linux"
-[[ -f $linux/repo-key.asc ]] || die "no $linux/repo-key.asc: packages must carry the repository key (docs/development/release.md)"
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
 
@@ -63,8 +60,6 @@ rpm_tree="$work/rpm-tree"
 cp -a "$tree" "$rpm_tree"
 # Tells the app that dnf updates it (crates/app/src/update.rs).
 echo rpm >"$rpm_tree/opt/magnetite/system-package"
-install -D -m 644 "$linux/repo-key.asc" "$rpm_tree/etc/pki/rpm-gpg/RPM-GPG-KEY-magnetite"
-install -D -m 644 "$linux/magnetite.repo" "$rpm_tree/etc/yum.repos.d/magnetite.repo"
 rpmbuild -bb --quiet --target "$arch" \
   --define "_topdir $work/rpmbuild" \
   --define "stage $rpm_tree" \
@@ -78,8 +73,6 @@ deb_tree="$work/deb-tree"
 cp -a "$tree" "$deb_tree"
 # Tells the app that apt updates it (crates/app/src/update.rs).
 echo deb >"$deb_tree/opt/magnetite/system-package"
-install -D -m 644 "$linux/repo-key.asc" "$deb_tree/usr/share/keyrings/magnetite.asc"
-install -D -m 644 "$linux/magnetite.sources" "$deb_tree/etc/apt/sources.list.d/magnetite.sources"
 case $arch in
   x86_64) deb_arch=amd64 ;;
   aarch64) deb_arch=arm64 ;;
@@ -92,7 +85,5 @@ mkdir -p "$deb_tree/DEBIAN"
 # GTK 3 or 4: Chromium loads whichever it finds.
 sed -e "s|@VERSION@|$pkg_version|" -e "s|@ARCH@|$deb_arch|" \
   -e "s|@SIZE@|$(du -sk "$deb_tree" | cut -f1)|" "$linux/control" >"$deb_tree/DEBIAN/control"
-# The repository file is the user's to change (or to keep switched off).
-echo /etc/apt/sources.list.d/magnetite.sources >"$deb_tree/DEBIAN/conffiles"
 dpkg-deb --root-owner-group -Zxz --build "$deb_tree" "$out/$name.deb" >&2
 echo "$out/$name.deb"

@@ -18,6 +18,26 @@
     "idle": "Type what to search on {site}",
     "example": "{keyword} and a space searches {site}"
   },
+  "ask": {
+    "placeholder": "Ask anything…",
+    "idle": "Type what to ask {provider}",
+    "result": "Ask {provider} for \"{query}\"",
+    "providers": "Providers",
+    "provider_title": "Asks {provider}; click to choose another",
+    "choose_provider": "Ask with"
+  },
+  "channel": {
+    "search": "Search",
+    "ask": "Ask",
+    "search_title": "Search the web",
+    "ask_title": "Ask {provider}"
+  },
+  "actions": {
+    "switch_to_tab": "Switch to tab",
+    "open": "Open",
+    "ask": "Ask",
+    "restore": "Restore"
+  },
   "results": {
     "open_address": "Open {address}",
     "search_for": "Search for \"{query}\"",

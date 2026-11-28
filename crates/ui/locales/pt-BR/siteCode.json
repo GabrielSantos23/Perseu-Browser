@@ -1,0 +1,18 @@
+{
+  "problem": {
+    "host": "Informe o site pelo host, como example.org.",
+    "listed": "Este site já está na lista.",
+    "too_much": "É código demais para um site (no máximo 256 KiB de CSS e de JavaScript)."
+  },
+  "site": "Site",
+  "code_for": "{kind} para {site}",
+  "code_for_this": "{kind} para este site",
+  "use_on": "Usar em {site}",
+  "use_on_this": "Usar neste site",
+  "remove": "Remover o código de {site}",
+  "remove_this": "Remover o código deste site",
+  "not_saved": "Não salvo: {reason}",
+  "intro": "O CSS chega às páginas abertas do site assim que é salvo; o JavaScript roda toda vez que uma das páginas termina de carregar. Um site vale para seus subdomínios. O código roda como parte da página e pode ler e mudar tudo nela: só adicione código que você entende. Ele fica neste computador.",
+  "full": "No máximo {max} sites são guardados.",
+  "add": "Adicionar site"
+}

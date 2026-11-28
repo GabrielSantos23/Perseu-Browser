@@ -12,7 +12,7 @@ import { useDismiss } from "./dismiss";
 import { CaptureSetIcon, Check, ClearDataIcon, ConsoleIcon, EmulateIcon, PickerIcon, RecordIcon, RequestsIcon, Reset, ResponsiveIcon, StopIcon, TimezoneIcon } from "./Icons";
 import { Switch } from "./settings/fields";
 import { keysHint } from "./settings/shortcutKeys";
-import { IS_MAC, accentCss, applyAppearance, dockedSide, findTab, hostOf, lookOf, onRecord, send, subscribe, type DevState, type Emulation, type TabItem, type TopBarPopupKind, type UiState } from "./bridge";
+import { accentCss, applyAppearance, dockedSide, findTab, hostOf, lookOf, onRecord, send, subscribe, type DevState, type Emulation, type TabItem, type TopBarPopupKind, type UiState } from "./bridge";
 
 /** The time zones offered, west to east; any other is set from the command bar. */
 export const TIMEZONES: [zone: string, place: string][] = [
@@ -288,12 +288,9 @@ export function DevBar() {
     const { width, height } = POPUP[kind];
     send({ cmd: "top_bar_popup", popup: kind, dev_bar: true, x: Math.max(8, Math.round(r.right - width)), y: Math.round(r.bottom + 4), width, height });
   };
-  // With the sidebar hidden and no top bar, macOS' window buttons lie over the bar's left end.
-  const buttons = IS_MAC && !state.sidebar_visible && !state.settings.appearance.top_bar;
   return (
     <div
       className="devbar"
-      data-buttons={buttons || undefined}
       style={{ ["--space" as string]: accentCss(space?.accent), ["--bg" as string]: state.chrome, ["--above" as string]: state.settings.appearance.top_bar ? `calc(-${TOP_BAR}px / var(--zoom, 1))` : "0px", ...windowBackground("devbar", state.chrome, state.active_space, look, dockedSide(state.settings.appearance), space?.accent) }}
     >
       {item && showsDevTools(state, dev) && (

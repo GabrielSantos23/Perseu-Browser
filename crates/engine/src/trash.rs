@@ -6,11 +6,9 @@ use std::path::Path;
 /// Move the file at `path` to the trash: the Trash on macOS, the Recycle
 /// Bin on Windows, the freedesktop.org trash in the home folder on Linux.
 pub fn move_to_trash(path: &Path) -> std::io::Result<()> {
-    #[cfg(target_os = "macos")]
-    return crate::mac::trash(path);
     #[cfg(target_os = "windows")]
     return crate::win::trash(path);
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    #[cfg(not(target_os = "windows"))]
     return freedesktop::trash(path);
 }
 
@@ -18,8 +16,7 @@ pub fn move_to_trash(path: &Path) -> std::io::Result<()> {
 /// (`$XDG_DATA_HOME/Trash`), which file managers list and restore from. A
 /// file on another disk than the home is refused, not copied: that would
 /// need the trash of that disk.
-#[cfg(all(unix, any(not(target_os = "macos"), test)))]
-#[cfg_attr(target_os = "macos", allow(dead_code))]
+#[cfg(unix)]
 mod freedesktop {
     use std::fs;
     use std::io::{self, Write};

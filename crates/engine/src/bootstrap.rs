@@ -45,17 +45,7 @@ pub fn reserve_devtools_pipe() {
 /// Run the browser process. Blocks until Magnetite quits.
 /// Returns the process exit code.
 pub fn run(config: EngineConfig, delegate: Arc<dyn EngineDelegate>) -> i32 {
-    #[cfg(target_os = "macos")]
-    let _loader = {
-        let loader =
-            library_loader::LibraryLoader::new(&std::env::current_exe().expect("exe path"), false);
-        assert!(loader.load(), "failed to load the CEF framework");
-        loader
-    };
     let _ = api_hash(sys::CEF_API_VERSION_LAST, 0);
-
-    #[cfg(target_os = "macos")]
-    crate::mac::setup_application();
 
     let args = Args::new();
     let main_args = args.as_main_args();
@@ -121,9 +111,6 @@ pub fn run(config: EngineConfig, delegate: Arc<dyn EngineDelegate>) -> i32 {
         return get_exit_code();
     }
 
-    #[cfg(target_os = "macos")]
-    let _app_delegate = crate::mac::setup_app_delegate();
-
     run_message_loop();
     #[cfg(target_os = "linux")]
     crate::clipboard::hand_over();
@@ -135,20 +122,6 @@ pub fn run(config: EngineConfig, delegate: Arc<dyn EngineDelegate>) -> i32 {
 pub fn run_helper() -> i32 {
     let args = Args::new();
 
-    #[cfg(all(target_os = "macos", feature = "sandbox"))]
-    let _sandbox = {
-        let mut sandbox = cef::sandbox::Sandbox::new();
-        sandbox.initialize(args.as_main_args());
-        sandbox
-    };
-
-    #[cfg(target_os = "macos")]
-    let _loader = {
-        let loader =
-            library_loader::LibraryLoader::new(&std::env::current_exe().expect("exe path"), true);
-        assert!(loader.load(), "failed to load the CEF framework");
-        loader
-    };
     let _ = api_hash(sys::CEF_API_VERSION_LAST, 0);
 
     let mut app = HelperApp::create();

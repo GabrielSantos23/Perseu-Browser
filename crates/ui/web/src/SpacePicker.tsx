@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SpaceIcon } from "./Glyphs";
 import { MaskIcon } from "./Icons";
-import { IS_MAC, accentCss, send, type Space, type UiState } from "./bridge";
+import { accentCss, send, type Space, type UiState } from "./bridge";
 import { useDismiss } from "./dismiss";
 import { keysLabel } from "./settings/shortcutKeys";
 import { rich, t } from "./i18n";
@@ -59,7 +59,7 @@ export function SpacePicker({ state, onClose }: { state: UiState; onClose: () =>
   /** The keys that go to `space`: its own, or the digit of its place among the first nine. */
   const keysOf = (space: Space) => {
     const place = spaces.indexOf(space) + 1;
-    return state.space_keys[space.id] ?? (place <= 9 ? `${IS_MAC ? "ctrl" : "alt"}+${place}` : null);
+    return state.space_keys[space.id] ?? (place <= 9 ? `alt+${place}` : null);
   };
   // The profile says something only where the spaces do not all share one.
   const showProfile = new Set(spaces.map((s) => s.profile_id)).size > 1;
@@ -125,7 +125,7 @@ export function SpacePicker({ state, onClose }: { state: UiState; onClose: () =>
         </div>
       )}
       <div className="hints">
-        {found.length > 0 ? <span>{rich("sidebar.space_picker.go_hint", { key: <kbd>{IS_MAC ? "↵" : "Enter"}</kbd> })}</span> : <span>{t("sidebar.space_picker.no_match")}</span>}
+        {found.length > 0 ? <span>{rich("sidebar.space_picker.go_hint", { key: <kbd>Enter</kbd> })}</span> : <span>{t("sidebar.space_picker.no_match")}</span>}
         <span>{t("sidebar.space_picker.keys_hint")}</span>
       </div>
     </div>

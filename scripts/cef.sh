@@ -3,9 +3,8 @@
 # the H.264, AAC and HEVC decoders and the H.264 encoder for calls those
 # leave out, and our patches
 # (https://github.com/magnetite-browser/magnetite-cef). There is one for
-# macOS on Apple silicon and on Intel, for Linux on x86_64 and on arm64, and
-# for Windows on x86_64; any other system builds with the official CEF, which
-# the build downloads by itself.
+# Linux on x86_64 and on arm64, and for Windows on x86_64; any other system
+# builds with the official CEF, which the build downloads by itself.
 #
 #   scripts/cef.sh DIR
 #
@@ -31,14 +30,6 @@ case ${1:-} in
   "" | -h | --help) sed -n '/^set -euo/q; 2,$p' "$0"; exit 0 ;;
 esac
 case "$(host_os)-$(host_arch)" in
-  macos-aarch64)
-    ARCHIVE="${NAME}_macosarm64_minimal.tar.bz2"
-    SHA256=7087eb1910b9fcddf153987e7638d22f3866cf08cb909d624e6272af03945478
-    ;;
-  macos-x86_64)
-    ARCHIVE="${NAME}_macosx64_minimal.tar.bz2"
-    SHA256=18e23970febac13022c412e598c2b948d0633338786ec0f28ae6ef9fb8bccf84
-    ;;
   linux-x86_64)
     ARCHIVE="${NAME}_linux64_minimal.tar.bz2"
     SHA256=73f32d6fc0330cc7d914a19e262784dd7b91efb6f5ce6b3b149118e1ceafd274
@@ -51,7 +42,7 @@ case "$(host_os)-$(host_arch)" in
     ARCHIVE="${NAME}_windows64_minimal.tar.bz2"
     SHA256=dca806bf5939c790a624d9114cd766bb2720f88091e20b962a77806c271db2bc
     ;;
-  *) die "Magnetite's own CEF build is for macOS, Linux on x86_64 and arm64, and Windows on x86_64 only" ;;
+  *) die "Magnetite's own CEF build is for Linux on x86_64 and arm64, and Windows on x86_64 only" ;;
 esac
 
 # The CEF version the Rust bindings are made for: "156.7.0+156.0.31" -> 156.0.31.
@@ -82,15 +73,9 @@ unpacked="$dir/archive/${ARCHIVE%.tar.bz2}"
 rm -rf "$unpacked"
 tar -xjf "$archive" -C "$dir/archive"
 # The layout cef-dll-sys makes of a download: the runtime next to the files
-# the C++ wrapper library is built from. On macOS the runtime is the
-# framework (the archive's Release folder), plus the list of our patches; on
-# Linux and Windows it is everything in Release (libcef.so or libcef.dll,
-# magnetite-patches.txt, ...) and Resources.
-if [[ $(host_os) == macos ]]; then
-  runtime=("$unpacked/Release/Chromium Embedded Framework.framework" "$unpacked/Release/magnetite-patches.txt")
-else
-  runtime=("$unpacked"/Release/* "$unpacked"/Resources/*)
-fi
+# the C++ wrapper library is built from: everything in Release (libcef.so
+# or libcef.dll, magnetite-patches.txt, ...) and Resources.
+runtime=("$unpacked"/Release/* "$unpacked"/Resources/*)
 for item in "${runtime[@]}" "$unpacked"/{CMakeLists.txt,cmake,include,libcef_dll,CREDITS.html}; do
   rm -rf "${dir:?}/$(basename "$item")"
   mv "$item" "$dir/"

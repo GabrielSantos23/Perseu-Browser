@@ -1,0 +1,168 @@
+{
+  "profile_name": {
+    "gone": "Um perfil que não existe mais",
+    "main": "Perfil principal",
+    "private": "{name} (privado)"
+  },
+  "profile_choice": {
+    "new": "Um novo perfil",
+    "new_named": "chamado “{name}”",
+    "new_after_space": "com o nome do espaço",
+    "private": "Privado",
+    "private_hint": "esquecido quando o Magnetite fecha",
+    "new_after_site": "com o nome do site"
+  },
+  "profile_label": "Perfil",
+  "profile_of": "Perfil de {name}",
+  "everything_about": "Tudo sobre {name}",
+  "sort": {
+    "title": "Arraste para ordenar, ou use as setas para cima e para baixo",
+    "space": "Ordenar {name}: espaço {position} de {total}. As setas para cima e para baixo o movem.",
+    "favorite": "Ordenar {name}: favorito fixo {position} de {total}. As setas para cima e para baixo o movem.",
+    "favorite_alone": "O único favorito fixo do seu perfil: não há o que ordenar",
+    "profile": "Ordenar {name}: perfil {position} de {total}. As setas para cima e para baixo o movem.",
+    "profile_alone": "O único perfil: não há o que ordenar"
+  },
+  "page": {
+    "name_icon": {
+      "title": "Nome e ícone",
+      "name": "Nome",
+      "name_label": "Nome do espaço",
+      "icon": "Ícone",
+      "icon_hint": "Aparece no botão do espaço na barra lateral.",
+      "icons": "Ícones",
+      "own_icon": "Seu próprio ícone",
+      "own_icon_hint": "Uma imagem como um PNG ou um SVG, no lugar dos ícones acima. Ela é sincronizada com o espaço, por isso é mantida pequena."
+    },
+    "look": "Aparência",
+    "profile": {
+      "title": "Perfil",
+      "hint": "Um perfil é um conjunto próprio de logins: cookies, dados de sites e extensões. Espaços no mesmo perfil estão conectados às mesmas contas.",
+      "uses": "Este espaço usa",
+      "private": "Um perfil privado: o que as páginas dele guardam some quando o Magnetite fecha.",
+      "shared": "Compartilhado com {spaces}. Mudar recarrega as páginas deste espaço, conectadas como no outro perfil.",
+      "change": "Mudar recarrega as páginas deste espaço, conectadas como no outro perfil."
+    },
+    "bookmarks": {
+      "title": "Favoritos",
+      "none": "Nenhum favorito",
+      "count_one": "{count} favorito",
+      "count_other": "{count} favoritos",
+      "count_many": "{count} favoritos",
+      "hint": "Adicionar as abas fixadas deste espaço a eles, excluir, importar e exportar ficam em Favoritos.",
+      "open": "Abrir Favoritos"
+    },
+    "device": {
+      "title": "Neste dispositivo",
+      "only": "Só neste dispositivo",
+      "only_hint": "Não sincronizado: o espaço fica aqui, e dispositivos que ainda o sincronizam o perdem na próxima sincronização.",
+      "only_switch": "Manter {name} só neste dispositivo",
+      "keys": "Teclas",
+      "keys_set": "{keys} vai direto para este espaço.",
+      "keys_none": "Nenhuma tecla vai direto para este espaço.",
+      "keys_change": "Alterar em Atalhos",
+      "links": "Links de outros apps",
+      "links_set": "Abrir aqui para {sites}.",
+      "links_none": "Nenhum link de site é enviado para este espaço.",
+      "links_change": "Alterar em Links"
+    },
+    "delete": {
+      "label": "Excluir este espaço",
+      "last": "O último espaço não pode ser excluído.",
+      "hint": "As abas fixadas e de Hoje vão para o arquivo.",
+      "confirm": "Clique de novo para excluir",
+      "button": "Excluir espaço…"
+    },
+    "current": "Este é o espaço que a janela mostra agora."
+  },
+  "list": {
+    "title": "Todos os espaços",
+    "hint": "Um espaço é uma barra lateral própria para uma parte do seu dia, com suas próprias abas. A ordem aqui é a ordem na barra lateral: arraste um espaço pela alça para ordenar. Um espaço privado esquece logins, cookies e dados de sites quando o Magnetite fecha.",
+    "only_device": "só neste dispositivo",
+    "current": "atual",
+    "new": {
+      "label": "Um novo espaço",
+      "hint": "Ele fica por último na barra lateral. O perfil dele decide quais logins as páginas usam.",
+      "name": "Nome",
+      "name_label": "Nome do novo espaço",
+      "profile_label": "Perfil do novo espaço",
+      "add": "Adicionar espaço"
+    },
+    "name_label": "Nome do espaço {name}",
+    "private_profile": "Perfil privado",
+    "private": {
+      "label": "Privado",
+      "switch": "{name} é privado",
+      "on_title": "Privado: logins, cookies e dados de sites somem quando o Magnetite fecha. Desativar recarrega as páginas no perfil que ele tinha antes, ou no principal.",
+      "off_title": "Tornar este espaço privado: as páginas recarregam em um perfil próprio que é esquecido quando o Magnetite fecha."
+    }
+  },
+  "profiles": {
+    "title": "Perfis",
+    "hint": "Um perfil é um conjunto próprio de logins: cookies, dados de sites e extensões. O que usa o mesmo perfil está conectado às mesmas contas; um segundo perfil é a forma de usar uma segunda conta do mesmo site. Um perfil privado não aparece na lista: ele é esquecido quando o Magnetite fecha. A ordem aqui é a ordem de todas as listas de perfis e das listas de favoritos fixos na barra lateral.",
+    "used_by_spaces": "Usado por espaços",
+    "used_by_favorites": "Usado por favoritos fixos",
+    "used_by_spaces_caption": "Usado pelos espaços:",
+    "used_by_favorites_caption": "Usado pelos favoritos fixos:",
+    "search_name": "Perfil {name}",
+    "name_label": "Nome do perfil",
+    "delete_title": "Os logins, cookies e dados de sites dele saem deste computador na próxima vez que o Magnetite iniciar",
+    "delete_confirm": "Clique de novo",
+    "undeleted": "Esse perfil não foi excluído: {reason}.",
+    "new": {
+      "label": "Um novo perfil",
+      "hint": "Ele começa vazio: nada está conectado. Atribua-o a um espaço ao criar o espaço ou na página dele, ou a um favorito fixo em Favoritos fixos.",
+      "name": "Nome",
+      "name_label": "Nome do novo perfil",
+      "add": "Adicionar perfil"
+    },
+    "for_favorites": {
+      "title": "Perfis só para favoritos fixos",
+      "hint": "Um perfil não precisa de espaço. Um favorito fixo roda no próprio perfil, qualquer que seja o espaço da frente: a página dele continua conectada às contas desse perfil, e seus cookies e dados de sites ficam separados dos do espaço. O histórico é uma lista única para todos os perfis; só um perfil privado não deixa nada nele.",
+      "label": "Dar um perfil a um favorito fixo",
+      "label_hint": "Em Favoritos fixos, cada um tem uma lista para escolher o perfil.",
+      "open": "Abrir Favoritos fixos"
+    },
+    "more": "Mostrar todos os {count}",
+    "all_spaces_of": "Mostrar todos os {count} espaços que usam {name}",
+    "all_favorites_of": "Mostrar todos os {count} favoritos fixos que usam {name}",
+    "less": "Mostrar menos"
+  },
+  "favorites": {
+    "title": "Favoritos fixos",
+    "hint": "Os sites no topo da barra lateral, cada um com seu endereço. Um favorito fixo aparece em todos os espaços, ou só nos espaços que você escolher, e roda em um perfil: a página dele tem as duas opções. Uma cópia em outro perfil (botão direito → Duplicar favorito fixo) é uma segunda conta do mesmo site. Como na barra lateral, cada perfil tem sua própria lista, e um favorito fixo é ordenado dentro da lista dele.",
+    "name_label": "Nome do favorito fixo {name}",
+    "every_space": "Todos os espaços",
+    "shows_label": "Onde {name} aparece",
+    "remove_title": "A página dele vai para o arquivo.",
+    "remove_confirm": "Clique de novo",
+    "new": {
+      "label": "Um novo favorito fixo",
+      "hint": "Pelo endereço. Ele fica por último na lista do seu perfil e aparece em todos os espaços. O perfil decide quais logins a página usa.",
+      "address_label": "Endereço do novo favorito fixo",
+      "add": "Adicionar favorito fixo",
+      "profile_label": "Perfil do novo favorito fixo"
+    },
+    "only_in": "só em {spaces}",
+    "page": {
+      "name_address": "Nome e endereço",
+      "name": "Nome",
+      "name_hint": "Sem nome próprio, ele usa o do site.",
+      "address": "Endereço",
+      "where": "Onde aparece",
+      "shows": "Aparece em",
+      "shows_hint": "Todos os espaços, ou só os escolhidos aqui.",
+      "profile_hint": "A página dele usa os logins deste perfil, qualquer que seja o espaço da frente.",
+      "remove": "Excluir este favorito fixo",
+      "address_hint": "Para onde o favorito fixo vai e para onde volta. A página carrega o novo endereço na hora.",
+      "address_label": "Endereço do favorito fixo {name}",
+      "address_discard": "Descartar",
+      "address_discard_title": "Restaura o endereço salvo (Esc)",
+      "address_save_title": "Salva o novo endereço (Enter)"
+    },
+    "columns": {
+      "name": "Nome",
+      "address": "Endereço"
+    }
+  }
+}

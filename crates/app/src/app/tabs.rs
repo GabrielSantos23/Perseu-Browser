@@ -211,6 +211,7 @@ impl MagnetiteApp {
             engine.close_overlay();
         }
         self.present(engine);
+        self.cover_front(engine);
         self.show_space_again(engine, left);
     }
 
@@ -524,11 +525,11 @@ impl MagnetiteApp {
     }
 
     /// Open the private space, or go to it if it is open: in the sidebar
-    /// of the current window, or with several windows and "Private space
+    /// of the current window, or with "Private space
     /// in its own window" (Settings) in a new window of its own.
     pub(super) fn open_private_space(&self, engine: &Engine) {
         let (open, alone) = self.with_state(|s| {
-            let alone = s.settings.several_windows && s.settings.private_window;
+            let alone = s.settings.private_window;
             (s.private_space.is_some(), alone)
         });
         if !open && alone {

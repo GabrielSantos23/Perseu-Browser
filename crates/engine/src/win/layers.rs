@@ -111,6 +111,7 @@ unsafe extern "system" {
     fn GetModuleHandleW(name: *const u16) -> *mut c_void;
 }
 
+
 #[link(name = "gdi32")]
 unsafe extern "system" {
     fn GetStockObject(object: i32) -> *mut c_void;
@@ -133,6 +134,8 @@ unsafe extern "system" {
 const BLACK_BRUSH: i32 = 4;
 /// What is in the first region and not in the second.
 const RGN_DIFF: i32 = 4;
+/// What is in either region.
+const RGN_OR: i32 = 2;
 /// The window right above in the stacking order.
 const GW_HWNDPREV: u32 = 3;
 const GW_OWNER: u32 = 4;
@@ -180,6 +183,10 @@ thread_local! {
     /// The window that dims the pages behind a peek, and the shape it was
     /// cut to: its size, and the hole for the peek.
     static BACKDROP: Cell<(isize, [i32; 6])> = const { Cell::new((0, [0; 6])) };
+    /// The see-through window under the command palette that holds its
+    /// shadow, and where it is (screen pixels).
+    static SHADOW: Cell<isize> = const { Cell::new(0) };
+    static SHADOW_AREA: RefCell<Option<Rect>> = const { RefCell::new(None) };
     static CLASS: Cell<bool> = const { Cell::new(false) };
 }
 
@@ -539,6 +546,145 @@ pub fn show_peek_backdrop(
         );
     }
     BACKDROP.set((hwnd, shape));
+}
+
+/// Lay a see-through window over `area` (the pages, in screen pixels),
+/// right below the command palette `palette`, a window of the frame
+/// `frame`: the palette's shadow is drawn on it (`shape_palette`), as a
+/// palette cut to its shape has none from Windows. Clicks go through it.
+pub fn show_palette_shadow(
+    frame: cef::sys::cef_window_handle_t,
+    palette: cef::sys::cef_window_handle_t,
+    area: &Rect,
+) {
+    let (frame, palette): (Hwnd, Hwnd) = (frame.0.cast(), palette.0.cast());
+    if frame.is_null() || palette.is_null() || area.width <= 0 || area.height <= 0 {
+        return;
+    }
+    let mut hwnd = SHADOW.get() as Hwnd;
+    // SAFETY: our own windows.
+    unsafe {
+        if hwnd.is_null() || IsWindow(hwnd) == 0 {
+            hwnd = layer(frame, true);
+            if hwnd.is_null() {
+                return;
+            }
+            SHADOW.set(hwnd as isize);
+        }
+        // Nothing yet: the shadow comes with the palette's shape.
+        if !paint_layer(hwnd, (area.x, area.y), (area.width, area.height), |px| px.fill(0)) {
+            return;
+        }
+        SHADOW_AREA.set(Some(area.clone()));
+        // Below the palette: in the stacking order right after it.
+        SetWindowPos(hwnd, palette, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+    }
+}
+
+/// How far the palette's shadow reaches past its edge, and how far down it
+/// sits, in pixels at 100 % scaling; how dark it is at the edge, of 1.
+const SHADOW_REACH: f32 = 18.0;
+const SHADOW_DROP: f32 = 6.0;
+const SHADOW_DARK: f32 = 0.3;
+
+/// Cut the command palette's window `palette` to `shapes`: rounded
+/// rectangles `[x, y, width, height, radius]` in its own pixels (the input
+/// and, while it is open, the providers' dropdown, without the space
+/// around it), and draw their shadow on the window below it. Windows rounds
+/// a window only 8 pixels and draws no shadow for a cut one.
+pub fn shape_palette(handle: cef::sys::cef_window_handle_t, shapes: &[[i32; 5]]) {
+    let palette: Hwnd = handle.0.cast();
+    if palette.is_null() || shapes.is_empty() {
+        return;
+    }
+    // Windows' line around the window follows its whole rectangle, not the
+    // cut: none, and no rounding of its own.
+    super::set(handle, super::DWMWA_BORDER_COLOR, super::DWMWA_COLOR_NONE);
+    super::set(handle, super::DWMWA_WINDOW_CORNER_PREFERENCE, super::DWMWCP_DONOTROUND);
+    let mut at = [0i32; 4];
+    // SAFETY: our own window; regions made here are freed here, but for the
+    // one `SetWindowRgn` takes.
+    unsafe {
+        if GetWindowRect(palette, &raw mut at) == 0 {
+            return;
+        }
+        let mut region: *mut c_void = std::ptr::null_mut();
+        for &[x, y, w, h, r] in shapes {
+            let part = CreateRoundRectRgn(x, y, x + w + 1, y + h + 1, 2 * r, 2 * r);
+            if region.is_null() {
+                region = part;
+            } else if !part.is_null() {
+                CombineRgn(region, region, part, RGN_OR);
+                DeleteObject(part);
+            }
+        }
+        if !region.is_null() {
+            SetWindowRgn(palette, region, 1);
+        }
+    }
+    // The shadow, on the see-through window below.
+    let hwnd = SHADOW.get() as Hwnd;
+    SHADOW_AREA.with_borrow(|area| {
+        let Some(area) = area else { return };
+        // SAFETY: a plain query of our own window.
+        if hwnd.is_null() || unsafe { IsWindowVisible(hwnd) } == 0 {
+            return;
+        }
+        let Ok(len) = usize::try_from(area.width * area.height * 4) else { return };
+        let mut out = vec![0u8; len];
+        let shapes: Vec<[i32; 5]> = shapes
+            .iter()
+            .map(|&[x, y, w, h, r]| [x + at[0] - area.x, y + at[1] - area.y, w, h, r])
+            .collect();
+        // SAFETY: a plain query of our own window.
+        let scale = unsafe { GetDpiForWindow(palette) }.max(96) as f32 / 96.0;
+        shadow_pixels(&mut out, (area.width, area.height), &shapes, scale);
+        paint_layer(hwnd, (area.x, area.y), (area.width, area.height), |px| px.copy_from_slice(&out));
+    });
+}
+
+/// Draw into `pixels` (BGRA, `size`, see-through) the soft shadow of
+/// `shapes` (rounded rectangles in its own pixels), a little below each:
+/// black, its alpha fading out; `scale` the screen's scaling.
+#[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn shadow_pixels(pixels: &mut [u8], size: (i32, i32), shapes: &[[i32; 5]], scale: f32) {
+    let reach = SHADOW_REACH * scale;
+    let drop = SHADOW_DROP * scale;
+    let (width, height) = size;
+    for &[x, y, w, h, r] in shapes {
+        let (r, cx, cy) = (r as f32, x as f32 + w as f32 / 2.0, y as f32 + h as f32 / 2.0 + drop);
+        let half = (w as f32 / 2.0, h as f32 / 2.0);
+        let left = (x as f32 - reach).max(0.0) as i32;
+        let right = ((x + w) as f32 + reach).min(width as f32) as i32;
+        let top = (y as f32 + drop - reach).max(0.0) as i32;
+        let bottom = ((y + h) as f32 + drop + reach).min(height as f32) as i32;
+        for py in top..bottom {
+            for px in left..right {
+                // How far outside the rounded rectangle, moved down by `drop`.
+                let qx = (px as f32 + 0.5 - cx).abs() - (half.0 - r);
+                let qy = (py as f32 + 0.5 - cy).abs() - (half.1 - r);
+                let edge = qx.max(0.0).hypot(qy.max(0.0)) + qx.max(qy).min(0.0) - r;
+                let t = (edge.max(0.0) / reach).min(1.0);
+                let dark = SHADOW_DARK * (1.0 - t) * (1.0 - t);
+                if dark <= 0.0 {
+                    continue;
+                }
+                let i = ((py * width + px) * 4) as usize;
+                // Black: with the colours multiplied by the alpha, only the alpha.
+                pixels[i + 3] = pixels[i + 3].max((dark * 255.0).round() as u8);
+            }
+        }
+    }
+}
+
+/// Remove the palette's shadow (the palette closed).
+pub fn hide_palette_shadow() {
+    SHADOW_AREA.set(None);
+    let hwnd = SHADOW.get();
+    if hwnd != 0 {
+        // SAFETY: our own window, or one gone (then this fails).
+        unsafe { ShowWindow(hwnd as Hwnd, SW_HIDE) };
+    }
 }
 
 /// Remove the peek backdrop (the peek closed or became a tab).

@@ -268,17 +268,12 @@ fn extension_dirs(args: &[PathBuf], cwd: &std::path::Path) -> Vec<PathBuf> {
 }
 
 fn default_data_dir() -> PathBuf {
-    #[cfg(target_os = "macos")]
-    let (base, name) = (
-        std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support")),
-        "Magnetite",
-    );
     #[cfg(windows)]
     let (base, name) = (
         std::env::var_os("LOCALAPPDATA").map(PathBuf::from),
         "Magnetite",
     );
-    #[cfg(all(unix, not(target_os = "macos")))]
+    #[cfg(unix)]
     let (base, name) = (
         std::env::var_os("XDG_DATA_HOME")
             .map(PathBuf::from)
@@ -299,11 +294,10 @@ fn default_data_dir() -> PathBuf {
 }
 
 /// `magnetite-helper` next to the executable, for Chromium's other
-/// processes on Linux and Windows (macOS uses the bundle's helper apps; a
-/// Windows package starts them through CEF's bootstrap like the browser,
-/// which the sandbox needs).
+/// processes (a Windows package starts them through CEF's bootstrap like
+/// the browser, which the sandbox needs).
 fn helper_path() -> Option<PathBuf> {
-    if cfg!(target_os = "macos") || magnetite_engine::started_by_bootstrap() {
+    if magnetite_engine::started_by_bootstrap() {
         return None;
     }
     let exe = std::env::current_exe().ok()?;
@@ -311,16 +305,10 @@ fn helper_path() -> Option<PathBuf> {
     helper.is_file().then_some(helper)
 }
 
-/// The folder a package keeps `name` in: `<App>.app/Contents/Resources` in
-/// the macOS bundle, next to the executable in Linux and Windows packages.
+/// The folder a package keeps `name` in: next to the executable.
 fn packaged(name: &str) -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
-    let dir = exe.parent()?;
-    Some(if cfg!(target_os = "macos") {
-        dir.join("../Resources").join(name)
-    } else {
-        dir.join(name)
-    })
+    Some(exe.parent()?.join(name))
 }
 
 /// The package's `ui` folder. Dev: `crates/ui/web/dist`.

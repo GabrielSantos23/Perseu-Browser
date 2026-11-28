@@ -26,7 +26,21 @@ unsafe extern "system" {
     fn IsIconic(hwnd: Hwnd) -> i32;
     fn GetForegroundWindow() -> Hwnd;
     fn GetWindowThreadProcessId(hwnd: Hwnd, process: *mut u32) -> u32;
+    fn MonitorFromWindow(hwnd: Hwnd, flags: u32) -> *mut c_void;
+    fn GetMonitorInfoW(monitor: *mut c_void, info: *mut MonitorInfo) -> i32;
 }
+
+/// `MONITORINFO`: its size, the monitor's rectangle, its work area, flags.
+#[repr(C)]
+struct MonitorInfo {
+    size: u32,
+    monitor: [i32; 4],
+    work: [i32; 4],
+    flags: u32,
+}
+
+/// `MONITOR_DEFAULTTONEAREST`.
+const NEAREST: u32 = 2;
 
 #[link(name = "kernel32")]
 unsafe extern "system" {
@@ -34,7 +48,7 @@ unsafe extern "system" {
 }
 
 /// How often the pointer is looked at: quick enough to feel immediate.
-const EVERY_MS: u32 = 80;
+const EVERY_MS: u32 = 30;
 
 /// The zone: the frame's window, the zone's width and distance from the
 /// frame's top in points at 100 % scaling, and the frame's edge it is at.
@@ -52,6 +66,33 @@ thread_local! {
     /// when the pointer comes in, not for as long as it stays.
     static INSIDE: Cell<bool> = const { Cell::new(false) };
     static TIMER: Cell<bool> = const { Cell::new(false) };
+    /// The auto-hidden top bar's frame and the bar's height in points
+    /// (`set_top_zone`).
+    static TOP: Cell<Option<(isize, i32)>> = const { Cell::new(None) };
+}
+
+/// Points below the bar the pointer may stray before the bar hides.
+const TOP_SLACK: i32 = 12;
+/// The top zone's depth inside the frame while the bar is hidden, in points.
+const TOP_ZONE: i32 = 4;
+
+/// Watch the top edge of frame `frame` for an auto-hidden top bar of
+/// `Some(height)` points, or stop (`None`).
+pub fn set_top_zone(frame: cef::sys::cef_window_handle_t, height: Option<i32>) {
+    let frame = frame.0 as isize;
+    TOP.set(height.filter(|_| frame != 0).map(|h| (frame, h)));
+    if TOP.get().is_some() {
+        start_timer();
+    }
+}
+
+fn start_timer() {
+    if !TIMER.replace(true) {
+        // SAFETY: a timer of this thread without a window: Windows calls
+        // `look` from this thread's message loop. It runs for the life of
+        // the process and does nothing while there is no zone.
+        unsafe { SetTimer(std::ptr::null_mut(), 0, EVERY_MS, look) };
+    }
 }
 
 /// Watch the edge of the frame `frame` at `side`, `width` points wide and
@@ -69,20 +110,32 @@ pub fn set_edge_zone(frame: cef::sys::cef_window_handle_t, zone: Option<(i32, i3
         INSIDE.set(false);
         return;
     }
-    if !TIMER.replace(true) {
-        // SAFETY: a timer of this thread without a window: Windows calls
-        // `look` from this thread's message loop. It runs for the life of
-        // the process and does nothing while there is no zone.
-        unsafe { SetTimer(std::ptr::null_mut(), 0, EVERY_MS, look) };
-    }
+    start_timer();
 }
 
 unsafe extern "system" fn look(_hwnd: Hwnd, _message: u32, _id: usize, _time: u32) {
+    if let Some((frame, height)) = TOP.get() {
+        // The engine's own state: it keeps the bar out while a pop-up is open.
+        let revealed = Engine::global().lock().top_bar_revealed;
+        let wanted = pointer(frame as Hwnd).is_some_and(|(at, rect, dpi)| {
+            let across = (rect[0]..rect[2]).contains(&at[0]);
+            let below_top = at[1] - rect[1];
+            let reach = if revealed {
+                (height + TOP_SLACK) * dpi / 96
+            } else {
+                TOP_ZONE * dpi / 96
+            };
+            across && (0..reach.max(1)).contains(&below_top)
+        });
+        if wanted != revealed {
+            Engine::post(Box::new(move || Engine::global().reveal_top_bar(wanted)));
+        }
+    }
     let Some(zone) = ZONE.get() else { return };
     let inside = pointer_in(zone);
     if inside && !INSIDE.replace(inside) {
         // Not from inside the timer's callback: windows may be created.
-        Engine::post(Box::new(|| Engine::global().show_float_sidebar(true)));
+        Engine::post(Box::new(|| Engine::global().slide_float_sidebar(true)));
     }
     INSIDE.set(inside);
 }
@@ -93,7 +146,21 @@ unsafe extern "system" fn look(_hwnd: Hwnd, _message: u32, _id: usize, _time: u3
 /// rectangle of a maximized frame reaches past the screen's edges by the
 /// width of the border Windows adds to it, where the pointer cannot go.
 fn pointer_in(zone: Zone) -> bool {
-    let frame = zone.frame as Hwnd;
+    let Some((at, rect, dpi)) = pointer(zone.frame as Hwnd) else {
+        return false;
+    };
+    in_zone(
+        at,
+        rect,
+        zone.width * dpi / 96,
+        zone.top * dpi / 96,
+        zone.side,
+    )
+}
+
+/// The pointer, the client area of `frame` on screen and its dpi, if the
+/// frame is on screen and its program is the one in front.
+fn pointer(frame: Hwnd) -> Option<([i32; 2], [i32; 4], i32)> {
     let (mut at, mut client, mut origin, mut process) = ([0i32; 2], [0i32; 4], [0i32; 2], 0u32);
     // SAFETY: plain queries; `at` and `origin` are POINTs, `client` a RECT.
     let dpi = unsafe {
@@ -103,11 +170,11 @@ fn pointer_in(zone: Zone) -> bool {
             || GetClientRect(frame, &raw mut client) == 0
             || ClientToScreen(frame, &raw mut origin) == 0
         {
-            return false;
+            return None;
         }
         GetWindowThreadProcessId(GetForegroundWindow(), &raw mut process);
         if process != GetCurrentProcessId() {
-            return false;
+            return None;
         }
         i32::try_from(GetDpiForWindow(frame)).unwrap_or(96).max(96)
     };
@@ -117,13 +184,40 @@ fn pointer_in(zone: Zone) -> bool {
         origin[0] + client[2],
         origin[1] + client[3],
     ];
-    in_zone(
-        at,
-        rect,
-        zone.width * dpi / 96,
-        zone.top * dpi / 96,
-        zone.side,
-    )
+    Some((at, on_screen(frame, rect), dpi))
+}
+
+/// The part of `rect`, a frame's on screen, that its monitor shows: a
+/// maximized frame reaches past the screen's edges by the border Windows
+/// adds to it, where the pointer cannot go, so zones measured from its own
+/// edges would lie mostly off screen.
+fn on_screen(frame: Hwnd, rect: [i32; 4]) -> [i32; 4] {
+    let mut info = MonitorInfo {
+        size: u32::try_from(std::mem::size_of::<MonitorInfo>()).unwrap_or(40),
+        monitor: [0; 4],
+        work: [0; 4],
+        flags: 0,
+    };
+    // SAFETY: plain queries; `info` is a MONITORINFO with its size set.
+    let found = unsafe {
+        let monitor = MonitorFromWindow(frame, NEAREST);
+        !monitor.is_null() && GetMonitorInfoW(monitor, &raw mut info) != 0
+    };
+    if found {
+        clip(rect, info.monitor)
+    } else {
+        rect
+    }
+}
+
+/// `rect` cut to `bounds` (both left, top, right, bottom).
+fn clip(rect: [i32; 4], bounds: [i32; 4]) -> [i32; 4] {
+    [
+        rect[0].max(bounds[0]),
+        rect[1].max(bounds[1]),
+        rect[2].min(bounds[2]),
+        rect[3].min(bounds[3]),
+    ]
 }
 
 /// Whether the point `at` is in the strip `width` pixels wide along the
@@ -139,7 +233,7 @@ fn in_zone(at: [i32; 2], rect: [i32; 4], width: i32, top: i32, side: SidebarSide
 
 #[cfg(test)]
 mod tests {
-    use super::in_zone;
+    use super::{clip, in_zone};
     use crate::SidebarSide::{Left, Right};
 
     #[test]
@@ -152,6 +246,20 @@ mod tests {
         assert!(!in_zone([100, 89], frame, 8, 40, Left));
         assert!(!in_zone([100, 650], frame, 8, 40, Left));
         assert!(!in_zone([99, 300], frame, 8, 40, Left));
+    }
+
+    #[test]
+    fn a_maximized_frame_counts_from_the_screen_edges() {
+        // Maximized, the frame reaches 8 px past a 1920 x 1080 screen.
+        let shown = clip([-8, -8, 1928, 1088], [0, 0, 1920, 1080]);
+        assert_eq!(shown, [0, 0, 1920, 1080]);
+        assert!(in_zone([11, 300], shown, 12, 0, Left));
+        assert!(in_zone([1908, 300], shown, 12, 0, Right));
+        // A window inside the screen keeps its own edges.
+        assert_eq!(
+            clip([100, 50, 900, 650], [0, 0, 1920, 1080]),
+            [100, 50, 900, 650]
+        );
     }
 
     #[test]

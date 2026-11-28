@@ -11,7 +11,6 @@ use cef::sys;
 use cef::*;
 
 use std::collections::HashSet;
-#[cfg(not(target_os = "macos"))]
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Mutex, RwLock};
 use std::time::{Duration, Instant};
@@ -30,15 +29,11 @@ const SHIFT: u32 = sys::cef_event_flags_t::EVENTFLAG_SHIFT_DOWN.0 as u32;
 const ALT: u32 = sys::cef_event_flags_t::EVENTFLAG_ALT_DOWN.0 as u32;
 #[allow(clippy::unnecessary_cast, clippy::cast_sign_loss)]
 const CTRL: u32 = sys::cef_event_flags_t::EVENTFLAG_CONTROL_DOWN.0 as u32;
-/// The shortcut modifier: Cmd on macOS, Ctrl elsewhere.
-const CMD: u32 = if cfg!(target_os = "macos") {
-    CMD_FLAG
-} else {
-    CTRL
-};
-/// The modifier of the space digits: Ctrl on macOS. Elsewhere Ctrl is the
-/// shortcut modifier and its digits select tabs, so the spaces get Alt.
-const SPACE_DIGITS: u32 = if cfg!(target_os = "macos") { CTRL } else { ALT };
+/// The shortcut modifier.
+const CMD: u32 = CTRL;
+/// The modifier of the space digits: Ctrl is the shortcut modifier and its
+/// digits select tabs, so the spaces get Alt.
+const SPACE_DIGITS: u32 = ALT;
 
 /// The keys of the actions as the user has them (Settings → Shortcuts), and
 /// until when shortcuts are off because Settings records new keys.
@@ -123,8 +118,6 @@ impl crate::Engine {
     /// in a page first to whom `priorities` says.
     pub fn set_shortcut_keys(&self, overrides: &Overrides, priorities: &Priorities) {
         set_overrides(overrides, priorities);
-        #[cfg(target_os = "macos")]
-        crate::menubar::apply_keys();
     }
 
     /// The keys that spaces have of their own (Settings → Shortcuts).
@@ -141,8 +134,6 @@ impl crate::Engine {
     pub fn record_shortcut_keys(&self, recording: bool) {
         let until = recording.then(|| Instant::now() + RECORDING);
         pause(until);
-        #[cfg(target_os = "macos")]
-        crate::menubar::apply_keys();
         if let Some(until) = until {
             let end = move || {
                 // Still this recording, not a later one.
@@ -180,13 +171,11 @@ fn space_keys(combo: Combo) -> Option<Shortcut> {
 /// The modifier flags held after the last key event any of our browsers
 /// saw. Outside macOS, where the system cannot be asked, this is how the
 /// end of a round of `Ctrl+Tab` (the tab switcher) is seen.
-#[cfg(not(target_os = "macos"))]
 static MODIFIERS: AtomicU32 = AtomicU32::new(0);
 
 /// Note the modifiers of `event`; called for every key event before the
 /// page sees it. Letting go of Ctrl or Alt clears its flag even where the
 /// key-up still carries it (as under X11).
-#[cfg(not(target_os = "macos"))]
 pub fn note_modifiers(event: &KeyEvent) {
     // VK_CONTROL, VK_LCONTROL, VK_RCONTROL; VK_MENU, VK_LMENU, VK_RMENU.
     let released = match (event.type_ == KeyEventType::KEYUP, event.windows_key_code) {
@@ -199,7 +188,6 @@ pub fn note_modifiers(event: &KeyEvent) {
 
 /// Whether Ctrl (`primary` or `ctrl`) and Alt, as asked, were still held at
 /// the last key event.
-#[cfg(not(target_os = "macos"))]
 pub fn modifiers_held(primary: bool, ctrl: bool, alt: bool) -> bool {
     let wanted = (if primary || ctrl { CTRL } else { 0 }) | (if alt { ALT } else { 0 });
     MODIFIERS.load(Ordering::Relaxed) & wanted == wanted
@@ -213,8 +201,8 @@ fn pressed(event: &KeyEvent) -> Option<Combo> {
     let held = |flag: u32| event.modifiers & flag != 0;
     let mut combo = Combo::of_key(event.windows_key_code)?;
     combo.primary = held(CMD);
-    // Outside macOS Ctrl is the shortcut modifier, and the only Control key.
-    combo.ctrl = cfg!(target_os = "macos") && held(CTRL);
+    // Ctrl is the shortcut modifier, and the only Control key.
+    combo.ctrl = false;
     combo.alt = held(ALT);
     combo.shift = held(SHIFT);
     Some(combo)

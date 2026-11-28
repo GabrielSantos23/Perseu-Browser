@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import icon from "./assets/icon.png";
 import { userImageUrl, windowBackground } from "./backgrounds";
 import { Close } from "./Icons";
-import { IS_MAC, IS_WINDOWS, applyAppearance, dockedSide, findTab, lookOf, onPageCards, send, subscribe, type PageCards, type SidebarSide, type UiState } from "./bridge";
+import { IS_WINDOWS, applyAppearance, dockedSide, findTab, lookOf, onPageCards, send, subscribe, type PageCards, type SidebarSide, type UiState } from "./bridge";
 import { t } from "./i18n";
 import { useSidebarShortcuts } from "./useSidebarShortcuts";
 
@@ -31,7 +31,7 @@ export function Empty() {
   const side = dockedSide(appearance);
   const frame = windowBackground("frame", state.chrome, state.active_space, look, side, space?.accent);
   // Outside macOS this page draws a web panel's close button while no page is there, and on Windows the gap beside the docked panel that resizes it (on Linux the panel's window has its own strip there, `PanelGrip.tsx`).
-  const panel = !IS_MAC && state.web_panel ? findTab(state, state.web_panel) : null;
+  const panel = state.web_panel ? findTab(state, state.web_panel) : null;
   const zoom = appearance.text_scale / 100;
   const grip = panel && (
     <PanelResizer key={panel.id} id={panel.id} width={panel.panel_width} zoom={zoom} side={side} inset={cards?.inset ?? DEFAULT_INSET} />
@@ -52,14 +52,14 @@ export function Empty() {
   return (
     <div className="flex h-full select-none flex-col items-center justify-center gap-3.5" style={frame}>
       <img src={icon} width={72} height={72} alt="" draggable={false} />
-      <div className="text-[15px] text-[var(--muted)]">{t("page.empty.hint", { keys: IS_MAC ? "⌘T" : "Ctrl+T" })}</div>
+      <div className="text-[15px] text-[var(--muted)]">{t("page.empty.hint", { keys: "Ctrl+T" })}</div>
       {grip}
     </div>
   );
 }
 
 // The pages' corners: only macOS rounds them (`round_window_corners`).
-const PAGE_RADIUS = IS_MAC ? 10 : 0;
+const PAGE_RADIUS = 0;
 // How far the box casting a page's shadow lies inside the page's edge: only
 // the blurred part comes out from under the page, so no line shows along the
 // edge, nor a sliver where the box's corner is not quite the window's.

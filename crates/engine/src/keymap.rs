@@ -12,8 +12,6 @@ use serde::{Deserialize, Serialize};
 use crate::events::{DevPanel, Shortcut};
 use magnetite_ui::t;
 
-const MAC: bool = cfg!(target_os = "macos");
-
 /// A command whose keys the user can change.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -166,10 +164,9 @@ impl Action {
         }
     }
 
-    /// The keys the action has until the user changes them, on macOS (`mac`)
-    /// or elsewhere, as saved text (`Combo`'s format). The keys Chromium has
-    /// for the same command where the two differ by system.
-    fn default_keys(self, mac: bool) -> Option<&'static str> {
+    /// The keys the action has until the user changes them, as saved text
+    /// (`Combo`'s format): the keys Chromium has for the same command.
+    fn default_keys(self) -> Option<&'static str> {
         Some(match self {
             Self::NewTab => "primary+T",
             Self::FocusAddress => "primary+L",
@@ -188,7 +185,6 @@ impl Action {
             Self::NextSpace => "primary+alt+Right",
             Self::PrevSpace => "primary+alt+Left",
             // Beside the digits that choose a space by its place.
-            Self::SpacePicker if mac => "ctrl+0",
             Self::SpacePicker => "alt+0",
             Self::ToggleSidebar => "primary+S",
             Self::WebPanel => "primary+alt+P",
@@ -199,15 +195,10 @@ impl Action {
             Self::FindNext => "primary+G",
             Self::FindPrevious => "primary+shift+G",
             Self::Print => "primary+P",
-            Self::History if mac => "primary+Y",
             Self::History => "primary+H",
-            Self::Downloads if mac => "primary+alt+L",
             Self::Downloads => "primary+J",
-            Self::Settings if mac => "primary+,",
             Self::Settings => return None,
-            Self::ToggleDevTools if mac => "primary+alt+I",
             Self::ToggleDevTools => "primary+shift+I",
-            Self::DevConsole if mac => "primary+alt+J",
             Self::DevConsole => "primary+shift+J",
             Self::DevPicker => "primary+alt+C",
             Self::DevNetwork => "primary+alt+E",
@@ -217,13 +208,7 @@ impl Action {
 
     /// The default keys, as they count on this system.
     pub fn default_combo(self) -> Option<Combo> {
-        self.default_on(MAC)
-    }
-
-    /// The default keys of macOS (`mac`) or of the other systems, read as
-    /// this system reads keys.
-    fn default_on(self, mac: bool) -> Option<Combo> {
-        let combo: Combo = self.default_keys(mac)?.parse().ok()?;
+        let combo: Combo = self.default_keys()?.parse().ok()?;
         Some(combo.here())
     }
 }
@@ -285,8 +270,8 @@ fn key_name(code: i32) -> Option<String> {
 }
 
 /// A key with its modifiers. Saved as text, modifiers first:
-/// `primary+shift+T`. `primary` is Cmd on macOS and Ctrl elsewhere, so keys
-/// chosen on one system fit the other; `ctrl` is the Control key of a Mac.
+/// `primary+shift+T`. `primary` is Ctrl; `ctrl` is read from keys saved
+/// by older versions on a Mac, and counts as `primary` (`here`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(try_from = "String", into = "String")]
 pub struct Combo {
@@ -313,18 +298,14 @@ impl Combo {
         })
     }
 
-    /// The combo as it counts on this system: outside macOS there is one
-    /// Control key, which is `primary`.
+    /// The combo as it counts on this system: there is one Control key,
+    /// which is `primary` (keys saved elsewhere may name `ctrl`).
     #[must_use]
     pub fn here(self) -> Self {
-        if MAC {
-            self
-        } else {
-            Self {
-                primary: self.primary || self.ctrl,
-                ctrl: false,
-                ..self
-            }
+        Self {
+            primary: self.primary || self.ctrl,
+            ctrl: false,
+            ..self
         }
     }
 
@@ -381,7 +362,6 @@ impl fmt::Display for KeysError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::NotKeys(keys) => f.write_str(&t!("app.shortcuts.not_keys", keys = keys)),
-            Self::NeedsModifier if MAC => f.write_str(t!("app.shortcuts.needs_modifier_mac")),
             Self::NeedsModifier => f.write_str(t!("app.shortcuts.needs_modifier")),
             Self::Fixed(what) => f.write_str(&t!("app.shortcuts.fixed", what = what)),
         }
@@ -446,31 +426,16 @@ fn taken() -> impl Iterator<Item = (Combo, &'static str)> {
         ("primary+O", t!("app.shortcuts.taken.keep_peek")),
         ("F12", t!("menu.view.developer_tools")),
     ];
-    let own: Vec<(&str, &str)> = if MAC {
-        vec![
-            ("primary+Q", t!("app.shortcuts.taken.quit")),
-            ("primary+H", t!("common.hide")),
-            ("primary+alt+H", t!("menu.app.hide_others")),
-            ("primary+M", t!("menu.window.minimize")),
-            ("primary+alt+shift+V", t!("menu.edit.paste_match_style")),
-            ("primary+[", t!("menu.history.back")),
-            ("primary+]", t!("menu.history.forward")),
-            ("primary+alt+N", t!("app.shortcuts.taken.quick_search")),
-            ("primary+Tab", t!("app.shortcuts.taken.app_switcher")),
-            ("primary+Space", t!("app.shortcuts.taken.system_search")),
-        ]
-    } else {
-        vec![
-            ("primary+Y", t!("menu.edit.redo")),
-            ("alt+Left", t!("menu.history.back")),
-            ("alt+Right", t!("menu.history.forward")),
-            ("F5", t!("menu.view.reload")),
-            ("primary+shift+V", t!("menu.edit.paste_match_style")),
-            ("alt+F4", t!("app.shortcuts.taken.close_window")),
-        ]
-    };
-    // The digits choose a tab (Cmd or Ctrl) or a space (Ctrl; Alt outside macOS).
-    let space_digits = if MAC { "ctrl" } else { "alt" };
+    let own: Vec<(&str, &str)> = vec![
+        ("primary+Y", t!("menu.edit.redo")),
+        ("alt+Left", t!("menu.history.back")),
+        ("alt+Right", t!("menu.history.forward")),
+        ("F5", t!("menu.view.reload")),
+        ("primary+shift+V", t!("menu.edit.paste_match_style")),
+        ("alt+F4", t!("app.shortcuts.taken.close_window")),
+    ];
+    // The digits choose a tab (Ctrl) or a space (Alt).
+    let space_digits = "alt";
     let digits = (1..=9).flat_map(move |n| {
         [
             (
@@ -649,17 +614,14 @@ impl Overrides {
     }
 
     /// Without keys a shortcut cannot have, which may come from another
-    /// device or system (such an action keeps its default keys), and
-    /// without what says nothing on any system: an action on keys that are
-    /// its default both on macOS and elsewhere. What differs from the
-    /// default of one system stays, so "no keys for Settings", chosen on a
-    /// Mac, survives a device where Settings has none anyway.
+    /// device (such an action keeps its default keys), and without what
+    /// says nothing: an action on its default keys.
     #[must_use]
     pub fn sanitised(mut self) -> Self {
         self.0.retain(|action, own| {
             let fine = own.is_none_or(|combo| refusal(combo).is_none());
             let own = own.map(Combo::here);
-            fine && !(own == action.default_on(true) && own == action.default_on(false))
+            fine && own != action.default_combo()
         });
         self
     }
@@ -709,14 +671,6 @@ mod tests {
             assert_eq!(Action::of(action.shortcut()), Some(action));
             if let Some(keys) = action.default_combo() {
                 assert_eq!(refusal(keys), None, "{action:?}");
-                // The other systems' defaults must be usable there too.
-                for mac in [true, false] {
-                    assert!(
-                        action
-                            .default_keys(mac)
-                            .is_none_or(|k| k.parse::<Combo>().is_ok())
-                    );
-                }
                 assert!(!seen.contains(&keys), "{action:?} shares its default keys");
                 seen.push(keys);
             }
@@ -809,23 +763,18 @@ mod tests {
     }
 
     #[test]
-    fn no_keys_for_an_action_survives_a_system_where_it_has_none_anyway() {
-        // Settings has keys on macOS only. "None", chosen on a Mac, must not
-        // be dropped by a Linux device, or the Mac would get its keys back.
-        let keys: Overrides = serde_json::from_str(r#"{"settings":null}"#).unwrap();
-        assert_eq!(
-            serde_json::to_string(&keys).unwrap(),
-            r#"{"settings":null}"#
-        );
-        assert_eq!(keys.combo_of(Action::Settings), None);
-        // Reset saves nothing: each system has its own default again.
+    fn no_keys_for_an_action_is_saved_as_read() {
+        let keys: Overrides = serde_json::from_str(r#"{"find":null}"#).unwrap();
+        assert_eq!(serde_json::to_string(&keys).unwrap(), r#"{"find":null}"#);
+        assert_eq!(keys.combo_of(Action::Find), None);
+        // Reset saves nothing: the action has its default again.
         let mut keys = keys;
-        keys.reset(Action::Settings);
+        keys.reset(Action::Find);
         assert!(keys.is_empty());
-        assert_eq!(
-            keys.combo_of(Action::Settings),
-            Action::Settings.default_combo()
-        );
+        assert_eq!(keys.combo_of(Action::Find), Action::Find.default_combo());
+        // No keys for an action that has none anyway says nothing.
+        let none: Overrides = serde_json::from_str(r#"{"settings":null}"#).unwrap();
+        assert!(none.is_empty());
     }
 
     #[test]
@@ -854,10 +803,10 @@ mod tests {
     }
 
     #[test]
-    fn a_mac_control_key_is_the_one_control_key_elsewhere() {
+    fn a_saved_control_key_is_the_one_control_key() {
         let here = combo("ctrl+K").here();
-        assert_eq!(here.primary, !MAC);
-        assert_eq!(here.ctrl, MAC);
+        assert!(here.primary);
+        assert!(!here.ctrl);
         assert_eq!(combo("primary+K").here(), combo("primary+K"));
     }
 }

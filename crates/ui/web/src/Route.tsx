@@ -17,6 +17,8 @@ import { SpaceDialog } from "./SpaceDialog";
 import { Switcher } from "./Switcher";
 import { TopBar } from "./TopBar";
 import { TopBarPopup } from "./TopBarPopup";
+import { TabPreview } from "./TabPreview";
+import { Loading } from "./Loading";
 import { Welcome } from "./Welcome";
 
 /** Each magnetite://ui page: the sidebar, the top bar, settings, a shared folder, all downloads, the welcome page, the page behind the tabs, and the small windows over the page area. */
@@ -40,5 +42,7 @@ export function Route() {
   if (path.startsWith("/topbar")) return <TopBar />;
   if (path.startsWith("/empty")) return <Empty />;
   if (path.startsWith("/popup")) return <TopBarPopup />;
+  if (path.startsWith("/preview")) return <TabPreview />;
+  if (path.startsWith("/loading")) return <Loading />;
   return <App />;
 }

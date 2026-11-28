@@ -48,9 +48,6 @@ impl Engine {
     /// Keep the close button (and on Linux the strip) at the web panel's
     /// edge: call after pages were shown, hidden or laid out.
     pub(crate) fn sync_panel_close(&self) {
-        if cfg!(target_os = "macos") {
-            return;
-        }
         #[cfg(target_os = "linux")]
         self.sync_panel_strip();
         let place = self.panel_close_place();

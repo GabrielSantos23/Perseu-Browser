@@ -91,8 +91,6 @@ impl Engine {
             return;
         };
         if let Ok(media) = parse_report(json) {
-            #[cfg(target_os = "macos")]
-            crate::pip::follow(id, media.as_ref());
             // Chromium's video window has a taskbar button of its own.
             #[cfg(target_os = "windows")]
             if media.as_ref().is_some_and(|m| m.pip) {
@@ -144,21 +142,9 @@ impl Engine {
             if (!v || v.disablePictureInPicture || document.pictureInPictureElement) return false; \
             return v.requestPictureInPicture().then(() => true, () => false); })()";
         const LEAVE: &str = "document.pictureInPictureElement ? document.exitPictureInPicture().then(() => true, () => false) : false";
-        #[cfg(target_os = "macos")]
-        if enter {
-            crate::pip::requested(id);
-        }
         // Only entering needs the user's gesture; leaving must not hand the
         // page one.
         self.evaluate_in_page(id, if enter { ENTER } else { LEAVE }, enter);
-    }
-
-    /// Leave picture-in-picture and pause the video (Close on its controls).
-    #[cfg(target_os = "macos")]
-    pub(crate) fn content_close_picture_in_picture(&self, id: ContentId) {
-        const CLOSE: &str = "(() => { const v = document.pictureInPictureElement; if (!v) return false; \
-            return document.exitPictureInPicture().then(() => { v.pause(); return true; }, () => false); })()";
-        self.evaluate_in_page(id, CLOSE, false);
     }
 
     /// Evaluate `expression` in page `id` (`evaluate`).

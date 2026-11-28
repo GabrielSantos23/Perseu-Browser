@@ -8,8 +8,6 @@ import { language, rich, t } from "../i18n";
 import { Field, Group, Switch } from "./fields";
 import type { Info } from "./types";
 
-/** Magnetite's own sync server: free to use, run by StackForge (docs/adr/0008-public-sync-server.md). */
-const PUBLIC_SYNC = "https://sync.magnetitebrowser.org";
 
 /** A start ("create") or join of a chain whose outcome the app has not reported yet. */
 export type SyncJob = "create" | "join";
@@ -69,10 +67,10 @@ function QrCode({ rows, label }: { rows: string[]; label: string }) {
  */
 export function SyncSection({ info, reload, job, setJob, spaces = true, only }: { info: Info; reload: () => Promise<Info>; job: SyncJob | null; setJob: (job: SyncJob | null) => void; spaces?: boolean; only?: SyncJob }) {
   const sy = info.settings.sync;
-  const ownAtStart = !!sy.server_url && sy.server_url !== PUBLIC_SYNC;
-  const [own, setOwn] = useState(ownAtStart);
-  const [custom, setCustom] = useState(ownAtStart ? sy.server_url : "");
-  const server = own ? custom.trim() : PUBLIC_SYNC;
+  // There is no public server: sync runs through a server of the user's own.
+  const own = true;
+  const [custom, setCustom] = useState(sy.server_url ?? "");
+  const server = custom.trim();
   const [invite, setInvite] = useState("");
   const [words, setWords] = useState("");
   const { armed, arm } = useArmed(4000);
@@ -189,21 +187,9 @@ export function SyncSection({ info, reload, job, setJob, spaces = true, only }: 
   return (
     <div className="space-y-4">
       <Group>
-        <Field
-          side
-          label={t("sync.server.label")}
-          hint={own ? t("sync.server.own_hint") : t("sync.server.public_hint")}
-        >
-          <div className="seg">
-            <button data-on={!own || undefined} aria-pressed={!own} onClick={() => setOwn(false)}>Magnetite Sync</button>
-            <button data-on={own || undefined} aria-pressed={own} onClick={() => setOwn(true)}>{t("sync.server.own")}</button>
-          </div>
+        <Field label={t("sync.server.address")} hint={t("sync.server.own_hint")}>
+          <input className="field" value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="https://sync.example.org" aria-label={t("sync.server.address")} spellCheck={false} />
         </Field>
-        {own && (
-          <Field label={t("sync.server.address")}>
-            <input className="field" value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="https://sync.example.org" aria-label={t("sync.server.address")} spellCheck={false} />
-          </Field>
-        )}
         {only !== "join" && (
           <Field label={only ? t("sync.create.label_only") : t("sync.create.label")} hint={only ? t("sync.create.hint_only") : t("sync.create.hint")}>
             {own && <input className="field mb-3" value={invite} onChange={(e) => setInvite(e.target.value)} placeholder={t("sync.create.invite")} spellCheck={false} />}
@@ -223,7 +209,7 @@ export function SyncSection({ info, reload, job, setJob, spaces = true, only }: 
       </Group>
       {(refused ?? sy.last_error) && <div className="hint" style={{ color: "var(--danger)" }}>{refused ?? sy.last_error}</div>}
       {spaces && <Group><SpacesOnThisDevice info={info} reload={reload} /></Group>}
-      <p className="hint">{t("sync.zero_knowledge")} {own ? t("sync.kept_own") : t("sync.kept_public")}</p>
+      <p className="hint">{t("sync.zero_knowledge")} {t("sync.kept_own")}</p>
     </div>
   );
 }

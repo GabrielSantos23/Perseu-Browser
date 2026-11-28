@@ -125,16 +125,14 @@ pub struct Installed {
     pub path: PathBuf,
 }
 
-/// Browsers we know, with their data folders per platform: macOS below
-/// `~/Library/Application Support`, Linux below `~` (or, installed as a
-/// Flatpak with one of the IDs in `flatpak`, below that app's own home) and
-/// Windows
-/// below `%LOCALAPPDATA%` (or `%APPDATA%` where marked).
+/// Browsers we know, with their data folders per platform: Linux below
+/// `~` (or, installed as a Flatpak with one of the IDs in `flatpak`, below
+/// that app's own home) and Windows below `%LOCALAPPDATA%` (or `%APPDATA%`
+/// where marked).
 struct Known {
     key: &'static str,
     name: &'static str,
     kind: Kind,
-    macos: &'static str,
     /// The likeliest first.
     linux: &'static [&'static str],
     flatpak: &'static [&'static str],
@@ -147,7 +145,6 @@ const KNOWN: &[Known] = &[
         key: "chrome",
         name: "Google Chrome",
         kind: Kind::Chromium,
-        macos: "Google/Chrome",
         linux: &[".config/google-chrome"],
         flatpak: &["com.google.Chrome"],
         windows: "Google/Chrome/User Data",
@@ -157,7 +154,6 @@ const KNOWN: &[Known] = &[
         key: "brave",
         name: "Brave",
         kind: Kind::Chromium,
-        macos: "BraveSoftware/Brave-Browser",
         linux: &[".config/BraveSoftware/Brave-Browser"],
         flatpak: &["com.brave.Browser"],
         windows: "BraveSoftware/Brave-Browser/User Data",
@@ -167,7 +163,6 @@ const KNOWN: &[Known] = &[
         key: "edge",
         name: "Microsoft Edge",
         kind: Kind::Chromium,
-        macos: "Microsoft Edge",
         linux: &[".config/microsoft-edge"],
         flatpak: &["com.microsoft.Edge"],
         windows: "Microsoft/Edge/User Data",
@@ -177,7 +172,6 @@ const KNOWN: &[Known] = &[
         key: "vivaldi",
         name: "Vivaldi",
         kind: Kind::Chromium,
-        macos: "Vivaldi",
         linux: &[".config/vivaldi"],
         flatpak: &["com.vivaldi.Vivaldi"],
         windows: "Vivaldi/User Data",
@@ -187,7 +181,6 @@ const KNOWN: &[Known] = &[
         key: "opera",
         name: "Opera",
         kind: Kind::Chromium,
-        macos: "com.operasoftware.Opera",
         linux: &[".config/opera"],
         flatpak: &["com.opera.Opera"],
         windows: "Opera Software/Opera Stable",
@@ -197,7 +190,6 @@ const KNOWN: &[Known] = &[
         key: "chromium",
         name: "Chromium",
         kind: Kind::Chromium,
-        macos: "Chromium",
         linux: &[".config/chromium"],
         flatpak: &[
             "org.chromium.Chromium",
@@ -207,10 +199,36 @@ const KNOWN: &[Known] = &[
         windows_roaming: false,
     },
     Known {
+        key: "helium",
+        name: "Helium",
+        kind: Kind::Chromium,
+        linux: &[".config/net.imput.helium"],
+        flatpak: &["net.imput.helium"],
+        windows: "imput/Helium/User Data",
+        windows_roaming: false,
+    },
+    Known {
+        key: "thorium",
+        name: "Thorium",
+        kind: Kind::Chromium,
+        linux: &[".config/thorium"],
+        flatpak: &[],
+        windows: "Thorium/User Data",
+        windows_roaming: false,
+    },
+    Known {
+        key: "opera_gx",
+        name: "Opera GX",
+        kind: Kind::Chromium,
+        linux: &[],
+        flatpak: &[],
+        windows: "Opera Software/Opera GX Stable",
+        windows_roaming: true,
+    },
+    Known {
         key: "zen",
         name: "Zen",
         kind: Kind::Zen,
-        macos: "zen",
         linux: &[".zen"],
         flatpak: &["app.zen_browser.zen"],
         windows: "zen",
@@ -220,7 +238,6 @@ const KNOWN: &[Known] = &[
         key: "firefox",
         name: "Firefox",
         kind: Kind::Firefox,
-        macos: "Firefox",
         // Firefox keeps using `~/.mozilla` where it exists; new installs
         // (Firefox 147 and later) start below `~/.config` instead.
         linux: &[".mozilla/firefox", ".config/mozilla/firefox"],
@@ -232,17 +249,24 @@ const KNOWN: &[Known] = &[
         key: "librewolf",
         name: "LibreWolf",
         kind: Kind::Firefox,
-        macos: "librewolf",
         linux: &[".librewolf"],
         flatpak: &["io.gitlab.librewolf-community"],
         windows: "librewolf",
         windows_roaming: true,
     },
     Known {
+        key: "floorp",
+        name: "Floorp",
+        kind: Kind::Firefox,
+        linux: &[".floorp"],
+        flatpak: &["one.ablaze.floorp"],
+        windows: "Floorp",
+        windows_roaming: true,
+    },
+    Known {
         key: "waterfox",
         name: "Waterfox",
         kind: Kind::Firefox,
-        macos: "Waterfox",
         linux: &[".waterfox"],
         flatpak: &["net.waterfox.waterfox"],
         windows: "Waterfox",
@@ -253,12 +277,7 @@ const KNOWN: &[Known] = &[
 /// Where `k` may keep its data on this platform, the likeliest first.
 fn data_folders(k: &Known) -> Vec<PathBuf> {
     let home = || std::env::var_os("HOME").map(PathBuf::from);
-    if cfg!(target_os = "macos") {
-        home()
-            .map(|h| h.join("Library/Application Support").join(k.macos))
-            .into_iter()
-            .collect()
-    } else if cfg!(target_os = "windows") {
+    if cfg!(target_os = "windows") {
         let var = if k.windows_roaming {
             "APPDATA"
         } else {
@@ -332,19 +351,13 @@ pub fn import(browser: &Installed) -> Result<SidebarSnapshot, ImportError> {
 
 /// Default location of the sidebar file on this platform, if known.
 pub fn default_sidebar_path() -> Option<PathBuf> {
-    #[cfg(target_os = "macos")]
-    {
-        std::env::var_os("HOME").map(|home| {
-            PathBuf::from(home).join("Library/Application Support/Arc/StorableSidebar.json")
-        })
-    }
     #[cfg(target_os = "windows")]
     {
         std::env::var_os("LOCALAPPDATA").map(|base| {
             PathBuf::from(base).join("Packages/TheBrowserCompany.Arc_ttt1ap7aakyb4/LocalCache/Local/Arc/StorableSidebar.json")
         })
     }
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    #[cfg(not(target_os = "windows"))]
     {
         None
     }

@@ -1,0 +1,241 @@
+{
+  "title": "Boas-vindas",
+  "steps": {
+    "welcome": "Boas-vindas",
+    "sync": "Seus dispositivos",
+    "import": "Suas abas",
+    "privacy": "Pesquisa e anúncios",
+    "look": "Aparência",
+    "habits": "Abas e links",
+    "done": "Pronto",
+    "position": "Etapa {step} de {total}"
+  },
+  "rail_note": "Sem conta, sem telemetria. Tudo o que é perguntado aqui também está nas Configurações.",
+  "count": {
+    "spaces_one": "{count} espaço",
+    "spaces_other": "{count} espaços",
+    "spaces_many": "{count} espaços",
+    "tabs_one": "{count} aba",
+    "tabs_other": "{count} abas",
+    "tabs_many": "{count} abas",
+    "bookmarks_one": "{count} favorito",
+    "bookmarks_other": "{count} favoritos",
+    "bookmarks_many": "{count} favoritos"
+  },
+  "start": {
+    "title": "Boas-vindas ao Magnetite",
+    "intro": "Um navegador construído em torno de uma barra lateral: espaços para as coisas que você faz, abas que se organizam sozinhas e nada sobre você coletado em lugar nenhum.",
+    "again": "As perguntas da primeira inicialização, mais uma vez. Nada do que você configurou muda até você escolher algo.",
+    "new": {
+      "title": "Sou novo por aqui",
+      "hint": "Traga suas abas de outro navegador e responda algumas perguntas rápidas."
+    },
+    "join": {
+      "title": "Já uso o Magnetite",
+      "hint": "Digite o código de sincronização de outro dispositivo: seus espaços e abas vêm de lá."
+    }
+  },
+  "sketch": {
+    "favorites": "Favoritos fixos",
+    "pinned": "Fixadas",
+    "today": "Hoje",
+    "spaces": "Espaços"
+  },
+  "sync": {
+    "syncing_title": "Este dispositivo sincroniza",
+    "join": {
+      "title": "Junte-se aos seus outros dispositivos",
+      "intro": "Digite as 24 palavras que Configurações → Sincronização mostra em um dispositivo que já sincroniza. Este dispositivo então recebe a barra lateral dos outros, criptografada de ponta a ponta; o servidor nunca vê o que há nela.",
+      "syncing": "Seus espaços, abas fixadas e favoritos fixos chegam da cadeia, e com eles quando as abas são organizadas, onde os links abrem e seus atalhos. Não há nada para importar."
+    },
+    "create": {
+      "title": "Sincronize com seus outros dispositivos",
+      "intro": "Opcional. Com a sincronização, seus espaços, abas fixadas e favoritos fixos são os mesmos em todos os seus computadores, criptografados antes de sair deste. Sem conta. Precisa de um servidor seu. Pode esperar: Configurações → Sincronização tem o mesmo.",
+      "syncing": "Digite as 24 palavras abaixo nos seus outros dispositivos, em Configurações → Sincronização ou na página de boas-vindas deles. Eles recebem a barra lateral deste."
+    }
+  },
+  "import": {
+    "title": "Traga suas abas",
+    "intro": "Escolha um navegador para ver o que ele tem. O Magnetite lê as abas abertas e fixadas, os grupos de abas e os favoritos, nunca senhas, cookies ou histórico, e nada sai deste computador. Tudo entra quando você começa a navegar.",
+    "none_found": "Nenhum outro navegador encontrado neste computador.",
+    "browser": {
+      "reading": "Lendo…",
+      "failed": "Não foi possível ler",
+      "empty": "Nada para trazer",
+      "not_coming": "Não vem junto",
+      "coming": "Vem junto",
+      "all_off": "Todos os espaços desativados",
+      "unread": "Mostrar o que ele tem",
+      "error": "{browser}: {error}"
+    },
+    "sidebar": {
+      "title": "Sua barra lateral, como ela vai começar",
+      "hint": "Cada linha é um espaço: uma barra lateral própria para uma parte do seu dia, como trabalho ou pessoal, com suas próprias abas. Você alterna entre espaços na barra lateral. Mude um nome ou ícone aqui, ou desative um espaço que você não quer."
+    },
+    "from": {
+      "spaces": "De {browser}",
+      "spaces_favorites_one": "De {browser}, com {count} favorito fixo",
+      "spaces_favorites_other": "De {browser}, com {count} favoritos fixos",
+      "spaces_favorites_many": "De {browser}, com {count} favoritos fixos",
+      "plain": "De {browser}: ele não tem espaços, então tudo vem como um só. Dê o nome que quiser.",
+      "plain_favorites_one": "De {browser}: ele não tem espaços, então tudo vem como um só. Dê o nome que quiser. {count} favorito fixo vem junto também.",
+      "plain_favorites_other": "De {browser}: ele não tem espaços, então tudo vem como um só. Dê o nome que quiser. {count} favoritos fixos vêm junto também.",
+      "plain_favorites_many": "De {browser}: ele não tem espaços, então tudo vem como um só. Dê o nome que quiser. {count} favoritos fixos vêm junto também."
+    },
+    "space": {
+      "choose_icon": "Escolha um ícone",
+      "icon_of": "Ícone do espaço {name}",
+      "name_of": "Nome do espaço {name}",
+      "bring_along": "Trazer {name}",
+      "stays_behind": "Fica para trás",
+      "contents": "{tabs}, {bookmarks}",
+      "same_name": "Outro espaço que está chegando se chama \"{name}\": este continua um espaço próprio, como \"{final}\"."
+    },
+    "passwords": "<b>Senhas e extensões</b> não são lidas. O Magnetite oferece salvar uma senha na próxima vez que você entrar em algum lugar, e as extensões do Chrome, incluindo um gerenciador de senhas, são instaladas pela Chrome Web Store (Configurações → Extensões).",
+    "safari": "<b>Vindo de outro navegador?</b> Exporte os favoritos dele para um arquivo e importe-o depois em Configurações → Favoritos."
+  },
+  "privacy": {
+    "title": "Pesquisa e anúncios",
+    "intro": "Duas escolhas sobre o que sai deste computador. O próprio Magnetite não envia nada para lugar nenhum.",
+    "search": {
+      "label": "Pesquisar com",
+      "hint": "Usado quando o que você digita na barra de comandos não é um endereço web. Nada vai para ele até você pesquisar; há mais em Configurações → Pesquisa."
+    },
+    "ads": {
+      "label": "Anúncios e rastreadores",
+      "hint": "Os sites carregam anúncios e rastreadores de endereços conhecidos. Uma lista de filtros nomeia esses endereços, e o Magnetite barra o que está nela antes de carregar. Cada lista é baixada do seu editor, que vê seu endereço IP como qualquer site; o que você navega nunca é enviado.",
+      "list_from": "De {host}.",
+      "recommended": {
+        "title": "Bloquear com as listas recomendadas",
+        "hint_one": "{count} lista contra anúncios, rastreadores e avisos de \"desative seu bloqueador\".",
+        "hint_other": "{count} listas contra anúncios, rastreadores e avisos de \"desative seu bloqueador\".",
+        "hint_many": "{count} listas contra anúncios, rastreadores e avisos de \"desative seu bloqueador\"."
+      },
+      "own": {
+        "title": "Escolher as listas eu mesmo",
+        "hint_one": "Toda a {count} lista, para ativar uma a uma.",
+        "hint_other": "Todas as {count} listas, para ativar uma a uma.",
+        "hint_many": "Todas as {count} listas, para ativar uma a uma.",
+        "none": "Escolha pelo menos uma lista: sem nenhuma, nada é bloqueado."
+      },
+      "off": {
+        "title": "Não bloquear",
+        "hint": "Nada é baixado. Você pode ativar depois em Configurações → Bloqueio de conteúdo."
+      },
+      "fetched_first_site_one": "Nada foi baixado ainda: a lista é buscada quando você abrir o primeiro site.",
+      "fetched_first_site_other": "Nada foi baixado ainda: as listas são buscadas quando você abrir o primeiro site.",
+      "fetched_first_site_many": "Nada foi baixado ainda: as listas são buscadas quando você abrir o primeiro site.",
+      "fetched_on_continue_one": "Nada foi baixado ainda: a lista é buscada quando você continuar.",
+      "fetched_on_continue_other": "Nada foi baixado ainda: as listas são buscadas quando você continuar.",
+      "fetched_on_continue_many": "Nada foi baixado ainda: as listas são buscadas quando você continuar.",
+      "lists_on": "Estas listas estão ativadas.",
+      "failed": "Não foi possível configurar o bloqueio de anúncios: {error}"
+    }
+  },
+  "look": {
+    "title": "Como fica",
+    "intro": "A barra lateral e as páginas do próprio Magnetite; as páginas web mantêm o próprio visual. Esta página segue o que você escolher. Cada espaço pode ter cor e fundo próprios depois, em Configurações → Aparência.",
+    "layout": {
+      "label": "Voltar, avançar e o endereço",
+      "hint": "No topo da barra lateral, o que deixa toda a altura da janela para a página, ou em uma barra atravessando a janela, onde a maioria dos navegadores os coloca. Com a barra, a barra lateral também pode ficar à direita.",
+      "sidebar": "Na barra lateral",
+      "top_bar": "Em uma barra no topo",
+      "top_bar_right": "No topo, barra lateral à direita"
+    },
+    "text_size": {
+      "label": "Tamanho do texto",
+      "hint": "Da barra lateral, da barra de comandos e de páginas como esta. As páginas web têm zoom próprio.",
+      "small": "Pequeno",
+      "normal": "Normal",
+      "large": "Grande",
+      "largest": "Maior"
+    },
+    "density": {
+      "label": "Linhas na barra lateral",
+      "hint": "A altura das linhas de abas e o espaço entre elas.",
+      "compact": "Compacto",
+      "comfortable": "Confortável",
+      "spacious": "Espaçoso"
+    }
+  },
+  "habits": {
+    "title": "Abas e links",
+    "intro": "O Magnetite arruma tudo por você: páginas que você não está vendo deixam de usar memória, e abas esquecidas saem da barra lateral. É assim que começa, e a maioria das pessoas deixa assim.",
+    "unload": {
+      "title": "Descarregar uma página fora da tela por",
+      "hint": "Uma página descarregada não usa memória. A aba fica, e a página carrega de novo quando você a abre. Favoritos fixos ficam carregados."
+    },
+    "archive": {
+      "title": "Arquivar uma aba de Hoje sem uso por",
+      "hint": "As abas de Hoje são as que você abre no dia a dia. Deixada de lado por esse tempo, uma aba sai da barra lateral e vai para o arquivo, onde você a encontra de novo. Abas fixadas e favoritos fixos ficam."
+    },
+    "links": {
+      "title": "Abrir links de outros apps em",
+      "hint": "Links do e-mail, do Slack e de outros apps, quando o Magnetite é o seu navegador padrão. Uma minijanela é uma pequena janela própria; um clique leva a página dela para um espaço."
+    },
+    "something_else": "Outra coisa"
+  },
+  "done": {
+    "title": "Pronto quando você quiser",
+    "intro": "Isto é o que você escolheu; tudo pode ser mudado nas Configurações.",
+    "intro_importing": "Suas abas entram quando você começar a navegar. Isto é o que você escolheu; tudo pode ser mudado nas Configurações.",
+    "tabs": {
+      "label": "Abas",
+      "from": "De {browsers}",
+      "browser": "{browser} ({spaces}, {tabs})",
+      "and": "{rest} e {last}",
+      "fresh": "Um começo do zero, nada importado"
+    },
+    "search": {
+      "label": "Pesquisa",
+      "own": "A sua própria"
+    },
+    "ads": {
+      "label": "Anúncios e rastreadores",
+      "off": "Não bloqueados",
+      "on_one": "Bloqueados com {count} lista",
+      "on_other": "Bloqueados com {count} listas",
+      "on_many": "Bloqueados com {count} listas"
+    },
+    "tabs_left": {
+      "label": "Abas deixadas de lado",
+      "archived": "Descarregadas após {unload}, arquivadas após {archive}",
+      "never_archived": "Descarregadas após {unload}, nunca arquivadas",
+      "a_while": "um tempo"
+    },
+    "look": {
+      "label": "Aparência",
+      "summary": "{layout}, {text}",
+      "sidebar": "Tudo na barra lateral",
+      "top_bar": "Uma barra no topo",
+      "top_bar_right": "Uma barra no topo, a barra lateral à direita",
+      "small": "texto pequeno",
+      "normal": "texto normal",
+      "large": "texto grande",
+      "largest": "texto maior",
+      "percent": "texto a {percent}%"
+    },
+    "sync": {
+      "label": "Sincronização",
+      "on": "Com seus outros dispositivos",
+      "off": "Só neste computador"
+    },
+    "more_keys": "Mais em Configurações → Atalhos.",
+    "default_browser": {
+      "label": "Tornar o Magnetite o navegador padrão",
+      "hint": "Links do e-mail, do Slack e de outros apps passam a abrir aqui. O sistema pede confirmação logo depois que você começar a navegar."
+    },
+    "import_failed_one": "{failures} Nada foi importado. Comece de novo para seguir sem ele.",
+    "import_failed_other": "{failures} Nada foi importado. Comece de novo para seguir sem eles.",
+    "import_failed_many": "{failures} Nada foi importado. Comece de novo para seguir sem eles."
+  },
+  "actions": {
+    "skip": "Pular as perguntas",
+    "go_through": "Responder",
+    "go_on_without": "Seguir sem",
+    "not_now": "Agora não",
+    "start_fresh": "Começar do zero",
+    "importing": "Importando…",
+    "start": "Começar a navegar"
+  }
+}

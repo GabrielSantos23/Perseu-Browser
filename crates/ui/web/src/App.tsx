@@ -1,27 +1,27 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { dragWindowFromFloat, dragWindowFromSidebarSpace } from "./floatDrag";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArchiveView } from "./ArchiveView";
 import { BookmarksView } from "./BookmarksView";
 import { DownloadsView } from "./DownloadsView";
 import { HistoryView } from "./HistoryView";
-import { LibraryButton } from "./LibraryButton";
+import { DownloadsButton } from "./DownloadsButton";
 import { SidebarResizer } from "./SidebarResizer";
 import { ContextMenu, SEPARATOR, type MenuItem } from "./ContextMenu";
-import { Back, Close, Dots, FolderIcon, Forward, Plus, MaskIcon, PrivateIcon, Reload, SidebarIcon, SmartFolderIcon, SpacePlus, SplitIcon, TabPlus } from "./Icons";
+import { Back, ChevronUp, Close, Dots, FoldIcon, Forward, MaskIcon, NewFolderIcon, Plus, PrivateIcon, Reload, Reset, SidebarIcon, SmartFolderIcon, SplitIcon, TabPlus, TrashIcon } from "./Icons";
 import { AddressRow } from "./AddressRow";
 import { CaptureToast } from "./CaptureToast";
 import { record } from "./recorder";
 import { MediaBar, type MediaEntry } from "./MediaBar";
-import { NewMenu } from "./NewMenu";
 import { ExtensionBar, PinnedExtensions } from "./PinnedExtensions";
 import { DeviceTabRow, FavoriteLists, NodeList, RenameInput, SplitRow, TabRow, movedUnder, type RowContext } from "./Rows";
 import { windowBackground } from "./backgrounds";
-import { IS_MAC, accentCss, applyAppearance, dockedSide, favoriteShows, keyLabel, lookOf, findTab, findTabInSpace, hostOf, onNotice, onOpenArchive, onOpenBookmarks, onOpenDownloads, onOpenHistory, onRecord, send, splitIds, subscribe, type LibraryView, type Space, type SplitNode, type UiState } from "./bridge";
+import { accentCss, applyAppearance, dockedSide, favoriteShows, keyLabel, lookOf, findTab, findTabInSpace, hostOf, onNotice, onOpenArchive, onOpenBookmarks, onOpenDownloads, onOpenHistory, onRecord, pageZoom, send, splitIds, subscribe, type LibraryView, type SidebarNode, type Space, type SidebarSide, type SplitNode, type UiState } from "./bridge";
 import { IconPicker, SpaceIcon } from "./Glyphs";
-import { SpaceSwitcher } from "./SpaceSwitcher";
 import { dragging, endDrag, indexAfterTaking, movedIds } from "./dnd";
 import { useSpaceSwipe } from "./useSpaceSwipe";
 import { keysHint, keysLabel } from "./settings/shortcutKeys";
 import { useSidebarShortcuts } from "./useSidebarShortcuts";
+import { spaceMenuItems } from "./spaceMenu";
 import { t } from "./i18n";
 import { reportMediaDevices } from "./mediaDevices";
 
@@ -30,11 +30,21 @@ import { reportMediaDevices } from "./mediaDevices";
  * the docked one is hidden. It leaves when the pointer does (or on Esc).
  */
 const FLOAT = new URLSearchParams(location.search).has("float");
+// The sidebar's page only: this module loads with every page of the UI.
+if (location.pathname === "/") {
+  if (FLOAT) dragWindowFromFloat();
+  dragWindowFromSidebarSpace();
+}
+
+/** Where "Send feedback" goes: the project's issues. */
+
+/** The ids of every folder in `nodes`, nested ones too. */
+function folderIds(nodes: SidebarNode[]): string[] {
+  return nodes.flatMap((n) => (n.kind === "folder" ? [n.id, ...folderIds(n.children)] : []));
+}
 
 export function App() {
   const [state, setState] = useState<UiState | null>(null);
-  const [newMenu, setNewMenu] = useState(false);
-  const closeNewMenu = useCallback(() => setNewMenu(false), []);
   const newProfileFor = useCallback((tabId: string) => send({ cmd: "open_palette", mode: "new_profile", tab: tabId }), []);
   // Direction the space list slides in from after a space change.
   const enter = useRef({ id: "", index: 0, x: 0 });
@@ -42,7 +52,8 @@ export function App() {
   // A full-height view in place of the sidebar.
   const [panel, setPanel] = useState<LibraryView | null>(null);
   const closePanel = useCallback(() => setPanel(null), []);
-  const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
+  // `above` and `large`: the sidebar's own menus (the space menu, a right click on empty space).
+  const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[]; above?: boolean; large?: boolean; from?: string; label?: string } | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   // The space whose title is being edited (it shows once that space is active).
   const [renamingSpace, setRenamingSpace] = useState<string | null>(null);
@@ -124,15 +135,16 @@ export function App() {
   // Back, forward and reload act on the page in front: the peek while one is open.
   const frontRt = state.peek ? state.peek.runtime : activeRt;
   const activeItem = state.active_tab ? findTab(state, state.active_tab) : null;
-  const topBar = state.settings.appearance.top_bar && !FLOAT;
+  // With the top bar on, the floating sidebar leaves the band and the address to it, as the docked one does.
+  const topBar = state.settings.appearance.top_bar;
   const extensionBar = state.settings.appearance.extension_bar;
   const side = dockedSide(state.settings.appearance);
   const spaceVars = { ["--space" as string]: accentCss(space.accent), ["--space-soft" as string]: accentCss(space.accent, 0.14), ["--bg" as string]: state.chrome, ...windowBackground("sidebar", state.chrome, space.id, lookOf(state.settings.appearance, space.id), side, space.accent) };
-  // Media in tabs that are not on screen, playing ones first (at most two rows).
-  const onScreen = new Set(state.panes.length > 1 ? state.panes : state.active_tab ? [state.active_tab] : []);
+  // Media in tabs, playing ones first (at most two rows).
   const media: MediaEntry[] = Object.entries(state.runtime)
     .flatMap(([id, rt]) => {
-      const tab = !onScreen.has(id) && rt.media ? findTab(state, id) : null;
+      // Also the tab in front: the controls stay while it plays.
+      const tab = rt.media ? findTab(state, id) : null;
       return tab && rt.media ? [{ tab, rt, media: rt.media }] : [];
     })
     .sort((a, b) => Number(b.media.playing) - Number(a.media.playing))
@@ -140,13 +152,10 @@ export function App() {
 
   // Shown over the library views too: "That file was moved or deleted" answers a click in Downloads.
   const noticeBox = notice && <div className="notice" role="status">{notice}</div>;
-  // The pages cover the window's own buttons while the sidebar is hidden; the top bar keeps them.
-  const windowButtons = FLOAT && IS_MAC && !state.settings.appearance.top_bar && <WindowButtons />;
   // A library view leaves its top band empty: the window buttons lie over it, where the sidebar's own band has them.
   const library = (view: ReactNode) => (
     <div className="relative h-full" style={spaceVars}>
       {view}
-      {windowButtons && <div className="absolute left-2 top-[15px]">{windowButtons}</div>}
       {noticeBox}
     </div>
   );
@@ -193,14 +202,34 @@ export function App() {
   };
 
 
+  // The footer space button's menu: the spaces, then new windows and tabs,
+  // then the library views and settings, then quitting.
+  const spaceButtonMenu = (): MenuItem[] => spaceMenuItems(state, setPanel);
+
+  // A right click on empty space in the lists: making things, tidying, the sidebar itself.
+  const listMenu = (x: number, y: number) => {
+    const folders = folderIds(space.pinned);
+    setMenu({ x, y, large: true, label: t("sidebar.list_menu.label"), items: [
+      { label: isPrivate ? t("sidebar.new_menu.private_tab") : t("common.new_tab"), icon: <TabPlus width={16} height={16} />, hint: keysLabel(state.keys.new_tab), onClick: () => send({ cmd: "open_palette", mode: "new" }) },
+      { label: t("sidebar.list_menu.new_folder"), icon: <NewFolderIcon width={16} height={16} />, disabled: isPrivate, onClick: () => send({ cmd: "new_folder", title: "" }) },
+      { label: t("sidebar.list_menu.smart_folder"), icon: <SmartFolderIcon width={16} height={16} />, disabled: isPrivate, onClick: () => send({ cmd: "smart_folder_dialog" }) },
+      { label: t("sidebar.list_menu.split"), icon: <SplitIcon width={16} height={16} />, hint: keysLabel(state.keys.new_split), disabled: !activeItem, onClick: () => send({ cmd: "open_palette", mode: "split" }) },
+      SEPARATOR,
+      { label: t("sidebar.list_menu.clear"), icon: <TrashIcon width={16} height={16} />, danger: true, disabled: space.today.length === 0, confirm: t("sidebar.list_menu.clear_confirm"), onClick: () => send({ cmd: "archive_today" }) },
+      { label: t("sidebar.list_menu.reopen"), icon: <Reset width={16} height={16} />, hint: keysLabel(state.keys.reopen_closed), disabled: state.archive_count === 0, onClick: () => send({ cmd: "reopen_closed" }) },
+      SEPARATOR,
+      { label: t("sidebar.list_menu.fold"), icon: <FoldIcon width={16} height={16} />, disabled: folders.length === 0, onClick: () => folders.forEach((id) => send({ cmd: "set_folder_open", id, open: false })) },
+      { label: t("sidebar.list_menu.hide"), icon: <SidebarIcon width={16} height={16} />, hint: keysLabel(state.keys.toggle_sidebar), onClick: () => send({ cmd: "toggle_sidebar" }) },
+    ] });
+  };
+
   return (
-    <div className="flex flex-col h-full" style={spaceVars} ref={swipe.ref} data-float={FLOAT || undefined} data-side={side} key={FLOAT ? shownAt : undefined}>
+    <div className="flex flex-col h-full" style={FLOAT ? { ...spaceVars, ...floatPin(state.settings.appearance.sidebar_width, side) } : spaceVars} ref={swipe.ref} data-float={FLOAT || undefined} data-side={side} key={FLOAT ? shownAt : undefined}>
       {!FLOAT && <SidebarResizer side={side} />}
-      {/* With the top bar on, it holds the band and the address (TopBar.tsx); the floating sidebar keeps its own. */}
+      {/* With the top bar on, it holds the band and the address (TopBar.tsx), for the floating sidebar too. */}
       {!topBar && (<>
-      {/* Traffic-light band (macOS keeps room for the window's buttons): sidebar toggle left, navigation right. Empty space drags the window. */}
-      <div className={`titlebar-drag hdr flex h-[42px] shrink-0 items-center gap-0.5 ${FLOAT || !IS_MAC ? "pl-2" : "pl-[86px]"} pr-2`}>
-        {windowButtons}
+      {/* The sidebar's top band: sidebar toggle left, navigation right. Empty space drags the window. */}
+      <div className="titlebar-drag hdr flex h-[42px] shrink-0 items-center gap-0.5 pl-2 pr-2">
         <button className="ib no-drag" onClick={() => send({ cmd: "toggle_sidebar" })} title={`${FLOAT ? t("sidebar.header.keep_open") : t("sidebar.header.hide")}${keysHint(state.keys, "toggle_sidebar")}`}><SidebarIcon /></button>
         {!extensionBar && <PinnedExtensions state={state} openMenu={openMenu} />}
         <span className="flex-1" />
@@ -225,12 +254,10 @@ export function App() {
       {extensionBar && <ExtensionBar state={state} openMenu={openMenu} />}
       </>)}
 
-      {media.length > 0 && <MediaBar entries={media} />}
-
       <FavoriteLists ctx={ctx} lists={favoriteLists} />
 
       {/* Lists */}
-      <div key={space.id} className="scroll space-list flex-1 min-h-0 px-2 pb-2" style={{ ["--enter-x" as string]: `${enter.current.x}px`, ...(swipe.offset ? { transform: `translateX(${swipe.offset}px)`, transition: "none" } : {}) }} onContextMenu={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); spaceMenu(e.clientX, e.clientY); } }}>
+      <div key={space.id} className="scroll space-list flex-1 min-h-0 px-2 pb-2" style={{ ["--enter-x" as string]: `${enter.current.x}px`, ...(swipe.offset ? { transform: `translateX(${swipe.offset}px)`, transition: "none" } : {}) }} onContextMenu={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); listMenu(e.clientX, e.clientY); } }}>
         {isPrivate ? (
         <div className="space-title" onContextMenu={(e) => { e.preventDefault(); spaceMenu(e.clientX, e.clientY); }}>
           <span className="grid h-5 w-5 shrink-0 place-items-center" style={{ color: "var(--space)" }}><MaskIcon width={15} height={15} /></span>
@@ -280,40 +307,32 @@ export function App() {
       <CaptureToast />
       {noticeBox}
 
-      {/* Footer: archive and downloads left (one button), spaces centred, new right */}
-      <div className="flex h-12 shrink-0 items-center gap-1 px-2">
-        <LibraryButton opens={state.settings.library_opens} keys={state.keys} onOpen={setPanel} />
-        <SpaceSwitcher spaces={state.sidebar.spaces} current={space.id} privateSpace={state.private_space} onMenu={spaceMenu} />
-        <button
-          className="ib lg plus-btn"
-          aria-label={newMenu ? t("sidebar.new_menu.close") : t("sidebar.new_menu.open")}
-          aria-expanded={newMenu}
-          data-open={newMenu || undefined}
-          onMouseDown={(e) => newMenu && e.stopPropagation()}
-          onClick={() => setNewMenu((o) => !o)}
-        >
-          <Plus width={18} height={18} />
-        </button>
-      </div>
-      {newMenu && (
-        <NewMenu
-          onClose={closeNewMenu}
-          groups={[
-            [
-              { id: "space", label: t("sidebar.new_menu.space"), Icon: SpacePlus, shortcut: keysLabel(state.keys.new_space), run: () => send({ cmd: "open_palette", mode: "new_space" }) },
-              { id: "private", label: t("sidebar.new_menu.private_space"), Icon: MaskIcon, shortcut: keysLabel(state.keys.private_space), run: () => send({ cmd: "open_private_space" }) },
-              { id: "folder", label: t("sidebar.new_menu.folder"), Icon: FolderIcon, disabled: isPrivate, run: () => send({ cmd: "new_folder", title: "" }) },
-              { id: "smart", label: t("sidebar.new_menu.smart_folder"), Icon: SmartFolderIcon, disabled: isPrivate, run: () => send({ cmd: "smart_folder_dialog" }) },
-            ],
-            [
-              { id: "split", label: t("sidebar.new_menu.split"), Icon: SplitIcon, disabled: !activeItem, run: () => send({ cmd: "open_palette", mode: "split" }) },
-              { id: "tab", label: isPrivate ? t("sidebar.new_menu.private_tab") : t("common.new_tab"), Icon: TabPlus, shortcut: keysLabel(state.keys.new_tab), run: () => send({ cmd: "open_palette", mode: "new" }) },
-            ],
-          ]}
-        />
-      )}
+      {/* Media controls sit on the footer. */}
+      {media.length > 0 && <MediaBar entries={media} />}
 
-      {menu && <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={() => setMenu(null)} takeFocus />}
+      {/* Footer: downloads left, the active space centred (a click opens the space menu); an empty slot on the right keeps it centred. */}
+      <div className="flex h-12 shrink-0 items-center gap-1 px-2">
+        <DownloadsButton keys={state.keys} />
+        <button
+          className="space-btn"
+          aria-label={t("sidebar.space_button.label", { space: space.title })}
+          aria-haspopup="menu"
+          aria-expanded={menu?.from === "space-button"}
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            const zoom = pageZoom();
+            setMenu({ x: (r.left + r.width / 2 - 124) * zoom, y: (r.top - 6) * zoom, items: spaceButtonMenu(), above: true, large: true, from: "space-button", label: t("sidebar.space_button.label", { space: space.title }) });
+          }}
+          onContextMenu={(e) => { e.preventDefault(); spaceMenu(e.clientX, e.clientY); }}
+        >
+          {isPrivate ? <MaskIcon width={16} height={16} /> : <SpaceIcon space={space} size={16} />}
+          <span>{space.title}</span>
+          <ChevronUp width={14} height={14} />
+        </button>
+        <span className="w-8 shrink-0" aria-hidden />
+      </div>
+
+      {menu && <ContextMenu x={menu.x} y={menu.y} items={menu.items} above={menu.above} large={menu.large} label={menu.label} onClose={() => setMenu(null)} takeFocus />}
       {iconPicker && (
         <IconPicker
           at={iconPicker}
@@ -328,28 +347,12 @@ export function App() {
 }
 
 /**
- * Close, minimize and full screen for the floating sidebar on macOS, drawn
- * like the window's own buttons, which the pages cover while it is out.
+ * The floating sidebar at its full width, against the side away from its
+ * window edge: its window grows from that edge as it slides out
+ * (floatbar.rs), and the content moves with the growing edge.
  */
-function WindowButtons() {
-  // The floating sidebar must not stay out over a window that left or changed size.
-  const act = (cmd: "window_minimize" | "window_fullscreen") => {
-    send({ cmd: "float_sidebar", show: false });
-    send({ cmd });
-  };
-  return (
-    <div className="window-buttons no-drag">
-      <button data-kind="close" onClick={() => send({ cmd: "window_close" })} title={t("common.close")} aria-label={t("common.close")}>
-        <svg viewBox="0 0 12 12"><path d="M3.6 3.6l4.8 4.8M8.4 3.6l-4.8 4.8" /></svg>
-      </button>
-      <button data-kind="minimize" onClick={() => act("window_minimize")} title={t("sidebar.window.minimize")} aria-label={t("sidebar.window.minimize")}>
-        <svg viewBox="0 0 12 12"><path d="M2.8 6h6.4" /></svg>
-      </button>
-      <button data-kind="fullscreen" onClick={() => act("window_fullscreen")} title={t("sidebar.window.full_screen")} aria-label={t("sidebar.window.full_screen")}>
-        <svg viewBox="0 0 12 12"><path className="fill" d="M3.4 3.4h3.6L3.4 7zM8.6 8.6H5L8.6 5z" /></svg>
-      </button>
-    </div>
-  );
+function floatPin(width: number, side: SidebarSide): CSSProperties {
+  return { position: "absolute", top: 0, bottom: 0, width: width / pageZoom(), [side === "left" ? "right" : "left"]: 0 };
 }
 
 /**

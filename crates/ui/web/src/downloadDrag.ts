@@ -8,7 +8,7 @@
 // the row's drag then carries it. The page never learns the file's path.
 
 import type { DOMAttributes } from "react";
-import { IS_MAC, send, type DownloadEntry } from "./bridge";
+import { send, type DownloadEntry } from "./bridge";
 
 /** The made-up type the hidden chooser asks for; the app answers only it (`DRAG_PICKER` in the engine). */
 const PICKER_TYPE = ".magnetite-drag";
@@ -51,15 +51,6 @@ function take(id: string) {
 /** What makes a row drag download `d`'s file: only a finished one that is still there. */
 export function dragProps(d: DownloadEntry): DOMAttributes<HTMLElement> & { draggable?: boolean } {
   if (d.status !== "finished" || d.missing) return {};
-  if (IS_MAC) {
-    return {
-      draggable: true,
-      onDragStart: (e) => {
-        e.preventDefault();
-        send({ cmd: "drag_download", id: d.id }).catch(() => {});
-      },
-    };
-  }
   return {
     draggable: true,
     onPointerDown: (e) => {

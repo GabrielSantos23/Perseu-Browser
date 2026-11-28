@@ -141,13 +141,16 @@ list, Esc closes it.
 
 ## How a section looks
 
-Settings that belong together stand in one card, a group, under its name
-where it has one, with a line about the group where that helps. Each
-setting is a row of the card: its name and a description, and its control.
+A section opens with its name and a line about it. Settings that belong
+together form a group under its name where it has one, with a line about
+the group where that helps. Each setting is a row: its name and a
+description, and its control; thin lines part the rows, with no box
+around them.
 A short control (a switch, a choice from a list, one or two buttons) sits
 to the right of the name; a wide one (a list to edit, a text to type)
 below it. A choice of two or three short answers is a row of buttons, one
-of more or longer answers a list to open.
+of more or longer answers a list to open. Appearance → Layout shows each
+choice as a small picture of the window.
 
 The groups of Shortcuts fold: a click on a group's name shows or hides its
 commands, and the name says how many there are. The first group is open
@@ -157,7 +160,8 @@ a folded group all the same.
 ## Search
 
 The field "Search settings" above the list of sections finds a setting
-without knowing its section.
+without knowing its section. `/` anywhere on the page, outside a text
+field, puts the keyboard in it.
 
 - While the field holds text, the page shows every section that holds a
   match instead of one section, each under its name. The settings that

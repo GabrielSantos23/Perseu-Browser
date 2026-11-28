@@ -12,9 +12,7 @@
 //! now" is clicked, and asks its package repository instead, the host its
 //! package manager already updates from.
 //!
-//! Installing: on macOS the app bundle is replaced in place when Magnetite
-//! may write next to it and Gatekeeper accepts the new bundle (Developer ID
-//! signed and notarized); then it restarts. On Windows a Magnetite put
+//! Installing: on Windows a Magnetite put
 //! there by its installer downloads the new installer and runs it without
 //! questions; that one waits for Magnetite to quit, installs and starts
 //! it again (`fetch_installer`, `run_installer`). On Linux an AppImage in
@@ -44,27 +42,22 @@ use sha2::{Digest, Sha256};
 
 /// The release key's public half (base64 of the raw 32 bytes, printed by
 /// `scripts/release/new-update-key.sh`). Empty: this build has no updates.
-const PUBLIC_KEY: &str = "d51FsDQ59WN1P85cj0UOGVCZuhCEPSJtSyUlV7DcwZg=";
+/// Put your own release key here to turn updates on for your releases.
+const PUBLIC_KEY: &str = "";
 
 /// Where releases are published (the workspace `repository`); the manifest
 /// is a fixed asset of the latest release.
 const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
 
-/// Magnetite's dnf and apt repository (`packaging/linux/magnetite.repo`,
-/// `magnetite.sources`). It also serves the manifest of the release its
-/// packages come from (`scripts/release/linux-repo-site.sh`).
-const PACKAGE_REPOSITORY: &str = "https://packages.magnetitebrowser.org";
+/// The dnf and apt repository the rpm and deb packages update from, which
+/// also serves the manifest of its release. Empty: there is none; rpm and
+/// deb are updated by hand.
+const PACKAGE_REPOSITORY: &str = "";
 
 /// Hours between automatic checks while Magnetite runs.
 pub const CHECK_EVERY_SECS: i64 = 24 * 3600;
 /// Seconds after start before the first automatic check.
 pub const FIRST_CHECK_AFTER_SECS: i64 = 30;
-
-/// The app being replaced, inside the staging folder next to it.
-const OLD_APP: &str = "old.app";
-
-/// The extended attribute macOS marks downloaded files with.
-const QUARANTINE: &str = "com.apple.quarantine";
 
 /// Largest manifest or signature accepted.
 const MAX_MANIFEST: u64 = 64 * 1024;
@@ -148,7 +141,7 @@ impl Source {
         let key = env("MAGNETITE_UPDATE_KEY").unwrap_or_else(|| PUBLIC_KEY.to_string());
         let feed = env("MAGNETITE_UPDATE_FEED").or_else(|| {
             if system {
-                Some(PACKAGE_REPOSITORY.to_string())
+                (!PACKAGE_REPOSITORY.is_empty()).then(|| PACKAGE_REPOSITORY.to_string())
             } else {
                 (!REPOSITORY.is_empty()).then(|| format!("{REPOSITORY}/releases/latest/download"))
             }
@@ -165,7 +158,7 @@ impl Source {
     }
 }
 
-/// This package's key in the manifest: `macos-aarch64`, `linux-x86_64`, …
+/// This package's key in the manifest: `windows-x86_64`, `linux-x86_64`, …
 /// An AppImage has its own (`linux-x86_64-appimage`): it is replaced by an
 /// AppImage, not by the tarball. `appimage`: whether `appimage()` found
 /// one, asked once by the caller, so that the package it then installs is
@@ -251,19 +244,6 @@ pub fn check(source: &Source) -> Result<Manifest, String> {
         MAX_MANIFEST,
     )?;
     verify(&body, &String::from_utf8_lossy(&sig), &source.key)
-}
-
-/// The app bundle Magnetite runs from, if it may replace it: macOS, inside
-/// a `.app`, in a folder it can write to.
-pub fn replaceable_bundle() -> Option<PathBuf> {
-    if !cfg!(target_os = "macos") {
-        return None;
-    }
-    let exe = std::env::current_exe().ok()?.canonicalize().ok()?;
-    let bundle = exe.ancestors().nth(3)?.to_path_buf();
-    let parent = bundle.parent()?;
-    let writable = tempfile_in(parent).is_some();
-    (bundle.extension()? == "app" && writable).then_some(bundle)
 }
 
 /// The file the rpm and deb packages install next to the binary
@@ -553,29 +533,6 @@ fn tempfile_in(dir: &Path) -> Option<()> {
     std::fs::remove_file(&probe).ok()
 }
 
-/// Download, check and put the new bundle in place of `bundle` (blocking).
-/// Returns the folder to delete after the restart (holds the old bundle).
-pub fn install(asset: &Asset, bundle: &Path) -> Result<PathBuf, String> {
-    let parent = bundle.parent().ok_or(t!("app.update.no_folder"))?;
-    // Next to the app, so the swap is a rename on the same volume.
-    let staging = parent.join(format!(".magnetite-update-{}", std::process::id()));
-    // An earlier try left the old app in there: never delete that.
-    if staging.join(OLD_APP).exists() {
-        return Err(t!(
-            "app.update.stranded",
-            path = staging.join(OLD_APP).display()
-        ));
-    }
-    let _ = std::fs::remove_dir_all(&staging);
-    std::fs::create_dir(&staging).map_err(|e| t!("app.update.prepare_failed", error = e))?;
-    let result = stage_and_swap(asset, bundle, &staging);
-    // Not when the old app is stranded in there (see `stage_and_swap`).
-    if result.is_err() && !staging.join(OLD_APP).exists() {
-        let _ = std::fs::remove_dir_all(&staging);
-    }
-    result.map(|()| staging)
-}
-
 /// The package `asset` names, if it is what the signed manifest says:
 /// its size and its SHA-256 (blocking).
 fn download(asset: &Asset) -> Result<Vec<u8>, String> {
@@ -600,7 +557,7 @@ pub fn installed_by_setup() -> bool {
 
 /// Whether Magnetite can install an update by itself here.
 pub fn can_install() -> bool {
-    replaceable_bundle().is_some() || installed_by_setup() || appimage().is_some()
+    installed_by_setup() || appimage().is_some()
 }
 
 /// Windows: download the installer `asset` names, check it against the
@@ -663,139 +620,6 @@ pub fn run_installer(installer: &Path) -> Result<(), String> {
     Err(t!("app.update.did_not_start").into())
 }
 
-fn stage_and_swap(asset: &Asset, bundle: &Path, staging: &Path) -> Result<(), String> {
-    let data = download(asset)?;
-    let zip = staging.join("update.zip");
-    std::fs::write(&zip, &data).map_err(|e| t!("app.update.save_failed", error = e))?;
-    let unpacked = staging.join("new");
-    unpack(&zip, &unpacked)?;
-    let new_app = std::fs::read_dir(&unpacked)
-        .map_err(|e| e.to_string())?
-        .filter_map(Result::ok)
-        .map(|e| e.path())
-        .find(|p| p.extension().is_some_and(|x| x == "app"))
-        .ok_or(t!("app.update.no_app"))?;
-    if bundle_id(&new_app)? != bundle_id(bundle)? {
-        return Err(t!("app.update.other_app").into());
-    }
-    // Signed by the team that signed this Magnetite: a valid signature of
-    // any other developer does not do. Then Gatekeeper decides, as it would
-    // for a download: notarized.
-    let team = team_id(bundle).ok_or(t!("app.update.no_team"))?;
-    let requirement =
-        format!("-R=anchor apple generic and certificate leaf[subject.OU] = \"{team}\"");
-    run(
-        "/usr/bin/codesign",
-        &["--verify", "--deep", "--strict", &requirement],
-        &[&new_app],
-    )
-    .map_err(|_| t!("app.update.not_ours").to_string())?;
-    run(
-        "/usr/sbin/spctl",
-        &["--assess", "--type", "execute"],
-        &[&new_app],
-    )
-    .map_err(|_| t!("app.update.not_notarized").to_string())?;
-    let old = staging.join(OLD_APP);
-    std::fs::rename(bundle, &old).map_err(|e| t!("app.update.move_aside_failed", error = e))?;
-    if let Err(e) = std::fs::rename(&new_app, bundle) {
-        return Err(match std::fs::rename(&old, bundle) {
-            Ok(()) => t!("app.update.swap_failed", error = e),
-            // Neither app is in place now: say where the old one is.
-            Err(_) => t!(
-                "app.update.swap_failed_stranded",
-                error = e,
-                path = old.display()
-            ),
-        });
-    }
-    Ok(())
-}
-
-/// Unpack the downloaded `zip` into `into`, free of the quarantine mark.
-/// macOS puts that mark on every file Magnetite writes
-/// (`LSFileQuarantineEnabled`), and on what the programs it starts write:
-/// ditto marks each file it unpacks, whatever the zip carries. So the mark
-/// comes off afterwards, from everything unpacked. Left on, macOS would run
-/// the new app from a read-only copy elsewhere (app translocation), where
-/// the next update finds nothing it may replace. The caller has checked the
-/// zip against the signed manifest and lets Gatekeeper assess the app
-/// itself, which is what the mark is for.
-fn unpack(zip: &Path, into: &Path) -> Result<(), String> {
-    let marked = |_| t!("app.update.still_marked").to_string();
-    run("/usr/bin/ditto", &["-x", "-k"], &[zip, into])?;
-    // The mark only comes off a file its owner may write, and a bundle can
-    // hold read-only files (CEF's `gpu_shader_cache.bin` is one).
-    run("/bin/chmod", &["-R", "u+w"], &[into]).map_err(marked)?;
-    // `-s`: links themselves are marked too. A file without the mark is
-    // fine for `-r`; a mark that stays makes it fail.
-    run("/usr/bin/xattr", &["-d", "-r", "-s", QUARANTINE], &[into]).map_err(marked)
-}
-
-/// After Magnetite quits: start `bundle` again and delete `cleanup`, which
-/// holds the old app. If the new one does not open, the old one stays.
-pub fn relaunch_after_exit(bundle: &Path, cleanup: &Path) -> Result<(), String> {
-    let script = r#"while /bin/kill -0 "$1" 2>/dev/null; do /bin/sleep 0.2; done; /usr/bin/open "$2" && /bin/rm -rf "$3""#;
-    std::process::Command::new("/bin/sh")
-        .args(["-c", script, "sh", &std::process::id().to_string()])
-        .arg(bundle)
-        .arg(cleanup)
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .spawn()
-        .map(drop)
-        .map_err(|e| t!("app.update.restart_failed", error = e))
-}
-
-/// The Apple developer team that signed `app` (`TeamIdentifier`, ten
-/// letters and digits); `None` for ad-hoc or unsigned builds.
-fn team_id(app: &Path) -> Option<String> {
-    let out = std::process::Command::new("/usr/bin/codesign")
-        .args(["-dv", "--verbose=2"])
-        .arg(app)
-        .stdin(std::process::Stdio::null())
-        .output()
-        .ok()?;
-    String::from_utf8_lossy(&out.stderr)
-        .lines()
-        .find_map(|l| l.strip_prefix("TeamIdentifier="))
-        .filter(|t| {
-            t.len() == 10
-                && t.bytes()
-                    .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
-        })
-        .map(str::to_owned)
-}
-
-fn bundle_id(app: &Path) -> Result<String, String> {
-    let plist = app.join("Contents/Info.plist");
-    let out = std::process::Command::new("/usr/bin/plutil")
-        .args(["-extract", "CFBundleIdentifier", "raw", "-o", "-"])
-        .arg(&plist)
-        .output()
-        .map_err(|e| e.to_string())?;
-    out.status
-        .success()
-        .then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
-        .ok_or_else(|| t!("app.update.no_identifier").to_string())
-}
-
-fn run(program: &str, args: &[&str], paths: &[&Path]) -> Result<(), String> {
-    let status = std::process::Command::new(program)
-        .args(args)
-        .args(paths)
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .status()
-        .map_err(|e| e.to_string())?;
-    status
-        .success()
-        .then_some(())
-        .ok_or_else(|| format!("{program} failed"))
-}
-
 fn hex(bytes: &[u8]) -> String {
     use std::fmt::Write as _;
     bytes.iter().fold(String::new(), |mut s, b| {
@@ -818,14 +642,14 @@ mod tests {
         )
     }
 
-    const BODY: &str = r#"{"version":"0.2.0","notes_url":"https://example.org/r/v0.2.0","assets":{"macos-aarch64":{"url":"https://example.org/a.zip","sha256":"ab","size":3}}}"#;
+    const BODY: &str = r#"{"version":"0.2.0","notes_url":"https://example.org/r/v0.2.0","assets":{"linux-x86_64":{"url":"https://example.org/a.zip","sha256":"ab","size":3}}}"#;
 
     #[test]
     fn only_manifests_signed_by_the_release_key_count() {
         let (key, sig) = signed(BODY);
         let m = verify(BODY.as_bytes(), &sig, &key).unwrap();
         assert_eq!(m.version, "0.2.0");
-        assert_eq!(m.assets["macos-aarch64"].size, 3);
+        assert_eq!(m.assets["linux-x86_64"].size, 3);
         let tampered = BODY.replace("0.2.0", "9.9.9");
         assert!(verify(tampered.as_bytes(), &sig, &key).is_err());
         let other = SigningKey::from_bytes(&[8; 32]).verifying_key();
@@ -1012,55 +836,6 @@ mod tests {
         fake_binary(&dir, "magnetite 9.9.9", 2_000);
         assert_eq!(binary.replaced().as_deref(), Some("9.9.9"));
         let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    /// What `unpack` meets in an installed Magnetite: every unpacked file
-    /// marked as downloaded, links and read-only files included.
-    #[cfg(target_os = "macos")]
-    #[test]
-    fn an_unpacked_update_carries_no_quarantine_mark() {
-        let dir = crate::files::test_dir("update-quarantine");
-        let app = dir.join("src/Magnetite.app");
-        std::fs::create_dir_all(&app).unwrap();
-        std::fs::write(app.join("magnetite"), b"binary").unwrap();
-        std::os::unix::fs::symlink("magnetite", app.join("link")).unwrap();
-        let read_only = app.join("read-only");
-        std::fs::write(&read_only, b"cache").unwrap();
-        let mut mode = std::fs::metadata(&read_only).unwrap().permissions();
-        mode.set_readonly(true);
-        std::fs::set_permissions(&read_only, mode).unwrap();
-        let zip = dir.join("update.zip");
-        run(
-            "/usr/bin/ditto",
-            &["-c", "-k", "--keepParent"],
-            &[&app, &zip],
-        )
-        .unwrap();
-        // ditto hands the zip's mark on to every file it unpacks, which
-        // leaves them as a ditto started by the app does.
-        let mark = "0081;00000000;Magnetite;";
-        run("/usr/bin/xattr", &["-w", QUARANTINE, mark], &[&zip]).unwrap();
-
-        let unpacked = dir.join("new");
-        unpack(&zip, &unpacked).unwrap();
-
-        let unpacked_app = unpacked.join("Magnetite.app");
-        let binary = unpacked_app.join("magnetite");
-        assert_eq!(std::fs::read(&binary).unwrap(), b"binary");
-        for path in [
-            unpacked_app.join("link"),
-            unpacked_app.join("read-only"),
-            binary,
-            unpacked_app,
-        ] {
-            // `xattr -p` fails for an attribute that is not there.
-            assert!(
-                run("/usr/bin/xattr", &["-s", "-p", QUARANTINE], &[&path]).is_err(),
-                "{} is quarantined",
-                path.display()
-            );
-        }
-        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[cfg(target_os = "linux")]

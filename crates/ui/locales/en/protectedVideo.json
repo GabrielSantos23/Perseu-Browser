@@ -1,5 +1,5 @@
 {
-  "unavailable": "Magnetite can use a system's own web engine only on macOS 14 or newer and on Windows with a current WebView2 so far. On this computer every page is shown by Chromium, and services that ask for a verified browser do not play.",
+  "unavailable": "So far Magnetite can use a system's own web engine only on Windows with a current WebView2. On this computer every page is shown by Chromium, and services that ask for a verified browser do not play.",
   "known": {
     "label": "Open streaming services in {engine}",
     "hint": "{services}. They play protected video only in a browser that Google has verified. Magnetite's Chromium is not verified yet; talks to get it there are under way. Until then {engine}, {about}, plays it."

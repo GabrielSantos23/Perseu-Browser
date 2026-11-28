@@ -5,12 +5,12 @@
 //! shown while a tab is dragged over the page area.
 
 use cef::*;
-#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[cfg(target_os = "windows")]
 use magnetite_core::split::Axis;
 use magnetite_core::split::SplitNode;
 
 use crate::content::SPLIT_GAP;
-#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[cfg(target_os = "windows")]
 use crate::content::rect_of;
 use crate::engine::Engine;
 use crate::events::ContentId;
@@ -30,59 +30,6 @@ impl Engine {
     /// screen, and the resize handles of pages in device mode (native
     /// windows on macOS and Windows; Linux has none yet).
     pub(crate) fn show_dividers(&self) {
-        #[cfg(target_os = "macos")]
-        {
-            let (wanted, frame, peek) = {
-                let inner = self.lock();
-                let row = inner.devtools_dock != crate::DevToolsDock::Bottom;
-                let split = inner.win.split_dividers.iter().map(|d| {
-                    let key = crate::mac::DividerKey::Split {
-                        row: d.axis == Axis::Row,
-                        path: d.path.clone(),
-                        index: d.index,
-                    };
-                    (rect_of(d.bounds), key)
-                });
-                let devtools = (inner.docked.iter())
-                    .filter(|(_, d)| d.shown && !d.separate)
-                    .filter_map(|(id, d)| {
-                        Some((
-                            d.gap.clone()?,
-                            crate::mac::DividerKey::DevTools { id: *id, row },
-                        ))
-                    });
-                // The resize handles of pages in device mode ("Responsive").
-                let handles = (inner.docked.iter())
-                    .filter(|(_, d)| d.shown)
-                    .filter_map(|(id, d)| Some((*id, d.device.as_ref()?)))
-                    .flat_map(|(id, m)| {
-                        let key = move |edge| crate::mac::DividerKey::Device { id, edge };
-                        m.handles
-                            .iter()
-                            .map(move |(r, edge)| (r.clone(), key(*edge)))
-                    });
-                let wanted: Vec<_> = split.chain(devtools).chain(handles).collect();
-                let frame = inner.win.frame.as_ref().map(|f| f.window.clone());
-                (wanted, frame, inner.win.peek.is_some())
-            };
-            // The grip beside an open web panel, to resize it, and the
-            // button to close it.
-            let mut wanted = wanted;
-            let panel = self.web_panel_bounds();
-            let side = self.sidebar_side();
-            wanted.extend((panel.as_ref()).map(|p| {
-                (
-                    crate::content::web_panel_grip(p, side),
-                    crate::mac::DividerKey::WebPanel,
-                )
-            }));
-            if let Some(frame) = frame {
-                crate::mac::set_dividers(frame.window_handle(), &wanted);
-                // Not over a peek and the dimmed pages behind it.
-                let button = panel.as_ref().filter(|_| !peek);
-                crate::mac::set_panel_close(frame.window_handle(), button, side);
-            }
-        }
         #[cfg(target_os = "windows")]
         {
             let (wanted, frame) = {

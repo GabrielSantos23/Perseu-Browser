@@ -309,15 +309,6 @@ pub fn open(path: &Path, reveal: bool) -> std::io::Result<()> {
     }
     let folder = path.parent().filter(|p| p.is_dir());
     let mut cmd;
-    #[cfg(target_os = "macos")]
-    {
-        cmd = Command::new("/usr/bin/open");
-        match (exists, reveal) {
-            (true, true) => cmd.arg("-R").arg(path),
-            (true, false) => cmd.arg(path),
-            (false, _) => cmd.arg(folder.ok_or(ErrorKind::NotFound)?),
-        };
-    }
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -329,7 +320,7 @@ pub fn open(path: &Path, reveal: bool) -> std::io::Result<()> {
             (false, _) => cmd.arg(folder.ok_or(ErrorKind::NotFound)?),
         };
     }
-    #[cfg(all(unix, not(target_os = "macos")))]
+    #[cfg(unix)]
     {
         cmd = Command::new("xdg-open");
         if exists && !reveal {

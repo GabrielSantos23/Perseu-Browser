@@ -1,0 +1,24 @@
+{
+  "show": {
+    "pull_requests": "Meus + pedidos de revisão",
+    "review_requests": "Pedidos de revisão",
+    "my_pull_requests": "Meus",
+    "assigned_issues": "Issues atribuídas a mim"
+  },
+  "folders": {
+    "label": "Pastas",
+    "hint": "Clique com o botão direito em qualquer pasta da barra lateral para transformá-la em pasta inteligente.",
+    "empty": "Nenhuma pasta inteligente ainda.",
+    "updated": "atualizada {when}",
+    "refresh": "Atualizar agora",
+    "new": "Nova pasta inteligente"
+  },
+  "accounts": {
+    "label": "Contas",
+    "hint": "Uma conta é um token de acesso para um servidor. Desconectar apaga o token aqui; revogue-o também no servidor se não precisar mais dele.",
+    "empty": "Nenhuma conta conectada.",
+    "disconnect": "Desconectar",
+    "disconnect_confirm": "Clique de novo para desconectar",
+    "connect": "Conectar uma conta"
+  }
+}

@@ -26,7 +26,19 @@
     "new_folder": "Neuer Ordner",
     "new_profile": "Neues Profil für diesen Space …",
     "delete": "Space löschen …",
-    "delete_confirm": "Zum Löschen erneut klicken"
+    "delete_confirm": "Zum Löschen erneut klicken",
+    "spaces": "Spaces",
+    "edit": "Space bearbeiten",
+    "new_space": "Neuer Space",
+    "new_window": "Neues Fenster",
+    "private_space": "Neuer privater Space",
+    "history": "Verlauf",
+    "extensions": "Erweiterungen",
+    "downloads": "Downloads",
+    "bookmarks": "Lesezeichen",
+    "archive": "Archiv",
+    "feedback": "Feedback senden",
+    "quit": "Magnetite beenden"
   },
   "profile": {
     "item": "Profil: {name}",
@@ -170,7 +182,11 @@
     "manage": "Erweiterungen verwalten",
     "options": "Optionen",
     "remove_from_sidebar": "Aus Seitenleiste entfernen",
-    "remove_from_top_bar": "Aus oberer Leiste entfernen"
+    "remove_from_top_bar": "Aus oberer Leiste entfernen",
+    "pin": "{name} anheften",
+    "unpin": "{name} lösen",
+    "store": "Chrome Web Store",
+    "empty": "Noch keine Erweiterungen."
   },
   "media": {
     "previous": "Vorheriger Titel",
@@ -251,5 +267,24 @@
     "hours_ago": "vor {hours} Std.",
     "days_ago_one": "vor einem Tag",
     "days_ago_other": "vor {count} Tagen"
+  },
+  "downloads_button": {
+    "label": "Downloads",
+    "empty": "Keine Downloads",
+    "all": "Alle Downloads"
+  },
+  "space_button": {
+    "label": "{space}: Spaces und Menü"
+  },
+  "list_menu": {
+    "new_folder": "Neuer Ordner",
+    "smart_folder": "Neuer smarter Ordner",
+    "split": "Neue geteilte Ansicht",
+    "clear": "Heute-Tabs leeren",
+    "clear_confirm": "Zum Archivieren erneut klicken",
+    "reopen": "Tab wieder öffnen",
+    "fold": "Alle Ordner zuklappen",
+    "hide": "Seitenleiste ausblenden",
+    "label": "Menü der Seitenleiste"
   }
 }

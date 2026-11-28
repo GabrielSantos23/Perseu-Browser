@@ -327,7 +327,7 @@ impl Engine {
     /// (back to the default size). Let go, the app keeps the size.
     // The divider is a native window on macOS (`mac/chrome.rs`) and
     // Windows (`win/dividers.rs`).
-    #[cfg_attr(not(any(target_os = "macos", target_os = "windows")), allow(dead_code))]
+    #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
     pub(crate) fn devtools_divider(&self, id: ContentId, action: DividerAction) {
         let (slot, dock) = {
             let inner = self.lock();
@@ -411,18 +411,12 @@ impl Engine {
         let radius = self.corner_radius(id);
         let place = |w: &Window, rect: &Rect| {
             w.set_bounds(Some(rect));
-            #[cfg(target_os = "macos")]
-            crate::mac::set_corner_radius(
-                w.window_handle(),
-                f64::from(radius),
-                self.in_window_corner(rect),
-            );
             // The rounded cut does not follow the new size.
             #[cfg(target_os = "windows")]
             crate::win::clip_page(w.window_handle(), radius);
             #[cfg(target_os = "linux")]
             crate::cef_app::set_corner_radius(w, radius);
-            #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+            #[cfg(not(any(target_os = "windows", target_os = "linux")))]
             let _ = radius;
         };
         if let Some(w) = window {
@@ -602,8 +596,6 @@ wrap_window_delegate! {
                 }
                 visible
             };
-            #[cfg(target_os = "macos")]
-            crate::mac::no_key_loop_focus(window.window_handle());
             if self.separate {
                 window.set_title(Some(&CefString::from("DevTools")));
                 window.center_window(Some(&Size { width: 960, height: 680 }));
@@ -613,11 +605,6 @@ wrap_window_delegate! {
                 return;
             }
             let slot = engine.lock().contents.get(&self.id).and_then(|c| c.slot.clone());
-            #[cfg(target_os = "macos")]
-            {
-                crate::mac::round_window_corners(window.window_handle(), 10.0, false);
-                crate::mac::pin_window(window.window_handle());
-            }
             #[cfg(target_os = "windows")]
             crate::win::round_window_corners(window.window_handle(), false);
             if let Some(slot) = slot {

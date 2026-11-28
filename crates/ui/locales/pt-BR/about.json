@@ -1,0 +1,53 @@
+{
+  "version": "Versão {version}",
+  "links": {
+    "website": "Site",
+    "source": "Código-fonte",
+    "release_notes": "Notas da versão",
+    "report": "Relatar um problema",
+    "security": "Política de segurança"
+  },
+  "project": {
+    "label": "Projeto",
+    "unpublished": "O repositório do código-fonte ainda não foi publicado; os links aparecem quando ele for."
+  },
+  "licence": {
+    "label": "Licença",
+    "hint": "O Magnetite é software livre sob a Licença Pública da União Europeia 1.2 (EUPL-1.2): use, estude, compartilhe e modifique; versões modificadas que você compartilhar continuam sob a mesma licença. Ele se baseia em software de código aberto cujas licenças o acompanham. Este software usa código do FFmpeg licenciado sob a LGPLv2.1; como obter o código-fonte está nas licenças de código aberto.",
+    "eupl": "Licença EUPL-1.2",
+    "open_source": "Licenças de código aberto",
+    "chromium": "Licenças do Chromium"
+  },
+  "copyright": "© os colaboradores do Magnetite.",
+  "updates": {
+    "label": "Atualizações",
+    "idle": "Ainda não verificado.",
+    "unavailable": "Esta versão não se atualiza sozinha: ela não tem chave de lançamento. As atualizações chegam com o próximo lançamento na página do projeto.",
+    "system": "As atualizações do seu sistema trazem novas versões do Magnetite (dnf, apt ou a central de programas). O Magnetite oferece reiniciar depois que uma for instalada.",
+    "checking": "Verificando…",
+    "up_to_date": "O Magnetite está atualizado. Última verificação {when}.",
+    "available": "O Magnetite {version} está disponível.",
+    "system_update": "O Magnetite {version} está disponível. As atualizações do seu sistema o instalam.",
+    "installing": "Instalando o Magnetite {version}… O Magnetite reinicia quando estiver pronto.",
+    "check_failed": "A última verificação falhou: {error}",
+    "install_failed": "A atualização não foi instalada: {error}",
+    "whats_new": "Novidades",
+    "restart": "Reiniciar para atualizar",
+    "download": "Baixar",
+    "how_to": "Como atualizar",
+    "check_now": "Verificar agora",
+    "auto": "Verificar atualizações automaticamente",
+    "auto_hint": "Ao iniciar e uma vez por dia, o Magnetite pergunta à página de lançamentos do projeto no GitHub se há uma nova versão: sem identificadores, sem dados de uso. Antes de instalar uma atualização, o Magnetite a confere com o manifesto de lançamento assinado pela chave do projeto."
+  },
+  "system_dialog": {
+    "title": "O Magnetite {version} está disponível",
+    "centre": "{centre} o instala junto com as outras atualizações do sistema.",
+    "no_centre": "Seu sistema o instala junto com as outras atualizações.",
+    "again": "Se ainda não aparecer na lista, peça para procurar atualizações de novo.",
+    "open": "Abrir {centre}",
+    "or_terminal": "Ou em um terminal:",
+    "terminal": "Em um terminal:",
+    "copy_failed": "Não foi possível copiar o comando. Selecione-o e copie manualmente.",
+    "restart": "Depois de instalado, o Magnetite oferece reiniciar."
+  }
+}

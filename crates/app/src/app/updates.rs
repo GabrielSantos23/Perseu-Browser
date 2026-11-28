@@ -306,16 +306,8 @@ impl MagnetiteApp {
             });
             return;
         }
-        let (Some(asset), Some(bundle)) = (asset, update::replaceable_bundle()) else {
-            self.open_update_page(engine);
-            return;
-        };
-        installing(self);
-        std::thread::spawn(move || {
-            let result = update::install(&asset, &bundle)
-                .and_then(|cleanup| update::relaunch_after_exit(&bundle, &cleanup));
-            Engine::post(Box::new(move || Self::update_installed(result)));
-        });
+        let _ = asset;
+        self.open_update_page(engine);
     }
 
     /// Quit, and start again with this run's arguments once quit.

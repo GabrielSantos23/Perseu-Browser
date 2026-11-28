@@ -209,8 +209,6 @@ impl Engine {
         if let Some(path) = std::env::var_os("MAGNETITE_CLIPBOARD_FILE") {
             return std::fs::write(path, text).is_ok();
         }
-        #[cfg(target_os = "macos")]
-        return crate::mac::copy_text(text);
         #[cfg(target_os = "windows")]
         return (self.frame_window())
             .is_some_and(|frame| crate::win::copy_text(frame.window_handle(), text));
@@ -225,9 +223,6 @@ impl Engine {
         if let Some(to) = std::env::var_os("MAGNETITE_CLIPBOARD_FILE") {
             return std::fs::write(to, path.as_os_str().as_encoded_bytes()).is_ok();
         }
-        #[cfg(target_os = "macos")]
-        return crate::mac::copy_file(path);
-        #[cfg(not(target_os = "macos"))]
         {
             let _ = path;
             false
